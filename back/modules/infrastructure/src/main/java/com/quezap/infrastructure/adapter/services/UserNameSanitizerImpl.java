@@ -155,4 +155,26 @@ public class UserNameSanitizerImpl implements UserNameSanitizer {
 
     return NicknameModerationResult.accepted(analyzed.displayName());
   }
+
+  @Override
+  public void blockPermanently(String userName, String source, String category) {
+    final var analyzed = normalizer.analyze(userName);
+    if (analyzed.normalizedKey().isBlank()) {
+      return;
+    }
+
+    aiAllowedCache.remove(analyzed.normalizedKey());
+
+    if (blockedNicknameStore == null) {
+      return;
+    }
+
+    blockedNicknameStore.recordBlocked(
+        analyzed.normalizedKey(), analyzed.compactKey(), analyzed.displayName(), source, category);
+    logger.info(
+        "Nickname permanently blocked by {} (category={}): key={}",
+        source,
+        category,
+        analyzed.normalizedKey());
+  }
 }

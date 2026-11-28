@@ -96,7 +96,7 @@ app:
     verify-url: https://challenges.cloudflare.com/turnstile/v0/siteverify
   moderation:
     mistral:
-      enabled: ${APP_MODERATION_MISTRAL_ENABLED:true}
+      enabled: ${APP_MODERATION_MISTRAL_ENABLED:false}
       api-key: ${APP_MODERATION_MISTRAL_API_KEY:}
       api-url: ${APP_MODERATION_MISTRAL_API_URL:https://api.mistral.ai/v1/moderations}
       model: ${APP_MODERATION_MISTRAL_MODEL:mistral-moderation-latest}

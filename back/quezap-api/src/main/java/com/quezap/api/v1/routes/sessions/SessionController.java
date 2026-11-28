@@ -280,9 +280,13 @@ public class SessionController {
 
   @PostMapping("{id}/participants/{name}/kick")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void kickParticipant(@PathVariable UUID id, @PathVariable String name) {
+  public void kickParticipant(
+      @PathVariable UUID id,
+      @PathVariable String name,
+      @RequestParam(name = "banNickname", defaultValue = "false") boolean banNickname) {
     final var requesterId = requireAuthenticatedUserId();
-    commandGateway.kickParticipant(new KickSessionParticipant.Input(id, requesterId, name));
+    commandGateway.kickParticipant(
+        new KickSessionParticipant.Input(id, requesterId, name, banNickname));
   }
 
   @PostMapping("{id}/leave")

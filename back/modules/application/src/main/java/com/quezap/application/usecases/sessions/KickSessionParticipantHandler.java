@@ -7,18 +7,28 @@ import com.quezap.application.ports.sessions.KickSessionParticipant.Output;
 import com.quezap.application.ports.sessions.SessionRealtimePublisher;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
+import com.quezap.domain.ports.services.UserNameSanitizer;
 import com.quezap.lib.ddd.usecases.UnitOfWorkEvents;
 
 @Usecase
 public final class KickSessionParticipantHandler implements KickSessionParticipantUsecase {
 
+  private static final String SOURCE_HOST_BAN = "HOST_BAN";
+  private static final String CATEGORY_HOST_KICK = "host_kick";
+  private static final String REASON_HOST_KICK = "HOST_KICK";
+  private static final String REASON_HOST_BAN = "HOST_BAN";
+
   private final SessionStorePort sessionStore;
   private final SessionRealtimePublisher realtimePublisher;
+  private final UserNameSanitizer userNameSanitizer;
 
   public KickSessionParticipantHandler(
-      SessionStorePort sessionStore, SessionRealtimePublisher realtimePublisher) {
+      SessionStorePort sessionStore,
+      SessionRealtimePublisher realtimePublisher,
+      UserNameSanitizer userNameSanitizer) {
     this.sessionStore = sessionStore;
     this.realtimePublisher = realtimePublisher;
+    this.userNameSanitizer = userNameSanitizer;
   }
 
   @Override
@@ -32,6 +42,10 @@ public final class KickSessionParticipantHandler implements KickSessionParticipa
     final var kicked = session.kickParticipant(input.participantName());
     sessionStore.saveAndFlushSession(session);
 
+    if (input.banNickname()) {
+      userNameSanitizer.blockPermanently(kicked.name(), SOURCE_HOST_BAN, CATEGORY_HOST_KICK);
+    }
+
     final var sessionId = session.getId().value();
     final var sessionNum = session.getNumber().value();
     final var sessionName = session.getRawName();
@@ -44,11 +58,12 @@ public final class KickSessionParticipantHandler implements KickSessionParticipa
     final var currentSlide = session.getCurrentSlideIndex();
     final var totalAnswered =
         isActiveQuestion ? SessionEventAssembler.countActiveAnswersForCurrentSlide(session) : 0;
+    final var kickReason = input.banNickname() ? REASON_HOST_BAN : REASON_HOST_KICK;
 
     unitOfWork.onCommit(
         () -> {
           realtimePublisher.publishParticipantKicked(
-              sessionId, sessionNum, kicked.name(), "HOST_KICK");
+              sessionId, sessionNum, kicked.name(), kickReason);
           realtimePublisher.publishLobbyState(
               sessionId, sessionNum, sessionName, totalQuestions, activeParticipants);
           if (isActiveQuestion) {

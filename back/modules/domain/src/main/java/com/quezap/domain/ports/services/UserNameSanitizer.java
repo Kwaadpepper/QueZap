@@ -13,4 +13,6 @@ public interface UserNameSanitizer {
     }
     return NicknameModerationResult.accepted(sanitized);
   }
+
+  default void blockPermanently(String userName, String source, String category) {}
 }

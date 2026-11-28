@@ -200,6 +200,38 @@ class UserNameSanitizerTest {
     verify(mistral, times(2)).evaluate("TimeoutPlayer");
   }
 
+  @Test
+  void permanentlyBlocksNicknameAndItsVariantsWhenBannedByHost() {
+    final var store = new InMemoryBlockedNicknameStore();
+    final var mistral = mock(ExternalNicknameModerator.class);
+    when(mistral.isEnabled()).thenReturn(true);
+    when(mistral.evaluate("BlagueLimite")).thenReturn(new Verdict.Allowed());
+
+    final var moderator = new UserNameSanitizerImpl(new ProfanityConfig(Set.of()), store, mistral);
+
+    // Initially allowed and cached in memory.
+    assertThat(moderator.moderate("BlagueLimite"))
+        .isEqualTo(NicknameModerationResult.accepted("BlagueLimite"));
+
+    // Host kicks and permanently bans the nickname.
+    moderator.blockPermanently("BlagueLimite", "HOST_BAN", "host_kick");
+
+    assertThat(store.listAll()).hasSize(1);
+    assertThat(store.listAll().getFirst().source()).isEqualTo("HOST_BAN");
+    assertThat(store.listAll().getFirst().category()).isEqualTo("host_kick");
+
+    // Exact match and obfuscated variants are now rejected immediately without querying Mistral.
+    assertThat(moderator.moderate("BlagueLimite"))
+        .isEqualTo(NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT));
+    assertThat(moderator.moderate("Bl4gu3  L1m1t3"))
+        .isEqualTo(NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT));
+    verify(mistral, times(1)).evaluate("BlagueLimite");
+
+    // Blank input is ignored safely.
+    moderator.blockPermanently("   ", "HOST_BAN", "host_kick");
+    assertThat(store.listAll()).hasSize(1);
+  }
+
   private static final class InMemoryBlockedNicknameStore implements BlockedNicknameStore {
     private final Map<String, BlockedEntry> entries = new ConcurrentHashMap<>();
 

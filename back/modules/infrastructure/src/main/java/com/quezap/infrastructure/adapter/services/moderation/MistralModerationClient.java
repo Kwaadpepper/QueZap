@@ -59,7 +59,7 @@ public class MistralModerationClient implements ExternalNicknameModerator {
 
   @Autowired
   public MistralModerationClient(
-      @Value("${app.moderation.mistral.enabled:true}") boolean enabled,
+      @Value("${app.moderation.mistral.enabled:false}") boolean enabled,
       @Value("${app.moderation.mistral.api-key:}") String apiKey,
       @Value("${app.moderation.mistral.api-url:https://api.mistral.ai/v1/moderations}")
           String apiUrl,

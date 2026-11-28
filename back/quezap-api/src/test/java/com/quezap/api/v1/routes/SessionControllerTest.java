@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -126,7 +127,7 @@ class SessionControllerTest {
             new RevealSessionQuestionHandler(sessionStore, publisher),
             new ToggleSessionPauseHandler(sessionStore, publisher),
             new UpdateSessionSettingsHandler(sessionStore),
-            new KickSessionParticipantHandler(sessionStore, publisher),
+            new KickSessionParticipantHandler(sessionStore, publisher, userNameSanitizer),
             new LeaveSessionHandler(sessionStore, publisher),
             new RenameSessionParticipantHandler(sessionStore, userNameSanitizer, publisher));
 
@@ -708,13 +709,42 @@ class SessionControllerTest {
     assertThat(settings.explanationDurationSeconds()).isEqualTo(20);
     assertThat(settings.mobileCorrectionEnabled()).isTrue();
 
-    sessionController.kickParticipant(sessionId, "Bob");
+    sessionController.kickParticipant(sessionId, "Bob", false);
     verify(sessionSseService).broadcast(eq(sessionId), eq("PARTICIPANT_KICKED"), eq(5555L), any());
+    verify(userNameSanitizer, never()).blockPermanently(any(), any(), any());
 
     sessionController.leaveSession(sessionId, "ptk_alice");
     assertThat(sessionStore.findSessionById(sessionId).orElseThrow().getSessionParticipants())
         .hasSize(1);
     assertThat(sessionStore.findSessionById(sessionId).orElseThrow().getSessionAnswers()).isEmpty();
+  }
+
+  @Test
+  void shouldKickAndPermanentlyBanNicknameWhenRequested() {
+    final var sessionId = UuidV7.randomUuid();
+    final var now = Instant.now();
+    final var troll =
+        new SessionParticipant(
+            UuidV7.randomUuid(), "Troll42", 0, "ptk_troll", false, now, 0L, 0, 0L);
+    createStoredSession(
+        sessionId,
+        5556L,
+        "Ban Session",
+        0,
+        now,
+        null,
+        null,
+        null,
+        false,
+        0,
+        List.of(),
+        List.of(troll),
+        List.of());
+
+    sessionController.kickParticipant(sessionId, "troll42", true);
+
+    verify(userNameSanitizer).blockPermanently("Troll42", "HOST_BAN", "host_kick");
+    verify(sessionSseService).broadcast(eq(sessionId), eq("PARTICIPANT_KICKED"), eq(5556L), any());
   }
 
   @Test
