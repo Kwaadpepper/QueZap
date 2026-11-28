@@ -11,9 +11,12 @@ import { FieldError } from './field-error'
   imports: [FieldError],
 })
 class TestHostComponent {
+  readonly touchedState = signal(false)
+  readonly dirtyState = signal(false)
+
   mockFieldState = () => ({
-    touched: signal(false),
-    dirty: signal(false),
+    touched: this.touchedState,
+    dirty: this.dirtyState,
     errors: signal([]),
   } as unknown as FieldState<string, string | number>)
 }
@@ -35,5 +38,17 @@ describe('FieldError', () => {
 
   it('should create an instance via host component', () => {
     expect(hostComponent).toBeTruthy()
+  })
+
+  it('should mark untouched field and clear untouched class once touched', async () => {
+    const hostEl: HTMLElement = fixture.nativeElement.querySelector('div')
+
+    expect(hostEl.classList.contains('quizz-field-untouched')).toBe(true)
+
+    hostComponent.touchedState.set(true)
+    fixture.detectChanges()
+    await fixture.whenStable()
+
+    expect(hostEl.classList.contains('quizz-field-untouched')).toBe(false)
   })
 })

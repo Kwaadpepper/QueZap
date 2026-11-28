@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import {
   Component, computed,
   inject, input,
@@ -17,6 +18,7 @@ type QuestionPreviewButtonInput = Omit<QuestionWithAnswersAndResponses, 'id'>
 @Component({
   selector: 'quizz-question-preview-button',
   imports: [
+    NgClass,
     BadgeModule,
     TagModule,
     MinutesPipe,

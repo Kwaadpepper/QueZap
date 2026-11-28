@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import {
   ChangeDetectionStrategy, Component, computed, effect, inject, signal,
 } from '@angular/core'
@@ -14,7 +15,7 @@ let uniqueId = 0
 
 @Component({
   selector: 'quizz-points-selector',
-  imports: [],
+  imports: [NgClass],
   templateUrl: './points-selector.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

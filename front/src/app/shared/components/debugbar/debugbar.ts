@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { RouterModule } from '@angular/router'
 
 import { ButtonIcon, ButtonModule } from '@openng/optimus-ui/button'
@@ -25,6 +25,11 @@ export class Debugbar {
 
   protected readonly asWebsite = computed(() => this.layoutSettings.asWebsite())
   protected readonly debug = computed(() => this.config.debug())
+  protected readonly expanded = signal(false)
+
+  toggleExpanded(): void {
+    this.expanded.update(value => !value)
+  }
 
   toggleWebsiteMode(): void {
     this.layoutSettings.asWebsite.update(mode => !mode)

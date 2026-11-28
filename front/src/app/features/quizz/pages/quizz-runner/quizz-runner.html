@@ -97,9 +97,9 @@
                   class="p-3.5 rounded-2xl text-white font-extrabold text-base flex items-center justify-between shadow-lg {{ getChoiceColorClass(choice.answerIndex) }}"
                 >
                   <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-10 h-10 rounded-xl bg-black/30 flex items-center justify-center shrink-0 shadow-inner gap-1">
+                    <span class="h-11 min-w-14 px-2 gap-1.5 rounded-xl bg-black/30 flex items-center justify-center shrink-0 shadow-inner">
                       <span class="text-sm font-black text-white/90">{{ choice.answerIndex + 1 }}</span>
-                      <quizz-question-icon class="w-5 h-5" [form]="getChoiceForm(choice.answerIndex)" [checked]="true" />
+                      <quizz-question-icon class="w-5 h-5 shrink-0" [form]="getChoiceForm(choice.answerIndex)" [checked]="true" />
                     </span>
                     <span class="truncate text-lg">{{ choice.label }}</span>
                   </div>

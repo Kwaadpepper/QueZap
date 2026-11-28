@@ -1,5 +1,5 @@
 import {
-  ComponentRef, Directive, effect, inject, input, OnDestroy, ViewContainerRef,
+  ComponentRef, computed, Directive, effect, inject, input, OnDestroy, ViewContainerRef,
 } from '@angular/core'
 import { FieldState, StandardSchemaValidationError, ValidationError } from '@angular/forms/signals'
 
@@ -12,12 +12,14 @@ type InputFieldState = FieldState<string, string | number>
   providers: [
     MessageModule,
   ],
+  host: { '[class.quizz-field-untouched]': '!isTouched()' },
 })
 export class FieldError implements OnDestroy {
   readonly fieldState = input.required<() => InputFieldState>()
 
   private readonly viewContainerRef = inject(ViewContainerRef)
   private readonly messageRef: ComponentRef<Message>
+  private readonly isTouched = computed(() => this.fieldState()().touched())
 
   constructor() {
     this.messageRef = this.viewContainerRef.createComponent(Message)

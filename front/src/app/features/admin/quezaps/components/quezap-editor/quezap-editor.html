@@ -1,12 +1,25 @@
-<div class="flex h-dvh flex-col overflow-hidden">
-  <nav class="bg-surface-200 dark:bg-surface-800 flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-surface-300/70 dark:border-surface-700/70 drop-shadow-sm shrink-0">
-    <quizz-title-editor class="min-w-0 flex-1 max-w-md" />
+<div class="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+  <nav class="bg-surface-200 dark:bg-surface-800 border-surface-300/70 dark:border-surface-700/70 sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b px-2 py-1.5 drop-shadow-sm sm:px-3 sm:py-2">
+    <p-button
+      class="shrink-0 sm:hidden"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      ariaLabel="Fermer"
+      title="Fermer"
+      styleClass="min-h-11 min-w-11"
+      text
+      rounded
+      (onClick)="onCloseEditor()"
+    />
+
+    <quizz-title-editor class="min-w-0 flex-1 sm:max-w-md" />
 
     <!-- Editorial buttons -->
-    <menu class="flex flex-wrap items-center gap-2 m-0 p-0">
+    <menu class="m-0 flex shrink-0 items-center gap-1.5 p-0 sm:gap-2">
       <p-button
-        outlined
+        class="hidden sm:inline-flex"
         size="small"
+        outlined
         [label]="isPublic() ? 'Public' : 'Privé'"
         [icon]="isPublic() ? 'pi pi-globe' : 'pi pi-lock'"
         [severity]="isPublic() ? 'info' : 'secondary'"
@@ -17,10 +30,14 @@
 
       <p-button
         label="Enregistrer"
+        ariaLabel="Enregistrer"
+        styleClass="min-h-11 min-w-11 justify-center px-0! sm:px-3.5! gap-0! sm:gap-2!"
         raised
+        [icon]="persisting() ? undefined : 'pi pi-save'"
+        [pt]="{ label: { class: 'hidden sm:inline' } }"
         [severity]="isDirty() ? 'warn' : 'success'"
         [disabled]="persisting() || hasInvalidAnswers()"
-        [title]="hasInvalidAnswers() ? 'Chaque question doit comporter au moins une bonne réponse' : ''"
+        [title]="hasInvalidAnswers() ? 'Chaque question doit comporter au moins une bonne réponse' : 'Enregistrer'"
         (onClick)="onSaveQuezap()"
       >
         @if (persisting()) {
@@ -30,22 +47,42 @@
 
       @if (savedQuezapId()) {
         <p-button
+          class="hidden sm:inline-flex"
           label="Lancer en direct"
-          raised
           severity="primary"
           title="Lancer la session en direct et ouvrir l'écran de projection"
+          raised
           [disabled]="persisting() || hasInvalidAnswers() || launchingSession()"
           (onClick)="onLaunchSession()"
         >
           @if (launchingSession()) {
             <quizz-icon name="cog" animation="spin" pButtonIcon />
           } @else {
-            <span pButtonIcon class="text-sm">🚀</span>
+            <span class="text-sm" pButtonIcon>🚀</span>
           }
         </p-button>
       }
 
-      <p-button label="Fermer" raised severity="secondary" (onClick)="onCloseEditor()" />
+      <p-button
+        class="hidden sm:inline-flex"
+        label="Fermer"
+        severity="secondary"
+        raised
+        (onClick)="onCloseEditor()"
+      />
+
+      <p-button
+        class="shrink-0 sm:hidden"
+        icon="pi pi-ellipsis-v"
+        severity="secondary"
+        ariaLabel="Plus d'actions"
+        title="Plus d'actions"
+        styleClass="min-h-11 min-w-11"
+        text
+        rounded
+        (onClick)="mobileActionsMenu.toggle($event)"
+      />
+      <p-menu #mobileActionsMenu appendTo="body" [model]="mobileMenuItems()" [popup]="true" />
     </menu>
 
     <!-- Confirmation dialog for unsaved changes -->
@@ -56,11 +93,11 @@
     </p-confirmdialog>
   </nav>
 
-  <div class="flex min-h-0 grow flex-col lg:flex-row overflow-hidden">
+  <div class="flex min-h-0 grow flex-col lg:flex-row lg:overflow-hidden">
     <!-- Sidebar with questions list (horizontal filmstrip on <lg, vertical sidebar on lg+) -->
-    <quizz-question-list-view class="w-full shrink-0 border-b border-surface-200 dark:border-surface-800 lg:h-full lg:w-64 xl:w-72 lg:border-b-0 lg:border-r" />
+    <quizz-question-list-view class="border-surface-200 dark:border-surface-800 w-full shrink-0 border-b lg:h-full lg:w-64 lg:border-r lg:border-b-0 xl:w-72" />
 
     <!-- Question editor -->
-    <quizz-question-editor class="min-h-0 min-w-0 flex-1 overflow-hidden" />
+    <quizz-question-editor class="min-h-0 min-w-0 flex-1 lg:overflow-hidden" />
   </div>
 </div>

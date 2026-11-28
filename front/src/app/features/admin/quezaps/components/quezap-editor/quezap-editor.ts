@@ -11,9 +11,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { Router } from '@angular/router'
 
-import { ConfirmationService, MessageService } from '@openng/optimus-ui/api'
+import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api'
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog'
+import { MenuModule } from '@openng/optimus-ui/menu'
 
 import { ValidationError } from '@quezap/core/errors'
 import { QuestionType, QuestionTypeFrom, QuezapId, QuezapWithQuestionsAndAnswers } from '@quezap/domain/models'
@@ -38,6 +39,7 @@ export type QuezapEditorInput
     TitleEditor,
     ButtonModule,
     ConfirmDialogModule,
+    MenuModule,
     IconFacade,
   ],
   providers: [
@@ -45,7 +47,7 @@ export type QuezapEditorInput
     QuezapEditorStore,
   ],
   templateUrl: './quezap-editor.html',
-  styles: ':host { display: block; height: 100%; width: 100%; }',
+  styles: ':host { display: block; min-height: 100%; width: 100%; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuezapEditor {
@@ -75,6 +77,28 @@ export class QuezapEditor {
   protected readonly isDirty = computed(() => this.editorStore.isDirty())
   protected readonly hasInvalidAnswers = computed(() => this.editorStore.hasInvalidAnswers())
   protected readonly launchingSession = signal(false)
+  protected readonly mobileMenuItems = computed<MenuItem[]>(() => {
+    const items: MenuItem[] = [
+      {
+        label: this.isPublic()
+          ? 'Visibilité : Public (passer en privé)'
+          : 'Visibilité : Privé (passer en public)',
+        icon: this.isPublic() ? 'pi pi-globe' : 'pi pi-lock',
+        command: () => this.onToggleVisibility(),
+      },
+    ]
+
+    if (this.savedQuezapId()) {
+      items.push({
+        label: this.launchingSession() ? 'Lancement en cours…' : 'Lancer en direct',
+        icon: this.launchingSession() ? 'pi pi-spin pi-spinner' : 'pi pi-play',
+        disabled: this.persisting() || this.hasInvalidAnswers() || this.launchingSession(),
+        command: () => this.onLaunchSession(),
+      })
+    }
+
+    return items
+  })
 
   constructor() {
     this.editorStore.setQuezap(this._quezap())
@@ -105,6 +129,7 @@ export class QuezapEditor {
   }
 
   protected onSaveQuezap() {
+    this.ensureValidQuestionPoints()
     this.editorStore.persist()
       .then(() => this.message.add({
         summary: 'Enregistré !',
@@ -176,6 +201,7 @@ export class QuezapEditor {
     }
 
     if (this.isDirty()) {
+      this.ensureValidQuestionPoints()
       this.editorStore.persist()
         .then(saved => launch(saved.id))
         .catch((err) => {
@@ -218,7 +244,25 @@ export class QuezapEditor {
     this.closeEvent.emit()
   }
 
+  private ensureValidQuestionPoints(): void {
+    const validPoints = [1000, 2000, 3000]
+    this.editorStore.questions().forEach((q, idx) => {
+      const currentPoints = q.answers[0]?.points
+      const hasValidPoints = currentPoints !== undefined && validPoints.includes(currentPoints)
+      if (!hasValidPoints) {
+        this.editorStore.updateQuestionAtIdx(idx, {
+          ...q,
+          answers: q.answers.map(a => ({ ...a, points: 1000 })),
+        })
+      }
+    })
+  }
+
   private getInitialQuestion() {
-    return QuestionTypeFrom(QuestionType.Quizz).getNewWithAnswers()
+    const question = QuestionTypeFrom(QuestionType.Quizz).getNewWithAnswers()
+    return {
+      ...question,
+      answers: question.answers.map(a => ({ ...a, points: 1000 })),
+    }
   }
 }

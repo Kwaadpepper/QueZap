@@ -1,25 +1,34 @@
-<div class="answer-option relative flex h-full w-full items-center rounded-2xl border-2 p-3 transition-all" [class]="`answer-option-${currentFormIndex()}`">
-  <div class="flex w-full items-center gap-3">
+<div
+  class="answer-option @container relative flex h-full w-full items-center rounded-2xl border-2 p-3 transition-all"
+  [ngClass]="'answer-option-' + currentFormIndex()"
+>
+  <div class="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @min-[32rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
     <quizz-question-icon class="shrink-0" [form]="currentForm()" [checked]="true" />
 
     <quizz-phrase-input
-      class="flex-1 min-w-0"
+      class="w-full min-w-0"
       [index]="index()"
       [phrase]="phrase()"
       [readonly]="readonly()"
       (phraseChanged)="onPhraseChanged($event)"
     />
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="col-span-2 flex flex-wrap items-center justify-end gap-2 @min-[32rem]:col-span-1">
       @if (!readonly()) {
         @if (isUploading()) {
-          <div class="flex items-center justify-center w-8 h-8">
-            <i class="pi pi-spin pi-spinner text-indigo-500 text-sm"></i>
+          <div class="flex size-11 items-center justify-center rounded-full bg-white/80 text-indigo-600">
+            <i class="pi pi-spin pi-spinner text-base"></i>
           </div>
         } @else if (answer().picture) {
           <div class="relative inline-block">
             <img alt="Answer Image" class="max-h-12 max-w-full rounded-md object-contain" [src]="answer().picture" />
-            <button type="button" class="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 w-5 h-5 flex items-center justify-center text-xs shadow focus:outline-hidden focus:ring-2 focus:ring-red-400" title="Supprimer l'image" aria-label="Supprimer l'image de la réponse" (click)="removePicture()">
+            <button
+              type="button"
+              class="absolute -top-1.5 -right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full bg-red-600 text-xs text-white shadow hover:bg-red-700 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+              title="Supprimer l'image"
+              aria-label="Supprimer l'image de la réponse"
+              (click)="removePicture()"
+            >
               <i class="pi pi-times"></i>
             </button>
           </div>
@@ -27,28 +36,37 @@
           <p-fileupload
             mode="basic"
             chooseIcon="pi pi-image"
-            chooseLabel=""
-            ariaLabel="Ajouter une image à la réponse"
+            chooseLabel="Image"
+            chooseStyleClass="min-h-11 min-w-11 justify-center p-0! gap-0! bg-white/90! hover:bg-white! text-slate-800! border-white! shadow-xs!"
             accept="image/jpeg,image/png,image/webp"
             [maxFileSize]="5242880"
             [auto]="true"
             [customUpload]="true"
+            [chooseButtonProps]="{
+              ariaLabel: 'Ajouter une image à la réponse',
+              rounded: true,
+              severity: 'secondary',
+            }"
+            [pt]="{
+              pcChooseButton: {
+                label: { class: 'sr-only' },
+                root: { title: 'Ajouter une image à la réponse' },
+              },
+            }"
             (onSelect)="onUpload($event)"
           />
         }
       }
 
-      <div class="flex items-center pl-2 border-l border-slate-300/50 dark:border-slate-700/50" title="Marquer comme bonne réponse">
-        <quizz-answer-correctness
-          [checked]="isCorrect()"
-          (correctnessChanged)="onCorrectnessChanged($event)"
-        />
-      </div>
+      <quizz-answer-correctness
+        [checked]="isCorrect()"
+        (correctnessChanged)="onCorrectnessChanged($event)"
+      />
 
       @if (canDelete()) {
         <button
           type="button"
-          class="flex items-center justify-center w-8 h-8 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors focus:outline-hidden"
+          class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/25 text-white transition-colors hover:border-red-300 hover:bg-red-600 focus:outline-hidden"
           title="Supprimer cette réponse"
           aria-label="Supprimer cette réponse"
           (click)="deleteAnswer.emit(index())"

@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import {
   ChangeDetectionStrategy, Component, computed, effect, inject,
   signal,
@@ -22,7 +23,7 @@ interface QuestionLimitOption {
 
 @Component({
   selector: 'quizz-limit-selector',
-  imports: [Select, FormsModule],
+  imports: [NgClass, Select, FormsModule],
   templateUrl: './limit-selector.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,12 +47,24 @@ export class LimitSelector {
   protected selectedLimit = signal<number>(this.#defaultSeconds)
 
   protected readonly quickLimits = [10, 20, 30, 60, 90]
+  protected readonly showCustomSelect = signal(false)
+  protected readonly isCustomLimit = computed(() => !this.quickLimits.includes(this.selectedLimit()))
+  protected readonly isSelectVisible = computed(() => this.showCustomSelect() || this.isCustomLimit())
 
   protected readonly selectId = `quezap-question-limit-selector-${uniqueId++}`
 
   protected setQuickLimit(sec: number): void {
     this.selectedLimit.set(sec)
+    this.showCustomSelect.set(false)
     this.onLimitChange({ value: sec } as SelectChangeEvent)
+  }
+
+  protected toggleCustomSelect(): void {
+    if (this.isCustomLimit()) {
+      this.showCustomSelect.set(true)
+      return
+    }
+    this.showCustomSelect.update(v => !v)
   }
 
   constructor() {

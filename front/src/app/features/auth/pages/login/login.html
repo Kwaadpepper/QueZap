@@ -1,32 +1,32 @@
-<div class="flex h-full flex-col items-center justify-center">
-  <h1 class="mb-5">Connexion</h1>
+<div class="flex h-full flex-col items-center justify-center px-4 py-6">
+  <h1 class="mb-6 text-center">Connexion</h1>
 
   <form
-    class="flex flex-col justify-center"
+    class="mx-auto flex w-full max-w-sm flex-col gap-5"
     [inert]="this.loginForm().submitting()"
     (submit)="onLogin(); $event.preventDefault()"
   >
     @if (this.loginError()) {
-      <div class="mb-4">
+      <div>
         <p-message severity="error" closable="true">
           <span>Une erreur est survenue lors de la connexion</span>
         </p-message>
       </div>
     }
     @if (this.invalidCredentials()) {
-      <div class="mb-4">
+      <div>
         <p-message severity="error">
           <span>Email ou mot de passe invalide</span>
         </p-message>
       </div>
     }
 
-    <div class="mx-auto mb-8 flex flex-col gap-4 md:items-center">
-      <label for="email" class="font-semibold md:me-30 md:w-40">Email</label>
+    <div class="flex w-full flex-col gap-2">
+      <label for="email" class="text-sm font-semibold">Email</label>
       <input
         pInputText
         id="email"
-        class="w-full flex-auto"
+        class="w-full"
         autocomplete="email"
         type="email"
         quizzFieldError
@@ -34,12 +34,12 @@
         [fieldState]="loginForm.email"
       />
     </div>
-    <div class="mx-auto mb-8 flex flex-col gap-4 md:items-center">
-      <label for="password" class="font-semibold md:me-30 md:w-40">Mot de passe</label>
+    <div class="flex w-full flex-col gap-2">
+      <label for="password" class="text-sm font-semibold">Mot de passe</label>
       <input
         pInputText
         id="password"
-        class="w-full flex-auto"
+        class="w-full"
         autocomplete="current-password"
         type="password"
         quizzFieldError
@@ -47,11 +47,22 @@
         [fieldState]="loginForm.password"
       />
     </div>
-    <div class="relative mb-5 flex justify-center gap-2">
+    <div class="mt-1 flex flex-col items-center gap-3">
+      <p-button
+        label="Se connecter"
+        type="submit"
+        class="w-full sm:w-auto"
+        styleClass="w-full sm:w-auto"
+        [disabled]="this.loginForm().submitting()"
+      >
+        @if (this.loginForm().submitting()) {
+          <quizz-icon name="cog" animation="spin" pButtonIcon />
+        }
+      </p-button>
       @if (isDebug()) {
         <p-button
           type="button"
-          class="absolute bottom-1/2 left-0 translate-y-1/2"
+          size="small"
           title="Utiliser des identifiants de test"
           severity="info"
           outlined
@@ -61,22 +72,13 @@
           <quizz-icon name="debug" pButtonIcon />
         </p-button>
       }
-      <p-button
-        label="Se connecter"
-        type="submit"
-        [disabled]="this.loginForm().submitting()"
-      >
-        @if (this.loginForm().submitting()) {
-          <quizz-icon name="cog" animation="spin" pButtonIcon />
-        }
-      </p-button>
     </div>
 
-    <div class="relative flex justify-center gap-2">
-      <p class="sm:w-80">
+    <div class="flex justify-center pt-1 text-center">
+      <p class="text-sm">
         Mince ! <br />
         J'ai oublié et je veux
-        <a routerLink="/auth/reset"> réinitialiser mon mot de passe</a>
+        <a routerLink="/auth/reset">réinitialiser mon mot de passe</a>
       </p>
     </div>
   </form>

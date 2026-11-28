@@ -93,6 +93,38 @@ describe('AnswerComponent', () => {
     expect(fixture.nativeElement.querySelector('p-fileupload')).toBeNull()
   })
 
+  it('should render container-query answer card with readable textarea and labeled correctness toggle', () => {
+    const root: HTMLElement | null = fixture.nativeElement.querySelector('.answer-option')
+    expect(root?.classList.contains('@container')).toBe(true)
+
+    const textarea: HTMLTextAreaElement | null = fixture.nativeElement.querySelector('quizz-phrase-input textarea')
+    expect(textarea).toBeTruthy()
+    expect(textarea?.classList.contains('answer-phrase')).toBe(false)
+    expect(textarea?.hasAttribute('cols')).toBe(false)
+
+    const correctnessLabel: HTMLElement | null = fixture.nativeElement.querySelector('quizz-answer-correctness label')
+    expect(correctnessLabel?.textContent?.trim()).toBe('Bonne réponse')
+    expect(
+      fixture.nativeElement.querySelector('quizz-answer-correctness input[type="checkbox"]'),
+    ).toBeTruthy()
+
+    const fileUploadBtn: HTMLElement | null = fixture.nativeElement.querySelector('p-fileupload .p-button-label')
+    expect(fileUploadBtn?.textContent?.trim()).toBe('Image')
+  })
+
+  it('should emit correctness change once when checkbox is clicked', () => {
+    const emitted: boolean[] = []
+    component.answerChanged.subscribe(val => emitted.push(val.isCorrect))
+
+    const checkbox: HTMLInputElement | null = fixture.nativeElement.querySelector(
+      'quizz-answer-correctness input[type="checkbox"]',
+    )
+    checkbox?.click()
+    fixture.detectChanges()
+
+    expect(emitted).toEqual([false])
+  })
+
   it('should show error toast and stop spinner when upload fails', () => {
     const messageService = TestBed.inject(MessageService)
     const toastSpy = jest.spyOn(messageService, 'add')

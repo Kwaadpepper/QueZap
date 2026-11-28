@@ -2,10 +2,10 @@
   #textarea
   pTextarea
   fluid
-  class="phrase-input-textarea answer-phrase resize-none"
+  class="phrase-input-textarea w-full min-w-0 resize-none text-base leading-snug font-semibold"
   maxlength="75"
   rows="2"
-  cols="30"
+  [attr.aria-label]="`Texte de la réponse ${index() + 1}`"
   [placeholder]="`Ajouter réponse ${index() + 1}`"
   [value]="phrase()"
   [disabled]="readonly()"

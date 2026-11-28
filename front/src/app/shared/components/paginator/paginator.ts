@@ -18,6 +18,7 @@ export interface PaginatorEvent {
   selector: 'quizz-paginator',
   imports: [PaginatorComponent],
   templateUrl: './paginator.html',
+  host: { class: 'block max-w-full' },
 })
 export class Paginator {
   protected readonly defaultPerPage = 10

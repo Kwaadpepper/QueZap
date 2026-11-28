@@ -1,8 +1,28 @@
-<menu class="flex flex-col gap-2 w-full p-0 m-0">
+<menu class="m-0 flex w-full flex-col gap-2 p-0">
+  <div class="grid grid-cols-2 gap-2">
+    <p-button
+      label="Monter"
+      icon="pi pi-arrow-up"
+      styleClass="w-full min-h-11 justify-center"
+      severity="secondary"
+      outlined
+      [disabled]="selectedIdx() <= 0"
+      (onClick)="onMoveUp()"
+    />
+    <p-button
+      label="Descendre"
+      icon="pi pi-arrow-down"
+      styleClass="w-full min-h-11 justify-center"
+      severity="secondary"
+      outlined
+      [disabled]="selectedIdx() >= questionsCount() - 1"
+      (onClick)="onMoveDown()"
+    />
+  </div>
   <p-button
     label="Dupliquer"
     icon="pi pi-copy"
-    styleClass="w-full justify-center"
+    styleClass="w-full min-h-11 justify-center"
     severity="secondary"
     [disabled]="questionsCount() <= 0"
     (onClick)="onDuplicateQuestion()"
@@ -10,7 +30,7 @@
   <p-button
     label="Supprimer"
     icon="pi pi-trash"
-    styleClass="w-full justify-center"
+    styleClass="w-full min-h-11 justify-center"
     severity="danger"
     outlined
     [disabled]="questionsCount() <= 1"

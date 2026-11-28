@@ -37,8 +37,31 @@ describe('QuezapEditor', () => {
     await fixture.whenStable()
   })
 
-  it('should create', () => {
+  it('should create and initialize default question answers with 1000 points', () => {
     expect(component).toBeTruthy()
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    expect(store.questions()[0].answers.every(a => a.points === 1000)).toBe(true)
+  })
+
+  it('should normalize missing or zero points to 1000 before saving', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    const persistSpy = jest.spyOn(store, 'persist').mockResolvedValue({
+      id: '018e3a2b-1111-7def-8123-abcdef111111' as QuezapId,
+      title: 'Test',
+      description: '',
+      questionWithAnswersAndResponses: store.questions(),
+    })
+
+    const q = store.questions()[0]
+    store.updateQuestionAtIdx(0, {
+      ...q,
+      answers: q.answers.map(a => ({ ...a, points: 0 })),
+    })
+
+    component['onSaveQuezap']()
+
+    expect(store.questions()[0].answers.every(a => a.points === 1000)).toBe(true)
+    expect(persistSpy).toHaveBeenCalled()
   })
 
   it('should expose savedQuezapId when store quezap gets an id', () => {
@@ -51,6 +74,13 @@ describe('QuezapEditor', () => {
       questionWithAnswersAndResponses: store.questions(),
     })
     expect(component['savedQuezapId']()).toBe('018e3a2b-1111-7def-8123-abcdef111111')
+    expect(component['mobileMenuItems']().some(item => item.label === 'Lancer en direct')).toBe(true)
+  })
+
+  it('should expose visibility item in mobile overflow menu before saving', () => {
+    const items = component['mobileMenuItems']()
+    expect(items.length).toBe(1)
+    expect(items[0].label).toContain('Visibilité')
   })
 
   it('should show error toast when persist fails on save', async () => {

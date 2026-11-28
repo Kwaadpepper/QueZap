@@ -621,4 +621,21 @@ describe('SessionPresenter', () => {
     expect(component['isPaused']()).toBe(false)
     expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', false, false)
   })
+
+  it('should toggle secondary options popover and close it when clicking outside', () => {
+    component['stage'].set('QUESTION')
+    fixture.detectChanges()
+
+    expect(component['optionsOpen']()).toBe(false)
+    component['toggleOptionsMenu']()
+    fixture.detectChanges()
+    expect(component['optionsOpen']()).toBe(true)
+
+    const compiled = fixture.nativeElement as HTMLElement
+    expect(compiled.textContent).toContain('Auto-révélation (0s)')
+
+    document.body.click()
+    fixture.detectChanges()
+    expect(component['optionsOpen']()).toBe(false)
+  })
 })

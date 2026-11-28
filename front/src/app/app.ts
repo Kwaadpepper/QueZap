@@ -12,7 +12,6 @@ import {
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { DividerModule } from '@openng/optimus-ui/divider'
 import { DrawerModule } from '@openng/optimus-ui/drawer'
-import { FocusTrapModule } from '@openng/optimus-ui/focustrap'
 import { ImageModule } from '@openng/optimus-ui/image'
 import { Toast } from '@openng/optimus-ui/toast'
 
@@ -46,7 +45,6 @@ import { AuthenticatedUserStore } from './shared/stores/authenticated-user'
     ButtonModule,
     LogoutButton,
     ScrollTopComponent,
-    FocusTrapModule,
     IconFacade,
   ],
   templateUrl: './app.html',

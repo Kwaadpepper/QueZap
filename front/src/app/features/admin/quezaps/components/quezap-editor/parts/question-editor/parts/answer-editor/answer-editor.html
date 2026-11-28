@@ -14,19 +14,19 @@
       @for (answer of answers(); track answer.index) {
         <div class="flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all bg-white dark:bg-slate-900/40 border-slate-200 dark:border-slate-700/60 shadow-sm focus-within:border-emerald-500/70">
           <div
-            class="shrink-0 flex items-center justify-center w-8 h-8 rounded-xl font-black text-xs"
-            [class]="answer.index === 0 ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700'"
+            class="flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-black"
+            [ngClass]="answer.index === 0 ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700'"
           >
             {{ answer.index === 0 ? '★' : answer.index + 1 }}
           </div>
 
-          <div class="flex-1 flex flex-col min-w-0">
-            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" [for]="'cash-ans-' + answer.index">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <label class="mb-1 text-[11px] font-bold tracking-wider text-slate-600 uppercase dark:text-slate-400" [for]="'cash-ans-' + answer.index">
               {{ answer.index === 0 ? 'Réponse attendue principale (obligatoire)' : 'Variante ou synonyme accepté #' + answer.index }}
             </label>
             <input
               type="text"
-              class="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none transition-all"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition-all outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-white dark:placeholder-slate-500"
               [id]="'cash-ans-' + answer.index"
               [placeholder]="answer.index === 0 ? 'ex: Napoléon Bonaparte' : 'ex: Bonaparte'"
               [value]="answer.value ?? ''"
@@ -34,11 +34,11 @@
             />
           </div>
 
-          <div class="shrink-0 flex items-center gap-2">
+          <div class="flex shrink-0 items-center gap-2">
             @if (canRemoveAnswer()) {
               <button
                 type="button"
-                class="flex items-center justify-center w-8 h-8 rounded-full text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors focus:outline-hidden cursor-pointer"
+                class="flex size-11 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-red-50 hover:text-red-500 focus:outline-hidden dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 title="Supprimer cette variante"
                 aria-label="Supprimer cette variante"
                 (click)="removeAnswer(answer.index)"
@@ -55,7 +55,7 @@
       <div class="flex justify-center pt-2">
         <button
           type="button"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 transition-colors shadow-xs cursor-pointer"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-600 shadow-xs transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
           (click)="addAnswer()"
         >
           <i class="pi pi-plus"></i>
@@ -66,7 +66,7 @@
   </div>
 } @else {
   <div class="flex flex-col gap-4">
-    <div class="grid gap-4 xl:grid-cols-2">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-3 sm:gap-4">
       @for (answer of answers(); track $index) {
         <quizz-answer
           [answer]="answer"
@@ -82,7 +82,7 @@
       <div class="flex justify-center pt-2">
         <button
           type="button"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 transition-colors shadow-xs"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-600 shadow-xs transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
           (click)="addAnswer()"
         >
           <i class="pi pi-plus"></i>

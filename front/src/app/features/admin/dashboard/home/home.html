@@ -1,11 +1,11 @@
-<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+<div class="max-w-7xl mx-auto px-0 sm:px-4 py-4 sm:py-8 space-y-6 sm:space-y-8">
   <!-- Hero Section -->
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white p-8 md:p-12 shadow-2xl border border-indigo-700/50">
-    <div class="relative z-10 max-w-3xl space-y-4">
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white p-5 sm:p-8 md:p-12 shadow-2xl border border-indigo-700/50">
+    <div class="relative z-10 max-w-3xl space-y-3 sm:space-y-4">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
         <span>🎓 Espace Pédagogique QueZap</span>
       </div>
-      <h1 class="text-3xl md:text-5xl font-black tracking-tight text-white">
+      <h1 class="font-body normal-case tracking-tight text-[length:var(--fs-h1)] font-black text-white leading-tight mb-0">
         Bonjour @if (currentUser()?.pseudo) { {{ currentUser()?.pseudo }} } @else { Enseignant } 👋
       </h1>
       <p class="text-indigo-200 text-base md:text-lg leading-relaxed max-w-2xl">
@@ -101,7 +101,7 @@
   <!-- Recent Overview -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <!-- Recent Quizzes -->
-    <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex flex-col justify-between">
+    <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -119,14 +119,14 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50"
+                  class="px-3 py-2 min-h-11 sm:min-h-0 sm:px-2.5 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-50"
                   title="Lancer directement la session"
                   [disabled]="launchingId() === q.id"
                   (click)="launchQuiz(q)">
                   <i class="pi text-xs" [class.pi-play]="launchingId() !== q.id" [class.pi-spin]="launchingId() === q.id" [class.pi-spinner]="launchingId() === q.id"></i>
                   <span>Lancer</span>
                 </button>
-                <a class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition" title="Modifier ce quiz" [routerLink]="['/admin/quezaps', q.id, 'edit']">
+                <a class="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition" title="Modifier ce quiz" [routerLink]="['/admin/quezaps', q.id, 'edit']">
                   <i class="pi pi-pencil text-sm"></i>
                 </a>
               </div>
@@ -144,7 +144,7 @@
     </div>
 
     <!-- Recent Sessions -->
-    <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex flex-col justify-between">
+    <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -160,7 +160,7 @@
                 <p class="text-xs text-slate-400 font-mono">Code PIN : {{ s.code }}</p>
               </div>
               <div class="flex items-center gap-1">
-                <a target="_blank" class="p-2 rounded-lg text-indigo-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="Projeter" [routerLink]="['/projector', s.id]">
+                <a target="_blank" class="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg text-indigo-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="Projeter" [routerLink]="['/projector', s.id]">
                   <i class="pi pi-external-link text-sm"></i>
                 </a>
               </div>

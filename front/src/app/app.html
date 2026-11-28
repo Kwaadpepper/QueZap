@@ -64,10 +64,8 @@
   id="main-content"
   tabindex="-1"
   class="grow outline-hidden"
-  [class]="{
-    'main-as-website': asWebsite(),
-    'main-in-container': inContainer(),
-  }"
+  [class.main-as-website]="asWebsite()"
+  [class.main-in-container]="inContainer()"
 >
   <quizz-debugbar />
   <router-outlet />
@@ -81,7 +79,7 @@
 </main>
 
 @if (asWebsite()) {
-  <footer class="py-4 pt-5">
+  <footer class="website-footer py-4 pt-5">
     <p-divider class="mx-auto w-full md:w-10/12" />
     <quizz-footer />
   </footer>

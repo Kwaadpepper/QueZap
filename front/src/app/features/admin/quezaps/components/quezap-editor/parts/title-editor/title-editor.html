@@ -4,14 +4,14 @@
     class="inplace-quezap-title block w-full"
     [pt]="{
       display: {
-        class: 'w-full overflow-hidden',
+        class: 'w-full overflow-hidden px-2! py-1.5! sm:px-3! sm:py-2!',
       },
     }"
     (onActivate)="openCallback()"
     (onDeactivate)="closeCallback()"
   >
     <ng-template #display class="w-full">
-      <span class="block truncate w-full">
+      <span class="block w-full truncate text-sm sm:text-base">
         @if (editedTitle().length > 0) {
           <span>{{ editedTitle() }}</span>
         } @else {
@@ -27,7 +27,7 @@
           pInputText
           fluid
           variant="filled"
-          class="bg-surface-0! dark:bg-surface-700/50! line-clamp-1! rounded-sm! border-transparent!"
+          class="bg-surface-0! dark:bg-surface-700/50! line-clamp-1! rounded-sm! border-transparent! py-1.5! text-sm! sm:py-2! sm:text-base!"
           placeholder="Titre du QueZap (cliquez pour éditer)..."
           [pAutoFocus]="true"
           (blur)="inplaceRef.deactivate($event)"

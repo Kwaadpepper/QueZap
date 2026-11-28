@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal,
 } from '@angular/core'
@@ -11,8 +12,9 @@ import { Select } from '@openng/optimus-ui/select'
 
 import { PictureUploadService } from '@quezap/core/services/picture-upload/picture-upload'
 import { isSuccess } from '@quezap/core/types'
-import { QuestionWithAnswers, QuestionWithAnswersAndResponses, Theme } from '@quezap/domain/models'
+import { QuestionTypeFrom, QuestionWithAnswers, QuestionWithAnswersAndResponses, Theme } from '@quezap/domain/models'
 import { THEME_SERVICE } from '@quezap/features/admin/themes/services/theme'
+import { MinutesPipe } from '@quezap/shared/pipes/minutes'
 
 import { QuezapEditorStore } from '../../../../stores'
 
@@ -27,6 +29,7 @@ export type QuestionEditorInput = Omit<QuestionWithAnswers, 'id'>
 @Component({
   selector: 'quizz-question-editor',
   imports: [
+    NgClass,
     FormsModule,
     TypeSelector,
     LimitSelector,
@@ -56,6 +59,21 @@ export class QuestionEditor implements OnInit {
 
   protected readonly isUploading = signal(false)
   protected readonly themes = signal<Theme[]>([])
+  protected readonly mobileSettingsOpen = signal(false)
+
+  protected readonly mobileSettingsSummary = computed(() => {
+    const q = this.question()
+    const typeLabel = QuestionTypeFrom(q.type).toString()
+    const seconds = q.limit?.seconds
+    const timerLabel = seconds ? MinutesPipe.secondsToLabel(seconds) : '∞'
+    const rawPoints = q.answers[0]?.points ?? 1000
+    const points = [1000, 2000, 3000].includes(rawPoints) ? rawPoints : 1000
+    return `${typeLabel} · ${timerLabel} · ${points} pts`
+  })
+
+  protected toggleMobileSettings(): void {
+    this.mobileSettingsOpen.update(v => !v)
+  }
 
   ngOnInit(): void {
     if (!this.themeService) {

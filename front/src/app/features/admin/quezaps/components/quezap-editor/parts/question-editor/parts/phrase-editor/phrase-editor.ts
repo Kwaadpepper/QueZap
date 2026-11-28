@@ -25,7 +25,7 @@ export type PhraseInput = Pick<Question, 'value'>
   ],
   templateUrl: './phrase-editor.html',
   styleUrl: './phrase-editor.css',
-  styles: ':host { display: block; width: 100%;  }',
+  styles: ':host { display: block; min-inline-size: 0; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PhraseEditor {

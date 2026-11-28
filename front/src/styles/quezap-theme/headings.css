@@ -17,8 +17,9 @@
 
   .h1,
   h1 {
-    @apply text-4xl sm:text-5xl lg:text-6xl mb-3 font-title uppercase tracking-wider;
+    @apply mb-3 font-title uppercase tracking-wider;
 
+    font-size: var(--fs-h1);
     letter-spacing: 0.06em;
   }
 
@@ -28,12 +29,16 @@
 
   .h2,
   h2 {
-    @apply text-xl mb-3 font-semibold;
+    @apply mb-3 font-semibold;
+
+    font-size: var(--fs-h2);
   }
 
   .h3,
   h3 {
-    @apply text-lg mb-3 font-semibold;
+    @apply mb-3 font-semibold;
+
+    font-size: var(--fs-h3);
   }
 
   .h4,

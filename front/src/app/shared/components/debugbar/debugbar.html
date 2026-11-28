@@ -1,28 +1,47 @@
 @if (debug()) {
   <div
-    class="border-contrast-800 fixed top-3/6 right-0 z-50 flex flex-col items-center gap-2 rounded-l-md border-y border-l bg-stone-200/80 p-2 shadow-md backdrop-blur-md dark:bg-stone-800/80"
+    class="border-contrast-800 fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] z-50 flex flex-row items-center gap-1 rounded-full border bg-stone-200/75 p-1 opacity-55 shadow-md backdrop-blur-md transition-opacity hover:opacity-100 focus-within:opacity-100 dark:bg-stone-800/75"
   >
     <button
-      title="Basculer le mode site web"
+      type="button"
       pButton
-      class="w-10 cursor-pointer"
       text
-      outlined
+      rounded
       severity="contrast"
-      (click)="toggleWebsiteMode()"
+      class="h-8 w-8 cursor-pointer"
+      [title]="expanded() ? 'Replier la barre de débogage' : 'Afficher les outils de débogage'"
+      [attr.aria-label]="expanded() ? 'Replier la barre de débogage' : 'Afficher les outils de débogage'"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggleExpanded()"
     >
-      <quizz-icon pButtonIcon [name]="asWebsite() ? 'bigger' : 'smaller'" />
+      <quizz-icon pButtonIcon [name]="expanded() ? 'cancel' : 'debug'" />
     </button>
-    <a
-      title="Ouvrir la page template"
-      routerLink="/template"
-      class="w-10"
-      pButton
-      text
-      outlined
-      severity="contrast"
-    >
-      <quizz-icon name="debug" pButtonIcon />
-    </a>
+    @if (expanded()) {
+      <button
+        type="button"
+        title="Basculer le mode site web"
+        aria-label="Basculer le mode site web"
+        pButton
+        rounded
+        class="h-8 w-8 cursor-pointer"
+        text
+        severity="contrast"
+        (click)="toggleWebsiteMode()"
+      >
+        <quizz-icon pButtonIcon [name]="asWebsite() ? 'bigger' : 'smaller'" />
+      </button>
+      <a
+        title="Ouvrir la page template"
+        aria-label="Ouvrir la page template"
+        routerLink="/template"
+        class="h-8 w-8"
+        pButton
+        rounded
+        text
+        severity="contrast"
+      >
+        <quizz-icon name="debug" pButtonIcon />
+      </a>
+    }
   </div>
 }

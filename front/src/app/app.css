@@ -8,6 +8,15 @@
   @apply sticky top-0 z-20;
   @apply drop-shadow-lg drop-shadow-primary-900/50;
   @apply transition-all duration-300;
+
+  padding-block-start: max(0.75rem, env(safe-area-inset-top));
+  padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+}
+
+@media (width >= 40rem) {
+  .website-header {
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  }
 }
 
 .hide-header-on-scroll {
@@ -22,4 +31,9 @@
 
 .admin-header {
   @apply bg-stone-200 dark:bg-stone-800 shadow-md;
+}
+
+.website-footer {
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
+  padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
 }

@@ -5,16 +5,16 @@
   role="listbox"
   (keydown)="onKeyDown($event)"
 >
-  <div #questionContainer class="flex min-h-0 min-w-0 flex-1 flex-row items-stretch gap-2 overflow-x-auto overflow-y-hidden px-3 py-2 lg:flex-col lg:gap-3 lg:overflow-x-hidden lg:overflow-y-auto lg:py-4">
+  <div #questionContainer class="flex min-h-0 min-w-0 flex-1 flex-row items-stretch gap-2 overflow-x-auto overflow-y-hidden px-2 py-1.5 max-lg:snap-x max-lg:snap-mandatory lg:flex-col lg:gap-3 lg:overflow-x-hidden lg:overflow-y-auto lg:px-3 lg:py-4">
     @for (question of questions(); track $index) {
       <div
-        class="flex w-60 shrink-0 flex-row transition-all duration-300 lg:w-full lg:min-w-0"
+        class="flex w-40 shrink-0 snap-start flex-row transition-all duration-300 lg:w-full lg:min-w-0"
         role="option"
         [attr.aria-selected]="$index === selectedIdx()"
       >
         <!-- QUESTION ACTION BAR -->
         @if ($index === selectedIdx()) {
-          <div class="w-10 shrink-0 lg:w-11">
+          <div class="shrink-0 max-lg:hidden lg:w-11">
             <quizz-question-action-bar [index]="$index" />
           </div>
         }
@@ -30,14 +30,15 @@
     }
   </div>
 
-  <div class="shrink-0 pe-3 lg:p-4 lg:pt-2">
+  <div class="shrink-0 pe-2 lg:p-4 lg:pt-2">
     <p-button
       label="Ajouter"
       icon="pi pi-plus"
       severity="primary"
-      size="small"
       ariaLabel="Ajouter une question"
-      styleClass="font-semibold whitespace-nowrap lg:w-full"
+      title="Ajouter une question"
+      styleClass="min-h-11 min-w-11 justify-center p-0! gap-0! font-semibold whitespace-nowrap lg:w-full lg:px-3! lg:gap-2!"
+      [pt]="{ label: { class: 'hidden lg:inline' } }"
       (onClick)="onAddQuestion()"
     />
   </div>

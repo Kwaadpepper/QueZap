@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import {
   ChangeDetectionStrategy, Component, computed,
   DestroyRef,
@@ -25,6 +26,7 @@ export type AnswerInput = AnswerWithResponse
   selector: 'quizz-answer',
   templateUrl: './answer.html',
   imports: [
+    NgClass,
     QuestionIcon,
     PhraseInput,
     AnswerCorrectnessComponent,

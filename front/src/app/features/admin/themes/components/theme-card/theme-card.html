@@ -8,7 +8,7 @@
     </div>
 
     @if (editable()) {
-      <div class="flex shrink-0 items-center gap-0.5">
+      <div class="flex shrink-0 items-center gap-1">
         <p-button
           icon="pi pi-pencil"
           severity="secondary"
@@ -17,6 +17,7 @@
           title="Changer le nom du thème"
           size="small"
           class="shrink-0"
+          styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
           [ariaLabel]="'Modifier le thème ' + theme().name"
           (onClick)="onOpenEditor()"
         />
@@ -28,6 +29,7 @@
           title="Supprimer le thème"
           size="small"
           class="shrink-0"
+          styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
           [ariaLabel]="'Supprimer le thème ' + theme().name"
           (onClick)="onDeleteTheme($event)"
         />

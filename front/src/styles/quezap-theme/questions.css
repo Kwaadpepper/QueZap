@@ -17,16 +17,23 @@
 }
 
 .question-phrase {
-  @apply font-body text-color-emphasis mb-0 px-4 py-3 sm:px-6 sm:py-5 text-center text-xl font-bold leading-snug tracking-tight md:text-2xl xl:text-3xl break-words;
+  @apply font-body text-color-emphasis mb-0 px-4 py-3 sm:px-6 sm:py-5 text-center font-bold leading-snug break-words;
+
+  font-size: var(--fs-question);
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: balance;
 }
 
 .answer-phrase {
-  @apply line-clamp-2 text-lg! md:text-xl!;
+  @apply break-words;
 
   color: #fff !important;
+  font-size: var(--fs-answer);
   font-weight: 800;
   letter-spacing: 0.02em;
   text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+  text-wrap: pretty;
 }
 
 .answer-option-0 {

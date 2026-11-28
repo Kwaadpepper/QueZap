@@ -69,6 +69,14 @@ export class QuestionListView {
 
   protected onAddQuestion() {
     this.editorStore.addNewQuestion()
+    const idx = this.editorStore.selectionQuestionIdx()
+    const added = this.editorStore.selectedQuestion()
+    if (added && !added.answers.some(a => [1000, 2000, 3000].includes(a.points))) {
+      this.editorStore.updateQuestionAtIdx(idx, {
+        ...added,
+        answers: added.answers.map(a => ({ ...a, points: 1000 })),
+      })
+    }
   }
 
   protected onKeyDown(event: KeyboardEvent) {

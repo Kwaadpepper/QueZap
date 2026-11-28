@@ -117,6 +117,7 @@ interface SseEnvelope {
   styleUrls: ['./session-presenter.css'],
   imports: [NgClass, RouterLink, QRCodeComponent, QuestionIcon, Image, ParticipantIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'onEscapeKey()' },
 })
 export class SessionPresenter implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute)
@@ -383,9 +384,31 @@ export class SessionPresenter implements OnInit, OnDestroy {
   private hasReceivedInitialQuestionEvent = false
 
   protected readonly qrZoomed = signal(false)
+  protected readonly optionsOpen = signal(false)
+  protected readonly optionsMenuContainer = viewChild<ElementRef<HTMLElement>>('optionsMenuContainer')
 
   protected toggleQrZoom(): void {
     this.qrZoomed.update(v => !v)
+  }
+
+  protected toggleOptionsMenu(): void {
+    this.optionsOpen.update(v => !v)
+  }
+
+  protected onEscapeKey(): void {
+    if (this.optionsOpen()) {
+      this.optionsOpen.set(false)
+    }
+  }
+
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.optionsOpen()) {
+      return
+    }
+    const container = this.optionsMenuContainer()?.nativeElement
+    if (container && event.target instanceof Node && !container.contains(event.target)) {
+      this.optionsOpen.set(false)
+    }
   }
 
   private handleCommandFailure(error: ServiceError, fallbackDetail: string): void {

@@ -23,4 +23,22 @@ describe('LimitSelector', () => {
     expect(component['availableLimitSeconds']().some(o => o.value === 0)).toBe(false)
     expect(component['selectedLimit']()).toBe(30)
   })
+
+  it('should hide select for quick limits and reveal it when clicking Autre…', () => {
+    expect(component['isSelectVisible']()).toBe(false)
+    expect(fixture.nativeElement.querySelector('p-select')).toBeNull()
+
+    component['toggleCustomSelect']()
+    fixture.detectChanges()
+
+    expect(component['isSelectVisible']()).toBe(true)
+    expect(fixture.nativeElement.querySelector('p-select')).toBeTruthy()
+
+    component['setQuickLimit'](60)
+    fixture.detectChanges()
+
+    expect(component['selectedLimit']()).toBe(60)
+    expect(component['isSelectVisible']()).toBe(false)
+    expect(fixture.nativeElement.querySelector('p-select')).toBeNull()
+  })
 })

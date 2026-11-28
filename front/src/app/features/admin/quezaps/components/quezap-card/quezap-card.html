@@ -28,13 +28,14 @@
         icon="pi pi-play"
         size="small"
         severity="primary"
+        styleClass="min-h-11 sm:min-h-9"
         title="Lancer une session en direct (nouvel onglet)"
         [ariaLabel]="'Lancer une session en direct pour le quiz ' + quezap().title"
         [disabled]="launchingSession()"
         (onClick)="onQuezapLaunch()"
       />
 
-      <div class="flex shrink-0 items-center gap-0.5">
+      <div class="flex shrink-0 items-center gap-1">
         @if (editable()) {
           <p-button
             icon="pi pi-copy"
@@ -42,6 +43,7 @@
             severity="secondary"
             text
             rounded
+            styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
             title="Dupliquer ce quiz"
             [ariaLabel]="'Dupliquer le quiz ' + quezap().title"
             (onClick)="onQuezapDuplicate()"
@@ -53,6 +55,7 @@
               severity="secondary"
               text
               rounded
+              styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
               title="Modifier ce quiz"
               [ariaLabel]="'Modifier le quiz ' + quezap().title"
               (onClick)="onQuezapEdit()"
@@ -63,6 +66,7 @@
               severity="danger"
               text
               rounded
+              styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
               title="Supprimer ce quiz"
               [ariaLabel]="'Supprimer le quiz ' + quezap().title"
               (onClick)="onQuezapDelete($event)"

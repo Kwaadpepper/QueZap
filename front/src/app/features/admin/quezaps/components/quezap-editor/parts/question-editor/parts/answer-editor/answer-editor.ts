@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 
 import { getNewAnswerWithResponse, QuestionType } from '@quezap/domain/models'
@@ -10,7 +11,7 @@ import { AnswerComponent, AnswerInput } from './parts'
   selector: 'quizz-answer-editor',
   templateUrl: './answer-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AnswerComponent],
+  imports: [NgClass, AnswerComponent],
 })
 export class AnswerEditor {
   private readonly editorStore = inject(QuezapEditorStore)
@@ -75,10 +76,13 @@ export class AnswerEditor {
     const currentQuestion = this.selectedQuestion()
     const nextIndex = currentQuestion.answers.length
     const isCash = currentQuestion.type === QuestionType.Cash
+    const rawPoints = currentQuestion.answers[0]?.points
+    const defaultPoints = rawPoints !== undefined && [1000, 2000, 3000].includes(rawPoints) ? rawPoints : 1000
     const updatedAnswers = [
       ...currentQuestion.answers,
       {
         ...getNewAnswerWithResponse(nextIndex),
+        points: defaultPoints,
         isCorrect: isCash ? true : false,
         picture: undefined,
       },

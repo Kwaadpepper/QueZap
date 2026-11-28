@@ -102,4 +102,17 @@ describe('QuestionEditor', () => {
       }),
     )
   })
+
+  it('should keep mobile settings collapsed by default and expose move actions in panel', () => {
+    expect(component['mobileSettingsOpen']()).toBe(false)
+    expect(component['mobileSettingsSummary']()).toContain('1000 pts')
+
+    component['toggleMobileSettings']()
+    fixture.detectChanges()
+    expect(component['mobileSettingsOpen']()).toBe(true)
+
+    const panelText = fixture.nativeElement.querySelector('quizz-panel-question-actions')?.textContent ?? ''
+    expect(panelText).toContain('Monter')
+    expect(panelText).toContain('Descendre')
+  })
 })

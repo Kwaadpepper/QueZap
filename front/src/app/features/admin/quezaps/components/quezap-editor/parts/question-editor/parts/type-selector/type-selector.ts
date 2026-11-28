@@ -49,6 +49,8 @@ export class TypeSelector {
   protected onTypeChange(event: SelectChangeEvent) {
     const newType = event.value as QuestionType
     const currentQuestion = this.editorStore.selectedQuestion()
+    const rawPoints = currentQuestion.answers[0]?.points
+    const defaultPoints = rawPoints !== undefined && [1000, 2000, 3000].includes(rawPoints) ? rawPoints : 1000
     let answers = [...currentQuestion.answers]
 
     if (currentQuestion.type === QuestionType.Boolean && newType !== QuestionType.Boolean) {
@@ -61,12 +63,12 @@ export class TypeSelector {
     if (newType === QuestionType.Quizz) {
       // Pad to 4 answers if fewer exist
       while (answers.length < 4) {
-        answers.push(getNewAnswerWithResponse(answers.length))
+        answers.push({ ...getNewAnswerWithResponse(answers.length), points: defaultPoints })
       }
     }
     else if (newType === QuestionType.Binary || newType === QuestionType.Boolean) {
       while (answers.length < 2) {
-        answers.push(getNewAnswerWithResponse(answers.length))
+        answers.push({ ...getNewAnswerWithResponse(answers.length), points: defaultPoints })
       }
       answers = answers.slice(0, 2)
       let foundCorrect = false
@@ -85,7 +87,13 @@ export class TypeSelector {
     else if (newType === QuestionType.Cash) {
       const nonEmptyAnswers = answers.filter(a => Boolean(a.value?.trim()))
       if (nonEmptyAnswers.length === 0) {
-        answers = [{ ...getNewAnswerWithResponse(0), isCorrect: true, value: '', picture: undefined }]
+        answers = [{
+          ...getNewAnswerWithResponse(0),
+          points: defaultPoints,
+          isCorrect: true,
+          value: '',
+          picture: undefined,
+        }]
       }
       else {
         answers = nonEmptyAnswers.slice(0, 4).map((a, idx) => ({
@@ -97,8 +105,12 @@ export class TypeSelector {
       }
     }
 
-    // Re-index answers cleanly
-    answers = answers.map((a, idx) => ({ ...a, index: idx }))
+    // Re-index answers cleanly and preserve valid points
+    answers = answers.map((a, idx) => ({
+      ...a,
+      index: idx,
+      points: [1000, 2000, 3000].includes(a.points) ? a.points : defaultPoints,
+    }))
 
     const updatedQuestion = {
       ...currentQuestion,

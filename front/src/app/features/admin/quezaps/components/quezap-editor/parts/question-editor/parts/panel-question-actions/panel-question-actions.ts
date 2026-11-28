@@ -21,14 +21,24 @@ export class PanelQuestionActions {
     this.editorStore.selectedQuestion(),
   )
 
+  protected readonly selectedIdx = computed(() =>
+    this.editorStore.selectionQuestionIdx(),
+  )
+
   protected readonly questionsCount = computed(() =>
     this.editorStore.questions().length,
   )
 
+  protected onMoveUp() {
+    this.editorStore.moveQuestionUp(this.selectedIdx())
+  }
+
+  protected onMoveDown() {
+    this.editorStore.moveQuestionDown(this.selectedIdx())
+  }
+
   protected onDuplicateQuestion() {
-    this.editorStore.duplicateQuestionAtIdx(
-      this.editorStore.selectionQuestionIdx(),
-    )
+    this.editorStore.duplicateQuestionAtIdx(this.selectedIdx())
   }
 
   protected onDeleteQuestion($event: Event) {

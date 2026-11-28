@@ -1,21 +1,31 @@
-<div class="flex h-full min-h-0 w-full flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
+<div class="flex min-h-0 w-full flex-col lg:h-full lg:overflow-y-auto xl:flex-row xl:overflow-hidden">
   <!-- QUESTION EDITOR CANVAS -->
-  <main class="quezap-theme-background relative flex shrink-0 min-h-[460px] flex-col gap-5 p-4 sm:p-6 transition-colors duration-300 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
-    <div class="flex w-full max-w-4xl mx-auto items-start gap-3">
+  <main class="quezap-theme-background relative flex shrink-0 flex-col gap-4 p-3 transition-colors duration-300 sm:gap-5 sm:p-6 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
+    <div class="mx-auto flex w-full max-w-4xl items-start gap-2 sm:gap-3">
       <quizz-phrase-editor class="min-w-0 flex-1" />
-      <quizz-question-timer class="shrink-0 mt-1" />
+      <quizz-question-timer class="mt-1 shrink-0" />
     </div>
 
-    <div class="flex grow flex-col items-center justify-center py-2 w-full max-w-4xl mx-auto">
+    <div class="mx-auto flex w-full max-w-4xl grow flex-col items-center justify-center py-1 sm:py-2">
       @if (isUploading()) {
-        <div class="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 backdrop-blur-sm">
+        <div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-slate-100/80 p-6 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/80">
           <i class="pi pi-spin pi-spinner text-3xl text-indigo-500"></i>
           <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Téléversement de l'image en cours...</span>
         </div>
       } @else if (question().picture) {
         <div class="relative inline-block max-w-full">
-          <img alt="Question Image" class="max-h-64 sm:max-h-72 max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300" [src]="question().picture" />
-          <button type="button" class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 shadow-lg focus:outline-hidden focus:ring-2 focus:ring-red-400 cursor-pointer" title="Supprimer l'image" aria-label="Supprimer l'image de la question" (click)="removePicture()">
+          <img
+            alt="Question Image"
+            class="max-h-[30dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-64"
+            [src]="question().picture"
+          />
+          <button
+            type="button"
+            class="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+            title="Supprimer l'image"
+            aria-label="Supprimer l'image de la question"
+            (click)="removePicture()"
+          >
             <i class="pi pi-times"></i>
           </button>
         </div>
@@ -23,6 +33,7 @@
         <p-fileupload
           mode="basic"
           chooseLabel="Ajouter une image"
+          chooseStyleClass="min-h-11"
           accept="image/jpeg,image/png,image/webp"
           [maxFileSize]="5242880"
           [auto]="true"
@@ -32,42 +43,62 @@
       }
     </div>
 
-    <div class="w-full max-w-4xl mx-auto">
+    <div class="mx-auto w-full max-w-4xl">
       <quizz-answer-editor />
     </div>
   </main>
 
-  <!-- PROPERTIES PANEL (Right sidebar on xl+, clean 2-col section below canvas on narrow screens) -->
-  <aside class="question-details flex w-full shrink-0 flex-col gap-4 border-t border-surface-300/70 dark:border-surface-700/70 p-4 xl:h-full xl:w-76 xl:min-w-72 xl:border-t-0 xl:border-l xl:overflow-y-auto">
-    <div class="flex items-center justify-between">
-      <span class="font-extrabold text-sm uppercase tracking-wider text-slate-700 dark:text-slate-200">Paramètres</span>
+  <!-- PROPERTIES PANEL (Collapsible on <lg, right sidebar on xl+) -->
+  <aside class="question-details border-surface-300/70 dark:border-surface-700/70 flex w-full shrink-0 flex-col border-t p-3 sm:p-4 xl:h-full xl:w-76 xl:min-w-72 xl:overflow-y-auto xl:border-t-0 xl:border-l">
+    <button
+      type="button"
+      class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg text-left lg:hidden"
+      aria-controls="question-settings-panel"
+      [attr.aria-expanded]="mobileSettingsOpen()"
+      (click)="toggleMobileSettings()"
+    >
+      <span class="text-sm font-extrabold tracking-wider text-slate-700 uppercase dark:text-slate-200">Paramètres</span>
+      <span class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <span class="truncate">{{ mobileSettingsSummary() }}</span>
+        <i class="pi text-xs" [ngClass]="mobileSettingsOpen() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </span>
+    </button>
+
+    <div class="hidden items-center justify-between lg:flex">
+      <span class="text-sm font-extrabold tracking-wider text-slate-700 uppercase dark:text-slate-200">Paramètres</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:flex xl:flex-col xl:gap-4 grow">
-      <quizz-type-selector class="block" />
+    <div
+      id="question-settings-panel"
+      class="flex flex-col gap-4 pt-3 xl:grow"
+      [class.max-lg:hidden]="!mobileSettingsOpen()"
+    >
+      <div class="grid grow grid-cols-1 gap-4 sm:grid-cols-2 xl:flex xl:flex-col xl:gap-4">
+        <quizz-type-selector class="block" />
 
-      @if (themes().length > 0) {
-        <div class="flex flex-col gap-2">
-          <span id="question-theme-label" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Thème</span>
-          <p-select
-            class="w-full"
-            ariaLabelledBy="question-theme-label"
-            optionLabel="name"
-            optionValue="id"
-            placeholder="Général (par défaut)"
-            [options]="themes()"
-            [showClear]="true"
-            [ngModel]="question().themeId ?? null"
-            (ngModelChange)="onThemeChange($event)"
-          />
-        </div>
-      }
+        @if (themes().length > 0) {
+          <div class="flex flex-col gap-2">
+            <span id="question-theme-label" class="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">Thème</span>
+            <p-select
+              class="w-full"
+              ariaLabelledBy="question-theme-label"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Général (par défaut)"
+              [options]="themes()"
+              [showClear]="true"
+              [ngModel]="question().themeId ?? null"
+              (ngModelChange)="onThemeChange($event)"
+            />
+          </div>
+        }
 
-      <quizz-limit-selector class="block" />
-      <quizz-points-selector class="block" />
+        <quizz-limit-selector class="block" />
+        <quizz-points-selector class="block" />
+      </div>
+
+      <p-divider class="my-1!" />
+      <quizz-panel-question-actions />
     </div>
-
-    <p-divider class="my-1!" />
-    <quizz-panel-question-actions />
   </aside>
 </div>

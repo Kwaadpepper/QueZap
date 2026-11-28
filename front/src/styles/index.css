@@ -3,6 +3,15 @@
 @import './quezap-theme/index.css';
 @import '@openng/icons/openng-icons.css';
 
+:root {
+  --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --fs-h1: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
+  --fs-h2: clamp(1.25rem, 1.05rem + 1vw, 1.875rem);
+  --fs-h3: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  --fs-question: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
+  --fs-answer: clamp(1rem, 0.85rem + 0.8vw, 1.75rem);
+}
+
 html,
 body {
   height: 100dvh;
@@ -12,6 +21,25 @@ body {
   quizz-root {
     @apply flex flex-col h-full;
     @apply overflow-x-hidden overflow-y-auto;
+  }
+}
+
+body {
+  font-size: var(--fs-body);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  .question-phrase {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  .answer-phrase {
+    text-wrap: pretty;
   }
 }
 
@@ -31,3 +59,47 @@ body {
   }
 }
 
+@media (pointer: coarse) {
+  .p-button,
+  .p-paginator-page,
+  .p-paginator-first,
+  .p-paginator-prev,
+  .p-paginator-next,
+  .p-paginator-last,
+  .p-select,
+  .p-checkbox,
+  button,
+  [role='radio'] {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  .p-checkbox {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .p-select {
+    align-items: center;
+  }
+
+  label .p-checkbox,
+  label [role='radio'] {
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  label:has(.p-checkbox, [role='radio']) {
+    min-block-size: 2.75rem;
+  }
+}
+
+:is(.ng-untouched, .quizz-field-untouched):not(form) {
+  --p-inputtext-invalid-border-color: var(--p-inputtext-border-color);
+  --p-inputtext-invalid-placeholder-color: var(--p-inputtext-placeholder-color);
+  --p-textarea-invalid-border-color: var(--p-textarea-border-color);
+  --p-textarea-invalid-placeholder-color: var(--p-textarea-placeholder-color);
+  --p-select-invalid-border-color: var(--p-select-border-color);
+  --p-select-invalid-placeholder-color: var(--p-select-placeholder-color);
+  --p-checkbox-invalid-border-color: var(--p-checkbox-border-color);
+}

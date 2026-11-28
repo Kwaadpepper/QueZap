@@ -3,16 +3,16 @@
     {{ liveAnnouncement() }}
   </div>
   <!-- Top bar -->
-  <header class="flex justify-between items-center pb-2.5 border-b border-slate-700/50 relative z-20 shrink-0">
-    <div class="flex items-center gap-4">
-      <span class="text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300">QUEZAP</span>
-      <span class="px-4 py-1.5 bg-slate-800/90 border border-slate-700 rounded-full text-sm font-bold text-slate-200 shadow-md">
+  <header class="flex justify-between items-center gap-3 pb-2.5 border-b border-slate-700/50 relative z-20 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300 shrink-0">QUEZAP</span>
+      <span class="px-4 py-1.5 bg-slate-800/90 border border-slate-700 rounded-full text-sm font-bold text-slate-200 shadow-md truncate max-w-52 lg:max-w-sm">
         {{ sessionName() }}
       </span>
     </div>
 
-    <div class="flex items-center flex-wrap justify-end gap-2 md:gap-3">
-      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-2xl shadow-md">
+    <div class="flex items-center justify-end gap-2 md:gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-2xl shadow-md whitespace-nowrap">
         <span class="relative flex h-3 w-3">
           <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
@@ -23,57 +23,10 @@
 
       <!-- In-game controls (active during quiz stages, hidden in lobby / podium) -->
       @if (stage() !== 'LOBBY' && stage() !== 'PODIUM') {
-        <!-- Mode Manuel / Automatique -->
-        <button
-          type="button"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
-          title="Basculer entre transition manuelle et automatique après explication"
-          [class.bg-indigo-950/80]="progressionMode() === 'AUTOMATIC'"
-          [class.border-indigo-500/60]="progressionMode() === 'AUTOMATIC'"
-          [class.text-indigo-300]="progressionMode() === 'AUTOMATIC'"
-          [class.bg-slate-800/90]="progressionMode() === 'MANUAL'"
-          [class.border-slate-700]="progressionMode() === 'MANUAL'"
-          [class.text-slate-400]="progressionMode() === 'MANUAL'"
-          (click)="toggleProgressionMode()">
-          <i class="pi" [class.pi-bolt]="progressionMode() === 'AUTOMATIC'" [class.pi-user]="progressionMode() === 'MANUAL'"></i>
-          <span>{{ progressionMode() === 'AUTOMATIC' ? 'Mode Auto (' + explanationDurationSeconds() + 's)' : 'Mode Manuel' }}</span>
-        </button>
-
-        <!-- Durée d'explication -->
-        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl border border-slate-700 bg-slate-800/90 text-xs font-bold text-slate-300 shadow-md">
-          <i class="pi pi-clock text-indigo-400"></i>
-          <span class="sr-only">Durée d’explication</span>
-          <select
-            aria-label="Durée d’explication"
-            class="bg-transparent text-slate-200 font-bold focus:outline-none cursor-pointer"
-            [value]="explanationDurationSeconds()"
-            (change)="onExplanationDurationChange($event)">
-            @for (sec of explanationDurationOptions; track sec) {
-              <option class="bg-slate-900 text-white" [value]="sec" [selected]="explanationDurationSeconds() === sec">{{ sec }}s</option>
-            }
-          </select>
-        </label>
-
-        <!-- Correction mobile -->
-        <button
-          type="button"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
-          title="Autoriser l'affichage de la correction sur les smartphones des élèves"
-          [class.bg-cyan-950/80]="mobileCorrectionEnabled()"
-          [class.border-cyan-500/60]="mobileCorrectionEnabled()"
-          [class.text-cyan-300]="mobileCorrectionEnabled()"
-          [class.bg-slate-800/90]="!mobileCorrectionEnabled()"
-          [class.border-slate-700]="!mobileCorrectionEnabled()"
-          [class.text-slate-400]="!mobileCorrectionEnabled()"
-          (click)="toggleMobileCorrection()">
-          <i class="pi pi-mobile"></i>
-          <span>{{ mobileCorrectionEnabled() ? 'Correction mobile ON' : 'Correction mobile OFF' }}</span>
-        </button>
-
         <!-- Bouton Réafficher Code / QR (met en pause) -->
         <button
           type="button"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shadow-md cursor-pointer active:scale-95"
+          class="flex items-center gap-1.5 px-3.5 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
           title="Réafficher le code PIN et le QR code en mettant la session en pause"
           [class.bg-indigo-600]="showJoinOverlay()"
           [class.text-white]="showJoinOverlay()"
@@ -89,7 +42,7 @@
         <!-- Bouton Pause / Reprendre -->
         <button
           type="button"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shadow-md cursor-pointer active:scale-95"
+          class="flex items-center gap-1.5 px-3.5 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
           [class.bg-amber-500]="isPaused()"
           [class.text-slate-950]="isPaused()"
           [class.border-amber-400]="isPaused()"
@@ -102,25 +55,95 @@
           <span>{{ isPaused() ? '▶️ Reprendre' : '⏸️ Mettre en pause' }}</span>
         </button>
 
-        <!-- Auto-révélation -->
-        <button
-          type="button"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
-          title="Révéler automatiquement la bonne réponse quand le compte à rebours atteint 0s"
-          [class.bg-emerald-950/80]="autoReveal()"
-          [class.border-emerald-500/60]="autoReveal()"
-          [class.text-emerald-300]="autoReveal()"
-          [class.bg-slate-800/90]="!autoReveal()"
-          [class.border-slate-700]="!autoReveal()"
-          [class.text-slate-400]="!autoReveal()"
-          (click)="toggleAutoReveal()">
-          <i class="pi" [class.pi-check-circle]="autoReveal()" [class.pi-circle]="!autoReveal()"></i>
-          <span>Auto-révélation (0s)</span>
-        </button>
+        <!-- Menu options secondaires -->
+        <div
+          #optionsMenuContainer
+          class="relative"
+        >
+          <button
+            type="button"
+            class="flex items-center gap-1.5 px-3 py-2 min-h-10 rounded-2xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap shadow-md cursor-pointer active:scale-95"
+            aria-haspopup="true"
+            aria-label="Options de session"
+            [attr.aria-expanded]="optionsOpen()"
+            (click)="toggleOptionsMenu()">
+            <i class="pi pi-cog"></i>
+            <span class="hidden xl:inline">Options</span>
+          </button>
+          @if (optionsOpen()) {
+            <div class="absolute right-0 top-full mt-2 z-50 flex flex-col items-stretch gap-2 p-3 rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl backdrop-blur-xl min-w-64">
+              <!-- Mode Manuel / Automatique -->
+              <button
+                type="button"
+                class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
+                title="Basculer entre transition manuelle et automatique après explication"
+                [class.bg-indigo-950/80]="progressionMode() === 'AUTOMATIC'"
+                [class.border-indigo-500/60]="progressionMode() === 'AUTOMATIC'"
+                [class.text-indigo-300]="progressionMode() === 'AUTOMATIC'"
+                [class.bg-slate-800/90]="progressionMode() === 'MANUAL'"
+                [class.border-slate-700]="progressionMode() === 'MANUAL'"
+                [class.text-slate-300]="progressionMode() === 'MANUAL'"
+                (click)="toggleProgressionMode()">
+                <i class="pi" [class.pi-bolt]="progressionMode() === 'AUTOMATIC'" [class.pi-user]="progressionMode() === 'MANUAL'"></i>
+                <span>{{ progressionMode() === 'AUTOMATIC' ? 'Mode Auto (' + explanationDurationSeconds() + 's)' : 'Mode Manuel' }}</span>
+              </button>
+
+              <!-- Durée d'explication -->
+              <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/90 text-xs font-bold text-slate-300 shadow-md">
+                <span class="flex items-center gap-2">
+                  <i class="pi pi-clock text-indigo-400"></i>
+                  <span>Durée d’explication</span>
+                </span>
+                <select
+                  aria-label="Durée d’explication"
+                  class="bg-slate-900 text-slate-100 font-bold rounded-lg px-2 py-1 border border-slate-700 focus:outline-none cursor-pointer"
+                  [value]="explanationDurationSeconds()"
+                  (change)="onExplanationDurationChange($event)">
+                  @for (sec of explanationDurationOptions; track sec) {
+                    <option class="bg-slate-900 text-white" [value]="sec" [selected]="explanationDurationSeconds() === sec">{{ sec }}s</option>
+                  }
+                </select>
+              </label>
+
+              <!-- Correction mobile -->
+              <button
+                type="button"
+                class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
+                title="Autoriser l'affichage de la correction sur les smartphones des élèves"
+                [class.bg-cyan-950/80]="mobileCorrectionEnabled()"
+                [class.border-cyan-500/60]="mobileCorrectionEnabled()"
+                [class.text-cyan-300]="mobileCorrectionEnabled()"
+                [class.bg-slate-800/90]="!mobileCorrectionEnabled()"
+                [class.border-slate-700]="!mobileCorrectionEnabled()"
+                [class.text-slate-300]="!mobileCorrectionEnabled()"
+                (click)="toggleMobileCorrection()">
+                <i class="pi pi-mobile"></i>
+                <span>{{ mobileCorrectionEnabled() ? 'Correction mobile ON' : 'Correction mobile OFF' }}</span>
+              </button>
+
+              <!-- Auto-révélation -->
+              <button
+                type="button"
+                class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
+                title="Révéler automatiquement la bonne réponse quand le compte à rebours atteint 0s"
+                [class.bg-emerald-950/80]="autoReveal()"
+                [class.border-emerald-500/60]="autoReveal()"
+                [class.text-emerald-300]="autoReveal()"
+                [class.bg-slate-800/90]="!autoReveal()"
+                [class.border-slate-700]="!autoReveal()"
+                [class.text-slate-300]="!autoReveal()"
+                (click)="toggleAutoReveal()">
+                <i class="pi" [class.pi-check-circle]="autoReveal()" [class.pi-circle]="!autoReveal()"></i>
+                <span>Auto-révélation (0s)</span>
+              </button>
+            </div>
+          }
+        </div>
       }
 
       <button
-        class="px-3.5 py-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs md:text-sm font-bold transition shadow-md active:scale-95 cursor-pointer"
+        type="button"
+        class="px-3.5 py-2 min-h-10 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs md:text-sm font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
         (click)="toggleFullscreen()">
         <i class="pi pi-expand mr-1.5"></i>Plein écran
       </button>
@@ -156,8 +179,8 @@
           <strong class="text-indigo-400 font-extrabold text-2xl md:text-3xl underline decoration-indigo-500/50 underline-offset-4">{{ displayJoinUrl() }}</strong>
         </p>
 
-        <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full">
-          <div class="flex-1 bg-slate-900 border-2 border-indigo-500/50 p-6 sm:p-8 rounded-3xl shadow-2xl">
+        <div class="flex flex-col md:flex-row items-stretch justify-center gap-6 w-full">
+          <div class="flex-1 flex flex-col justify-center bg-slate-900 border-2 border-indigo-500/50 p-6 sm:p-8 rounded-3xl shadow-2xl">
             <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-2">Code PIN de session</p>
             <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.12em] select-all">{{ formattedSessionCode() }}</p>
             <p class="text-xs sm:text-sm text-slate-400 mt-3 font-medium">Saisissez ce code ou scannez le QR code pour rejoindre immédiatement</p>
@@ -165,7 +188,7 @@
 
           <div class="bg-white rounded-3xl p-4 shadow-2xl border-4 border-indigo-500 flex flex-col items-center justify-center shrink-0">
             <qrcode [qrdata]="joinUrl()" [width]="240" [margin]="2" [errorCorrectionLevel]="'Q'"></qrcode>
-            <span class="text-xs font-black uppercase tracking-wider text-slate-900 mt-2">Scanner pour jouer</span>
+            <span class="text-sm font-black uppercase tracking-wider text-slate-900 mt-2">Scanner pour jouer</span>
           </div>
         </div>
 
@@ -207,9 +230,9 @@
       </p>
 
       <!-- Giant PIN and QR Code Card Container -->
-      <div class="my-2 flex flex-col md:flex-row items-center justify-center gap-6 max-w-4xl w-full shrink-0">
+      <div class="my-2 flex flex-col md:flex-row items-stretch justify-center gap-6 max-w-4xl w-full shrink-0">
         <!-- Giant PIN Card -->
-        <div class="flex-1 bg-slate-900/90 border-2 border-indigo-500/40 p-4 sm:p-6 rounded-3xl shadow-2xl backdrop-blur-xl">
+        <div class="flex-1 flex flex-col justify-center bg-slate-900/90 border-2 border-indigo-500/40 p-4 sm:p-6 rounded-3xl shadow-2xl backdrop-blur-xl">
           <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-1">Code PIN de session</p>
           <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.15em] select-all">{{ formattedSessionCode() }}</p>
           <p class="text-xs text-slate-400 mt-1 font-medium">Saisissez ce code sur votre smartphone pour entrer</p>
@@ -223,7 +246,7 @@
           (click)="toggleQrZoom()">
           <div class="w-full flex flex-col items-center justify-center p-2.5 border-4 border-slate-900 rounded-2xl bg-slate-50 relative">
             <qrcode [qrdata]="joinUrl()" [width]="148" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
-            <span class="text-[10px] font-black uppercase tracking-wider text-slate-900 mt-1.5 flex items-center gap-1 group-hover:text-indigo-600 transition">
+            <span class="text-sm font-black uppercase tracking-wider text-slate-900 mt-1.5 flex items-center gap-1 group-hover:text-indigo-600 transition">
               <i class="pi pi-search-plus text-xs"></i>
               Scanner pour jouer
             </span>
@@ -400,15 +423,16 @@
       <!-- Scène centrale dynamique flex-1 min-h-0 -->
       <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 overflow-hidden my-auto w-full relative p-1">
         @if (currentQuestion().pictureUrl) {
-          <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+          <div class="flex-1 min-h-0 w-full flex items-center justify-center" style="container-type: size;">
             <p-image
               alt="Illustration de la question"
-              styleClass="flex h-full w-full items-center justify-center"
+              styleClass="inline-flex items-center justify-center"
               [src]="currentQuestion().pictureUrl!"
               [preview]="true"
               [pt]="{
                 image: {
-                  style: 'object-fit: contain; max-height: 100%; max-width: 100%; min-width: 120px; min-height: 90px; height: 100%; width: 100%; border-radius: 1.25rem; border: 3px solid rgba(99, 102, 241, 0.5); box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
+                  class: 'max-h-[38dvh] max-w-full object-contain',
+                  style: 'max-height: min(38dvh, 100cqh); max-width: min(100%, 100cqw); height: auto; width: auto; border-radius: 1.25rem; border: 3px solid rgba(99, 102, 241, 0.5); box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
                 },
                 previewMask: {
                   style: 'border-radius: 1.25rem;',
@@ -438,9 +462,9 @@
         <div class="choice-grid max-w-6xl mx-auto w-full shrink-0 my-2">
           @for (ans of currentQuestion().answers; track ans.id; let i = $index) {
             <div class="choice-card text-white shadow-xl" [ngClass]="getChoiceColorClass(i)">
-              <span class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-black/25 flex items-center justify-center mr-3 shrink-0 shadow-inner gap-1">
-                <span class="text-base md:text-lg font-black text-white/80 mr-1">{{ i + 1 }}</span>
-                <quizz-question-icon class="w-5 h-5 md:w-6 md:h-6" [form]="getChoiceForm(i)" [checked]="true" />
+              <span class="h-12 min-w-16 px-2 gap-1.5 rounded-xl bg-black/25 flex items-center justify-center mr-3 shrink-0 shadow-inner">
+                <span class="text-base md:text-lg font-black text-white/80">{{ i + 1 }}</span>
+                <quizz-question-icon class="w-5 h-5 md:w-6 md:h-6 shrink-0" [form]="getChoiceForm(i)" [checked]="true" />
               </span>
               @if (ans.pictureFilename) {
                 <img
@@ -449,7 +473,7 @@
                   [alt]="ans.label || 'Image réponse'" />
               }
               @if (ans.label) {
-                <span class="flex-1 text-lg md:text-2xl leading-tight font-extrabold truncate">{{ ans.label }}</span>
+                <span class="flex-1 min-w-0 leading-tight font-extrabold line-clamp-3 [text-wrap:balance] text-[length:clamp(1.125rem,0.6rem+1.6vw,2rem)]">{{ ans.label }}</span>
               }
             </div>
           }
@@ -497,20 +521,22 @@
         <span class="inline-block px-4 py-1 bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
           ✨ BONNE RÉPONSE RÉVÉLÉE
         </span>
-        <h2 class="text-2xl md:text-4xl font-black text-white leading-tight truncate px-4">{{ currentQuestion().title }}</h2>
+        <h2 class="text-2xl md:text-4xl font-black text-white leading-tight line-clamp-2 [text-wrap:balance] px-4">{{ currentQuestion().title }}</h2>
       </div>
 
       <!-- Scène centrale Reveal -->
-      <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 overflow-hidden my-auto w-full relative p-1">
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 overflow-y-auto overflow-x-hidden my-auto w-full relative p-1">
         @if (currentQuestion().pictureUrl) {
-          <div class="max-h-36 md:max-h-44 w-full flex items-center justify-center shrink-0 overflow-hidden">
+          <div class="w-full flex items-center justify-center shrink-0">
             <p-image
               alt="Illustration de la question"
+              styleClass="inline-flex items-center justify-center"
               [src]="currentQuestion().pictureUrl!"
               [preview]="true"
               [pt]="{
                 image: {
-                  style: 'object-fit: contain; max-height: 160px; max-width: 100%; height: auto; width: auto; border-radius: 1rem; border: 2px solid rgba(99, 102, 241, 0.5); box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
+                  class: 'max-h-[28dvh] max-w-full object-contain',
+                  style: 'height: auto; width: auto; border-radius: 1rem; border: 2px solid rgba(99, 102, 241, 0.5); box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
                 },
                 previewMask: {
                   style: 'border-radius: 1rem;',
@@ -544,7 +570,7 @@
           <div class="choice-grid max-w-6xl mx-auto w-full shrink-0 my-auto">
             @for (ans of currentQuestion().answers; track ans.id; let i = $index) {
               <div
-                class="choice-card text-white shadow-xl flex-col !items-stretch overflow-hidden relative"
+                class="choice-card text-white shadow-xl flex-col items-stretch! justify-center overflow-hidden relative"
                 [ngClass]="getChoiceColorClass(i)"
                 [class.choice-revealed-correct]="ans.isCorrect"
                 [class.opacity-40]="!ans.isCorrect"
@@ -560,9 +586,9 @@
 
                 <div class="relative z-10 flex items-center justify-between w-full">
                   <div class="flex items-center flex-1 min-w-0 mr-4">
-                    <span class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-black/25 flex items-center justify-center mr-3 shrink-0 shadow-inner gap-1">
-                      <span class="text-sm md:text-base font-black text-white/80 mr-1">{{ i + 1 }}</span>
-                      <quizz-question-icon class="w-5 h-5 md:w-6 md:h-6" [form]="getChoiceForm(i)" [checked]="true" />
+                    <span class="h-12 min-w-16 px-2 gap-1.5 rounded-xl bg-black/25 flex items-center justify-center mr-3 shrink-0 shadow-inner">
+                      <span class="text-sm md:text-base font-black text-white/80">{{ i + 1 }}</span>
+                      <quizz-question-icon class="w-5 h-5 md:w-6 md:h-6 shrink-0" [form]="getChoiceForm(i)" [checked]="true" />
                     </span>
                     @if (ans.pictureFilename) {
                       <img
@@ -571,7 +597,7 @@
                         [alt]="ans.label || 'Image réponse'" />
                     }
                     @if (ans.label) {
-                      <span class="text-lg md:text-2xl leading-tight font-extrabold truncate">{{ ans.label }}</span>
+                      <span class="flex-1 min-w-0 leading-tight font-extrabold line-clamp-3 [text-wrap:balance] text-[length:clamp(1.125rem,0.6rem+1.6vw,2rem)]">{{ ans.label }}</span>
                     }
                   </div>
 
@@ -742,7 +768,7 @@
   @if (stage() === 'PODIUM') {
     <!-- Floating HTML5 Canvas Confetti (graceful 4.2s celebration burst) -->
     @if (podiumStep() >= 3 && leaderboard().length > 0) {
-      <canvas #confettiCanvas class="pointer-events-none fixed inset-0 z-30 w-full h-full"></canvas>
+      <canvas #confettiCanvas class="pointer-events-none fixed inset-0 z-10 opacity-65 w-full h-full"></canvas>
     }
 
     <main class="flex-1 min-h-0 flex flex-col items-center justify-evenly py-1 text-center max-w-6xl mx-auto w-full relative z-20 overflow-y-auto overflow-x-hidden">

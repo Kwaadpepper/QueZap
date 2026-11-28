@@ -5,8 +5,8 @@
 button {
   position: fixed;
   z-index: 200;
-  top: calc(100% - 4rem);
-  right: 1rem;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
   width: 2.4rem;
   height: 2.4rem;
   padding: 0.35rem 0.65rem;
@@ -17,12 +17,12 @@ button {
   visibility: hidden;
 
   &:hover {
-      cursor: pointer;
+    cursor: pointer;
   }
 
   &.show {
-      opacity: 1;
-      transition: visibility 1s, opacity 0.5s linear;
-      visibility: visible;
+    opacity: 1;
+    transition: visibility 1s, opacity 0.5s linear;
+    visibility: visible;
   }
 }

@@ -9,6 +9,7 @@
       icon="pi pi-plus"
       severity="primary"
       ariaLabel="Créer une nouvelle session"
+      class="w-full sm:w-auto"
       styleClass="w-full sm:w-auto font-semibold"
       (onClick)="onCreateSession()"
     />
@@ -23,7 +24,7 @@
 </div>
 
 <div
-  class="border-surface-200 dark:border-surface-800 min-h-[300px] rounded-2xl border bg-surface-50/50 dark:bg-surface-900/40 p-4 sm:p-6"
+  class="min-h-[300px] p-0 border-0 bg-transparent sm:rounded-2xl sm:border sm:border-surface-200 sm:dark:border-surface-800 sm:bg-surface-50/50 sm:dark:bg-surface-900/40 sm:p-6"
 >
   @if (pageInfo().totalElements === 0) {
     <div class="py-16 text-center text-surface-500 dark:text-surface-400">Aucune session trouvée.</div>

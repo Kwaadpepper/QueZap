@@ -2,8 +2,17 @@
 @reference "#tailwind.css";
 /* stylelint-enable */
 
+:host {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 .phrase-input-textarea {
-  @apply bg-surface-0/50! text-surface-950! placeholder:text-surface-950/50!;
+  @apply bg-surface-0/75! text-surface-950! placeholder:text-surface-950/60!;
+
+  field-sizing: content;
+  min-block-size: 3.25rem;
 
   &::selection {
     @apply bg-primary-500/40!;
@@ -13,7 +22,8 @@
     @apply outline-none ring-4 ring-surface-0/50!;
   }
 
-  &:read-only {
+  &:read-only,
+  &:disabled {
     @apply bg-transparent! cursor-default! text-white! border-0! ring-0!;
   }
 }
