@@ -25,7 +25,7 @@ public record SessionSlideSpec(
   }
 
   public int effectivePoints() {
-    return points != null ? points : 1000;
+    return points != null && points > 0 ? points : 1000;
   }
 
   public boolean isBooleanQuestion() {

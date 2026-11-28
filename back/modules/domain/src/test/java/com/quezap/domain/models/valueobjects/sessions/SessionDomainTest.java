@@ -230,4 +230,83 @@ class SessionDomainTest {
     assertThat(revealed.get(0).streak()).isEqualTo(2);
     assertThat(revealed.get(0).correctCount()).isEqualTo(2);
   }
+
+  @Test
+  void shouldRenameParticipantInLobbyAndRejectAfterStartOrConflict() {
+    final var t0 = Instant.parse("2026-11-18T10:00:00Z");
+    final var session =
+        Session.createLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Lobby Rename",
+            new SessionNumber(482915L),
+            new UserId(UuidV7.randomUuid()),
+            UuidV7.randomUuid(),
+            "Quiz",
+            TimelinePoint.at(t0),
+            List.of(sampleQuizzSlide(1, 20, 1000)));
+    session.addLiveParticipant(
+        new SessionParticipant(UUID.randomUUID(), "Alice", 0, "ptk_alice", false, t0, 0L, 0, 0L));
+    session.addLiveParticipant(
+        new SessionParticipant(UUID.randomUUID(), "Bob", 0, "ptk_bob", false, t0, 0L, 0, 0L));
+
+    final var renamed = session.renameParticipant("ptk_alice", "Alicia");
+    assertThat(renamed.name()).isEqualTo("Alicia");
+    assertThat(session.getSessionParticipants())
+        .extracting(SessionParticipant::name)
+        .containsExactly("Alicia", "Bob");
+
+    final var recased = session.renameParticipant("ptk_alice", "ALICIA");
+    assertThat(recased.name()).isEqualTo("ALICIA");
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> session.renameParticipant("ptk_alice", "bob"))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.CONFLICT);
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> session.renameParticipant("ptk_unknown", "Charlie"))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.UNAUTHORIZED);
+
+    session.start(TimelinePoint.at(t0.plusSeconds(10)));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> session.renameParticipant("ptk_alice", "NewName"))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.CONFLICT);
+  }
+
+  @Test
+  void shouldTogglePauseJoinCodeWithoutResettingPausedAtTimestamp() {
+    final var t0 = Instant.parse("2026-11-18T10:00:00Z");
+    final var session =
+        Session.createLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Pause Join Code",
+            new SessionNumber(654321L),
+            new UserId(UuidV7.randomUuid()),
+            UuidV7.randomUuid(),
+            "Quiz",
+            TimelinePoint.at(t0),
+            List.of(sampleQuizzSlide(1, 30, 1000)));
+    session.start(TimelinePoint.at(t0));
+
+    final var pauseTime = TimelinePoint.at(t0.plusSeconds(5));
+    session.setPaused(true, false, pauseTime);
+    assertThat(session.isPaused()).isTrue();
+    assertThat(session.isPauseShowJoinCode()).isFalse();
+    assertThat(session.getPausedAt()).isEqualTo(pauseTime);
+
+    session.setPaused(true, true, TimelinePoint.at(t0.plusSeconds(10)));
+    assertThat(session.isPaused()).isTrue();
+    assertThat(session.isPauseShowJoinCode()).isTrue();
+    assertThat(session.getPausedAt()).isEqualTo(pauseTime);
+
+    session.setPaused(false, false, TimelinePoint.at(t0.plusSeconds(15)));
+    assertThat(session.isPaused()).isFalse();
+    assertThat(session.isPauseShowJoinCode()).isFalse();
+    assertThat(session.getPausedAt()).isNull();
+  }
 }

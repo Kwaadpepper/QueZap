@@ -16,6 +16,8 @@ import com.quezap.application.ports.sessions.LeaveSession;
 import com.quezap.application.ports.sessions.LeaveSession.LeaveSessionUsecase;
 import com.quezap.application.ports.sessions.NextSessionQuestion;
 import com.quezap.application.ports.sessions.NextSessionQuestion.NextSessionQuestionUsecase;
+import com.quezap.application.ports.sessions.RenameSessionParticipant;
+import com.quezap.application.ports.sessions.RenameSessionParticipant.RenameSessionParticipantUsecase;
 import com.quezap.application.ports.sessions.RevealSessionQuestion;
 import com.quezap.application.ports.sessions.RevealSessionQuestion.RevealSessionQuestionUsecase;
 import com.quezap.application.ports.sessions.StartSessionLifecycle;
@@ -46,6 +48,7 @@ public class SessionCommandGateway {
   private final UpdateSessionSettingsUsecase updateSettings;
   private final KickSessionParticipantUsecase kickParticipant;
   private final LeaveSessionUsecase leaveSession;
+  private final RenameSessionParticipantUsecase renameParticipant;
 
   @SuppressWarnings("java:S107")
   public SessionCommandGateway(
@@ -59,7 +62,8 @@ public class SessionCommandGateway {
       ToggleSessionPauseUsecase togglePause,
       UpdateSessionSettingsUsecase updateSettings,
       KickSessionParticipantUsecase kickParticipant,
-      LeaveSessionUsecase leaveSession) {
+      LeaveSessionUsecase leaveSession,
+      RenameSessionParticipantUsecase renameParticipant) {
     this.executor = executor;
     this.createSession = createSession;
     this.joinSession = joinSession;
@@ -71,6 +75,7 @@ public class SessionCommandGateway {
     this.updateSettings = updateSettings;
     this.kickParticipant = kickParticipant;
     this.leaveSession = leaveSession;
+    this.renameParticipant = renameParticipant;
   }
 
   public CreateSession.Output create(CreateSession.Input input) {
@@ -111,6 +116,10 @@ public class SessionCommandGateway {
 
   public void leaveSession(LeaveSession.Input input) {
     execute(leaveSession, input);
+  }
+
+  public RenameSessionParticipant.Output renameParticipant(RenameSessionParticipant.Input input) {
+    return execute(renameParticipant, input);
   }
 
   public <T> T translateDomainError(Supplier<T> supplier) {

@@ -39,6 +39,7 @@ import com.quezap.api.v1.dto.events.SessionPausePayload;
 import com.quezap.api.v1.dto.request.PaginationDto;
 import com.quezap.api.v1.dto.request.sessions.CreateSessionRequest;
 import com.quezap.api.v1.dto.request.sessions.JoinSessionRequest;
+import com.quezap.api.v1.dto.request.sessions.RenameParticipantRequest;
 import com.quezap.api.v1.dto.request.sessions.SubmitAnswerRequest;
 import com.quezap.api.v1.dto.sessions.SessionPauseRequestDto;
 import com.quezap.api.v1.dto.sessions.SessionSettingsRequestDto;
@@ -57,6 +58,7 @@ import com.quezap.application.usecases.sessions.JoinSessionHandler;
 import com.quezap.application.usecases.sessions.KickSessionParticipantHandler;
 import com.quezap.application.usecases.sessions.LeaveSessionHandler;
 import com.quezap.application.usecases.sessions.NextSessionQuestionHandler;
+import com.quezap.application.usecases.sessions.RenameSessionParticipantHandler;
 import com.quezap.application.usecases.sessions.RevealSessionQuestionHandler;
 import com.quezap.application.usecases.sessions.SessionQueryService;
 import com.quezap.application.usecases.sessions.SessionReportApplicationService;
@@ -122,7 +124,8 @@ class SessionControllerTest {
             new ToggleSessionPauseHandler(sessionStore, publisher),
             new UpdateSessionSettingsHandler(sessionStore),
             new KickSessionParticipantHandler(sessionStore, publisher),
-            new LeaveSessionHandler(sessionStore, publisher));
+            new LeaveSessionHandler(sessionStore, publisher),
+            new RenameSessionParticipantHandler(sessionStore, userNameSanitizer, publisher));
 
     final var queryService = new SessionQueryService(sessionStore);
     final var reportService =
@@ -601,21 +604,70 @@ class SessionControllerTest {
         List.of());
 
     final var pauseResp =
-        sessionController.pauseSession(sessionId, new SessionPauseRequestDto(true));
+        sessionController.pauseSession(sessionId, new SessionPauseRequestDto(true, true));
     assertThat(pauseResp.isPaused()).isTrue();
+    assertThat(pauseResp.showJoinCode()).isTrue();
     final var pausedSession = sessionStore.findSessionById(sessionId).orElseThrow();
     assertThat(pausedSession.getPausedAt()).isNotNull();
+    assertThat(pausedSession.isPauseShowJoinCode()).isTrue();
 
     final var resumeResp =
-        sessionController.pauseSession(sessionId, new SessionPauseRequestDto(false));
+        sessionController.pauseSession(sessionId, new SessionPauseRequestDto(false, false));
     assertThat(resumeResp.isPaused()).isFalse();
+    assertThat(resumeResp.showJoinCode()).isFalse();
     final var resumedSession = sessionStore.findSessionById(sessionId).orElseThrow();
     assertThat(resumedSession.getPausedAt()).isNull();
+    assertThat(resumedSession.isPauseShowJoinCode()).isFalse();
     assertThat(Objects.requireNonNull(resumedSession.getCurrentSlideStartedAt()).position())
         .isAfterOrEqualTo(slideStart);
     verify(sessionSseService, Mockito.times(2))
         .broadcast(
             eq(sessionId), eq("SESSION_PAUSE_STATUS"), eq(1045L), any(SessionPausePayload.class));
+  }
+
+  @Test
+  void shouldRenameParticipantInLobbyAndRejectAfterSessionStarts() {
+    final var sessionId = UuidV7.randomUuid();
+    final var slide =
+        quizzSlide(
+            1,
+            "Q1",
+            20,
+            1000,
+            List.of(
+                new SessionSlideOption(0, "A", null, true),
+                new SessionSlideOption(1, "B", null, false)));
+    createStoredSession(
+        sessionId,
+        482915L,
+        "Rename Session",
+        0,
+        null,
+        null,
+        null,
+        null,
+        false,
+        0,
+        List.of(slide),
+        List.of(),
+        List.of());
+
+    final var joined = sessionController.join(new JoinSessionRequest("482915", "Alice"));
+    final var renamed =
+        sessionController.renameParticipant(
+            sessionId, joined.participationToken(), new RenameParticipantRequest("AlicePro"));
+    assertThat(renamed.participantName()).isEqualTo("AlicePro");
+
+    sessionController.start(sessionId);
+    assertThatThrownBy(
+            () ->
+                sessionController.renameParticipant(
+                    sessionId,
+                    joined.participationToken(),
+                    new RenameParticipantRequest("TooLate")))
+        .isInstanceOf(ResponseStatusException.class)
+        .extracting("status")
+        .isEqualTo(HttpStatus.CONFLICT);
   }
 
   @Test

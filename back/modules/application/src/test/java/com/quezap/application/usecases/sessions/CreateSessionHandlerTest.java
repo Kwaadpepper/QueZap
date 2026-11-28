@@ -1,6 +1,7 @@
 package com.quezap.application.usecases.sessions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 
@@ -10,6 +11,7 @@ import java.util.Optional;
 import com.quezap.application.ports.sessions.CreateSession.Input;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.application.ports.sessions.SessionStorePort.SessionQuezapSnapshot;
+import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideSpec;
 import com.quezap.lib.ddd.usecases.UnitOfWorkEvents;
@@ -48,7 +50,7 @@ class CreateSessionHandlerTest {
   }
 
   @Test
-  void shouldGenerateEightDigitPinInExpectedRange() {
+  void shouldGenerateSixDigitPinInExpectedRange() {
     final var authorId = UuidV7.randomUuid();
     final var quezapId = UuidV7.randomUuid();
     when(sessionStore.findQuezapById(quezapId))
@@ -57,22 +59,24 @@ class CreateSessionHandlerTest {
 
     for (var i = 0; i < 25; i++) {
       final var out = handler.handle(new Input(authorId, "Session " + i, quezapId), noOpUow());
-      assertThat(out.number()).isBetween(10_000_000L, 99_999_999L);
-      assertThat(out.code()).hasSize(8);
+      assertThat(out.number()).isBetween(100_000L, 999_999L);
+      assertThat(out.code()).hasSize(6);
     }
   }
 
   @Test
-  void shouldFallbackToNineDigitPinAfterTwentyCollisions() {
+  void shouldThrowConflictWhenSixDigitPinExhaustsRetries() {
     final var authorId = UuidV7.randomUuid();
     final var quezapId = UuidV7.randomUuid();
     when(sessionStore.findQuezapById(quezapId))
         .thenReturn(Optional.of(sampleQuezap(authorId, quezapId)));
     when(sessionStore.existsSessionByNumber(anyLong())).thenReturn(true);
 
-    final var out = handler.handle(new Input(authorId, "Collision Session", quezapId), noOpUow());
-    assertThat(out.number()).isBetween(100_000_000L, 999_999_999L);
-    assertThat(out.code()).hasSize(9);
+    assertThatThrownBy(
+            () -> handler.handle(new Input(authorId, "Collision Session", quezapId), noOpUow()))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.CONFLICT);
   }
 
   private static UnitOfWorkEvents noOpUow() {

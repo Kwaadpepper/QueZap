@@ -73,6 +73,8 @@ public class SecurityConfig {
                   .permitAll()
                   .requestMatchers(HttpMethod.POST, "/apiv1/sessions/*/leave")
                   .permitAll()
+                  .requestMatchers(HttpMethod.PATCH, "/apiv1/sessions/*/participants/me")
+                  .permitAll()
                   .requestMatchers(HttpMethod.POST, "/apiv1/sessions/*/events/ticket")
                   .permitAll()
                   .requestMatchers(HttpMethod.GET, "/apiv1/sessions/*/events")

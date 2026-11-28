@@ -38,7 +38,7 @@ public class QuezapQuestionJpaEntity {
   private Integer timerSeconds = 30;
 
   @Column(name = "points", nullable = false)
-  private Integer points = 100;
+  private Integer points = 1000;
 
   @Column(name = "question_order", nullable = false)
   private Integer questionOrder;

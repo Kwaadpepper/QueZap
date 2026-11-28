@@ -23,5 +23,6 @@ public record SessionDetailDto(
     @Nullable Instant endedAt,
     String progressionMode,
     boolean isPaused,
+    boolean pauseShowJoinCode,
     int explanationDurationSeconds,
     boolean mobileCorrectionEnabled) {}

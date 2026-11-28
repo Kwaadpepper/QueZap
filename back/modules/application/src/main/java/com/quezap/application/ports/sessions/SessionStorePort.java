@@ -29,8 +29,42 @@ public interface SessionStorePort {
       @Nullable Instant endedAt,
       String progressionMode,
       boolean isPaused,
+      boolean pauseShowJoinCode,
       int explanationDurationSeconds,
-      boolean mobileCorrectionEnabled) {}
+      boolean mobileCorrectionEnabled) {
+    public SessionSummary(
+        UUID id,
+        long number,
+        String name,
+        String status,
+        int currentSlideIndex,
+        int totalSlides,
+        int activeParticipantCount,
+        UUID authorId,
+        @Nullable Instant startedAt,
+        @Nullable Instant endedAt,
+        String progressionMode,
+        boolean isPaused,
+        int explanationDurationSeconds,
+        boolean mobileCorrectionEnabled) {
+      this(
+          id,
+          number,
+          name,
+          status,
+          currentSlideIndex,
+          totalSlides,
+          activeParticipantCount,
+          authorId,
+          startedAt,
+          endedAt,
+          progressionMode,
+          isPaused,
+          false,
+          explanationDurationSeconds,
+          mobileCorrectionEnabled);
+    }
+  }
 
   record SessionQuezapSnapshot(
       UUID id, String title, UUID authorId, boolean isPublic, List<SessionSlideSpec> slides) {}

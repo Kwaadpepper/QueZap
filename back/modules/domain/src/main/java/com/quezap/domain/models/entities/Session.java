@@ -60,6 +60,7 @@ public class Session extends AggregateRoot<SessionId> {
   private @Nullable String quezapTitle;
   private ProgressionMode progressionMode;
   private boolean isPaused;
+  private boolean pauseShowJoinCode;
   private int explanationDurationSeconds;
   private boolean mobileCorrectionEnabled;
   private @Nullable TimelinePoint startedAt;
@@ -139,6 +140,7 @@ public class Session extends AggregateRoot<SessionId> {
     this.author = author;
     this.progressionMode = progressionMode;
     this.isPaused = isPaused;
+    this.pauseShowJoinCode = false;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
     this.startedAt = null;
@@ -180,6 +182,7 @@ public class Session extends AggregateRoot<SessionId> {
     this.author = author;
     this.progressionMode = progressionMode;
     this.isPaused = isPaused;
+    this.pauseShowJoinCode = false;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
     this.startedAt = startedAt;
@@ -204,6 +207,7 @@ public class Session extends AggregateRoot<SessionId> {
       @Nullable String quezapTitle,
       ProgressionMode progressionMode,
       boolean isPaused,
+      boolean pauseShowJoinCode,
       int explanationDurationSeconds,
       boolean mobileCorrectionEnabled,
       @Nullable TimelinePoint startedAt,
@@ -228,6 +232,7 @@ public class Session extends AggregateRoot<SessionId> {
     this.quezapTitle = quezapTitle;
     this.progressionMode = progressionMode;
     this.isPaused = isPaused;
+    this.pauseShowJoinCode = isPaused && pauseShowJoinCode;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
     this.startedAt = startedAt;
@@ -329,6 +334,7 @@ public class Session extends AggregateRoot<SessionId> {
         quezapTitle,
         ProgressionMode.MANUAL,
         false,
+        false,
         DEFAULT_EXPLANATION_DURATION_SECONDS,
         false,
         null,
@@ -364,6 +370,53 @@ public class Session extends AggregateRoot<SessionId> {
       List<SessionSlideSpec> slideSpecs,
       List<SessionParticipant> sessionParticipants,
       List<SessionAnswerRecord> sessionAnswers) {
+    return hydrateLive(
+        id,
+        rawName,
+        number,
+        currentSlideIndex,
+        author,
+        quezapId,
+        quezapTitle,
+        progressionMode,
+        isPaused,
+        false,
+        explanationDurationSeconds,
+        mobileCorrectionEnabled,
+        startedAt,
+        currentSlideStartedAt,
+        pausedAt,
+        endedAt,
+        lastRevealedSlideIndex,
+        createdAt,
+        slideSpecs,
+        sessionParticipants,
+        sessionAnswers);
+  }
+
+  @SuppressWarnings("java:S107")
+  public static Session hydrateLive(
+      SessionId id,
+      String rawName,
+      SessionNumber number,
+      int currentSlideIndex,
+      UserId author,
+      @Nullable UUID quezapId,
+      @Nullable String quezapTitle,
+      ProgressionMode progressionMode,
+      boolean isPaused,
+      boolean pauseShowJoinCode,
+      int explanationDurationSeconds,
+      boolean mobileCorrectionEnabled,
+      @Nullable TimelinePoint startedAt,
+      @Nullable TimelinePoint currentSlideStartedAt,
+      @Nullable TimelinePoint pausedAt,
+      @Nullable TimelinePoint endedAt,
+      @Nullable Integer lastRevealedSlideIndex,
+      TimelinePoint createdAt,
+      List<SessionSlideSpec> slideSpecs,
+      List<SessionParticipant> sessionParticipants,
+      List<SessionAnswerRecord> sessionAnswers) {
     return new Session(
         id,
         rawName,
@@ -374,6 +427,7 @@ public class Session extends AggregateRoot<SessionId> {
         quezapTitle,
         progressionMode,
         isPaused,
+        pauseShowJoinCode,
         explanationDurationSeconds,
         mobileCorrectionEnabled,
         startedAt,
@@ -509,6 +563,10 @@ public class Session extends AggregateRoot<SessionId> {
     return isPaused;
   }
 
+  public boolean isPauseShowJoinCode() {
+    return isPaused && pauseShowJoinCode;
+  }
+
   public int getExplanationDurationSeconds() {
     return explanationDurationSeconds;
   }
@@ -558,6 +616,7 @@ public class Session extends AggregateRoot<SessionId> {
     this.currentSlideIndex = 1;
     this.currentSlideStartedAt = now;
     this.isPaused = false;
+    this.pauseShowJoinCode = false;
     this.pausedAt = null;
     registerEvent(new SessionStarted(getId()));
   }
@@ -575,6 +634,7 @@ public class Session extends AggregateRoot<SessionId> {
 
     if (nextIndex > totalSlides) {
       this.isPaused = false;
+      this.pauseShowJoinCode = false;
       this.pausedAt = null;
       this.endedAt = now;
       registerEvent(new SessionEnded(getId()));
@@ -585,6 +645,7 @@ public class Session extends AggregateRoot<SessionId> {
       this.startedAt = now;
     }
     this.isPaused = false;
+    this.pauseShowJoinCode = false;
     this.pausedAt = null;
     this.currentSlideIndex = nextIndex;
     this.currentSlideStartedAt = now;
@@ -592,13 +653,20 @@ public class Session extends AggregateRoot<SessionId> {
   }
 
   public void setPaused(boolean paused, TimelinePoint now) {
+    setPaused(paused, false, now);
+  }
+
+  public void setPaused(boolean paused, boolean showJoinCode, TimelinePoint now) {
     if (endedAt != null) {
       throw SessionDomainException.badRequest("Session has already ended");
     }
     if (paused && !this.isPaused) {
       this.isPaused = true;
+      this.pauseShowJoinCode = showJoinCode;
       this.pausedAt = now;
       registerEvent(new SessionPaused(getId()));
+    } else if (paused && this.isPaused) {
+      this.pauseShowJoinCode = showJoinCode;
     } else if (!paused && this.isPaused) {
       if (this.pausedAt != null && this.currentSlideStartedAt != null) {
         final var pausedDuration = Duration.between(this.pausedAt.position(), now.position());
@@ -608,6 +676,7 @@ public class Session extends AggregateRoot<SessionId> {
         }
       }
       this.isPaused = false;
+      this.pauseShowJoinCode = false;
       this.pausedAt = null;
       registerEvent(new SessionResumed(getId()));
     }
@@ -647,6 +716,49 @@ public class Session extends AggregateRoot<SessionId> {
 
   public void addLiveParticipant(SessionParticipant participant) {
     sessionParticipants.add(participant);
+  }
+
+  public SessionParticipant renameParticipant(@Nullable String participationToken, String newName) {
+    if (endedAt != null) {
+      throw SessionDomainException.badRequest("Cette session est déjà terminée");
+    }
+    if (startedAt != null) {
+      throw SessionDomainException.conflict(
+          "La session a déjà démarré, impossible de modifier votre pseudo");
+    }
+    if (participationToken == null || participationToken.isBlank()) {
+      throw SessionDomainException.unauthorized("Jeton de participation requis");
+    }
+
+    var participantIndex = -1;
+    for (var i = 0; i < sessionParticipants.size(); i++) {
+      final var p = sessionParticipants.get(i);
+      if (participationToken.equals(p.participationToken())) {
+        if (p.isKicked()) {
+          throw SessionDomainException.forbidden("Vous avez été exclu de cette session");
+        }
+        participantIndex = i;
+        break;
+      }
+    }
+
+    if (participantIndex < 0) {
+      throw SessionDomainException.unauthorized("Jeton de participation invalide");
+    }
+
+    final var current = sessionParticipants.get(participantIndex);
+    for (var i = 0; i < sessionParticipants.size(); i++) {
+      if (i == participantIndex) {
+        continue;
+      }
+      if (sessionParticipants.get(i).name().equalsIgnoreCase(newName)) {
+        throw SessionDomainException.conflict("Participant name is already taken in this session");
+      }
+    }
+
+    final var renamed = current.withName(newName);
+    sessionParticipants.set(participantIndex, renamed);
+    return renamed;
   }
 
   public SessionParticipant kickParticipant(String targetName) {
@@ -897,6 +1009,7 @@ public class Session extends AggregateRoot<SessionId> {
       }
     }
     this.isPaused = false;
+    this.pauseShowJoinCode = false;
     this.pausedAt = null;
     registerEvent(new SessionResumed(getId()));
   }
@@ -940,6 +1053,7 @@ public class Session extends AggregateRoot<SessionId> {
       throw new IllegalDomainStateException("Session has not started yet");
     }
     this.isPaused = false;
+    this.pauseShowJoinCode = false;
     this.pausedAt = null;
     this.endedAt = TimelinePoint.now();
     registerEvent(new SessionEnded(getId()));

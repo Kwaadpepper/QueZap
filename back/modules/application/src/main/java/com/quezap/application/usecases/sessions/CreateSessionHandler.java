@@ -67,12 +67,13 @@ public final class CreateSessionHandler implements CreateSessionUsecase {
   }
 
   private long generateUniqueSessionNumber() {
-    for (var i = 0; i < 20; i++) {
-      final var number = SECURE_RANDOM.nextLong(10_000_000L, 100_000_000L);
+    for (var i = 0; i < 50; i++) {
+      final var number = SECURE_RANDOM.nextLong(100_000L, 1_000_000L);
       if (!sessionStore.existsSessionByNumber(number)) {
         return number;
       }
     }
-    return SECURE_RANDOM.nextLong(100_000_000L, 1_000_000_000L);
+    throw SessionDomainException.conflict(
+        "Impossible de générer un code de session unique à 6 chiffres");
   }
 }

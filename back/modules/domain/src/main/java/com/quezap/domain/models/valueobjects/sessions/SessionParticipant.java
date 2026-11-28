@@ -27,6 +27,19 @@ public record SessionParticipant(
           .thenComparing(SessionParticipant::name, String.CASE_INSENSITIVE_ORDER)
           .thenComparing(SessionParticipant::name);
 
+  public SessionParticipant withName(String newName) {
+    return new SessionParticipant(
+        id,
+        newName,
+        score,
+        participationToken,
+        isKicked,
+        joinedAt,
+        totalResponseTimeMs,
+        lastAnsweredSlideIndex,
+        lastSlideResponseTimeMs);
+  }
+
   public SessionParticipant withKicked(boolean kicked) {
     return new SessionParticipant(
         id,

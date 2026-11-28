@@ -128,6 +128,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
                       s.getEndedAt(),
                       s.getProgressionMode(),
                       Boolean.TRUE.equals(s.getIsPaused()),
+                      Boolean.TRUE.equals(s.getPauseShowJoinCode()),
                       s.getExplanationDurationSeconds(),
                       Boolean.TRUE.equals(s.getMobileCorrectionEnabled()));
                 })
@@ -306,6 +307,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
     entity.setLastRevealedSlideIndex(domain.getLastRevealedSlideIndex());
     entity.setProgressionMode(domain.getProgressionMode().name());
     entity.setIsPaused(domain.isPaused());
+    entity.setPauseShowJoinCode(domain.isPauseShowJoinCode());
     entity.setExplanationDurationSeconds(domain.getExplanationDurationSeconds());
     entity.setMobileCorrectionEnabled(domain.isMobileCorrectionEnabled());
   }
@@ -327,6 +329,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
     for (final var p : domainParticipants) {
       final var existing = existingById.get(p.id());
       if (existing != null) {
+        existing.setName(p.name());
         existing.setScore(p.score());
         existing.setIsKicked(p.isKicked());
         existing.setTotalResponseTimeMs(p.totalResponseTimeMs());
@@ -421,6 +424,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
         quezap != null ? quezap.getTitle() : entity.getQuezapTitle(),
         progressionMode,
         Boolean.TRUE.equals(entity.getIsPaused()),
+        Boolean.TRUE.equals(entity.getPauseShowJoinCode()),
         entity.getExplanationDurationSeconds() != null
             ? entity.getExplanationDurationSeconds()
             : Session.DEFAULT_EXPLANATION_DURATION_SECONDS,

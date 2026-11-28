@@ -2,6 +2,8 @@ package com.quezap.api.v1.dto.request.quezaps;
 
 import java.util.UUID;
 
+import com.quezap.api.v1.validation.ValidSlidePoints;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -11,7 +13,7 @@ public record QuezapSlideRequest(
     @Nullable UUID questionId,
     @Nullable @Min(value = 5, message = MIN) @Max(value = 300, message = MAX) Integer timer,
     @Nullable @Min(value = 5, message = MIN) @Max(value = 300, message = MAX) Integer timerSeconds,
-    @Nullable @Min(value = 0, message = "Points must be positive") Integer points,
+    @Nullable @ValidSlidePoints Integer points,
     @Nullable @Valid InlineQuestionRequest question) {
   static final String MIN = "Timer must be at least 5s";
   static final String MAX = "Timer cannot exceed 300s";

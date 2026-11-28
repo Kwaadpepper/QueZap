@@ -89,6 +89,9 @@ public class SessionJpaEntity {
   @Column(name = "is_paused", nullable = false)
   private Boolean isPaused = false;
 
+  @Column(name = "pause_show_join_code", nullable = false)
+  private Boolean pauseShowJoinCode = false;
+
   @Column(name = "explanation_duration_seconds", nullable = false)
   private Integer explanationDurationSeconds = 15;
 
@@ -268,6 +271,14 @@ public class SessionJpaEntity {
 
   public void setIsPaused(Boolean isPaused) {
     this.isPaused = isPaused;
+  }
+
+  public Boolean getPauseShowJoinCode() {
+    return pauseShowJoinCode;
+  }
+
+  public void setPauseShowJoinCode(Boolean pauseShowJoinCode) {
+    this.pauseShowJoinCode = pauseShowJoinCode;
   }
 
   public Integer getExplanationDurationSeconds() {

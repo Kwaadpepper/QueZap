@@ -72,7 +72,17 @@ public interface SessionRealtimePublisher {
   void publishIntermediateLeaderboard(
       UUID sessionId, long sessionNumber, int slideIndex, List<SessionLeaderboardEntry> entries);
 
-  void publishPauseStatus(UUID sessionId, long sessionNumber, boolean isPaused, Instant timestamp);
+  default void publishPauseStatus(
+      UUID sessionId, long sessionNumber, boolean isPaused, Instant timestamp) {
+    publishPauseStatus(sessionId, sessionNumber, isPaused, false, timestamp);
+  }
+
+  void publishPauseStatus(
+      UUID sessionId,
+      long sessionNumber,
+      boolean isPaused,
+      boolean showJoinCode,
+      Instant timestamp);
 
   void publishParticipantKicked(
       UUID sessionId, long sessionNumber, String participantName, String reason);

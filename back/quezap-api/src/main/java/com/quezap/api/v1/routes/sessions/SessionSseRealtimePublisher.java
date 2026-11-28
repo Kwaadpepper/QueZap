@@ -88,8 +88,12 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
 
   @Override
   public void publishPauseStatus(
-      UUID sessionId, long sessionNumber, boolean isPaused, Instant timestamp) {
-    final var payload = new SessionPausePayload(isPaused, timestamp);
+      UUID sessionId,
+      long sessionNumber,
+      boolean isPaused,
+      boolean showJoinCode,
+      Instant timestamp) {
+    final var payload = new SessionPausePayload(isPaused, timestamp, showJoinCode);
     sessionSseService.broadcast(sessionId, "SESSION_PAUSE_STATUS", sessionNumber, payload);
   }
 
@@ -138,7 +142,8 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
           "SESSION_PAUSE_STATUS",
           sessionNumber,
           sessionId,
-          new SessionPausePayload(true, initialData.pausedTimestamp()));
+          new SessionPausePayload(
+              true, initialData.pausedTimestamp(), initialData.pauseShowJoinCode()));
     }
 
     if (initialData.revealEvent() != null) {

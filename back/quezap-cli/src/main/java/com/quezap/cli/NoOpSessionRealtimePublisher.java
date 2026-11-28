@@ -47,7 +47,11 @@ public class NoOpSessionRealtimePublisher implements SessionRealtimePublisher {
 
   @Override
   public void publishPauseStatus(
-      UUID sessionId, long sessionNumber, boolean isPaused, Instant timestamp) {}
+      UUID sessionId,
+      long sessionNumber,
+      boolean isPaused,
+      boolean showJoinCode,
+      Instant timestamp) {}
 
   @Override
   public void publishParticipantKicked(

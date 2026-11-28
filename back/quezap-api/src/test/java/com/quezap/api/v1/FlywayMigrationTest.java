@@ -41,9 +41,11 @@ class FlywayMigrationTest {
   @Test
   void shouldApplyInitialSchemaAndPassHibernateValidation() {
     final var applied = flyway.info().applied();
-    assertThat(applied).isNotEmpty();
+    assertThat(applied).hasSizeGreaterThanOrEqualTo(2);
     assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(applied[0].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
+    assertThat(applied[1].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
 
     for (final var table : EXPECTED_TABLES) {
@@ -57,6 +59,9 @@ class FlywayMigrationTest {
     final var dbName = "pre_flyway_prod_" + UUID.randomUUID().toString().replace("-", "");
     final var jdbcUrl = "jdbc:h2:mem:" + dbName + ";DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
     final var existingThemeId = UUID.randomUUID();
+    final var existingQuezapQuestionZeroId = UUID.randomUUID();
+    final var existingQuezapQuestionDoubleId = UUID.randomUUID();
+    final var existingSessionId = UUID.randomUUID();
 
     // Simulate an already-deployed v2.0.0 production database created by Hibernate ddl-auto=update
     // with live data and NO flyway_schema_history table yet.
@@ -72,6 +77,48 @@ class FlywayMigrationTest {
           "INSERT INTO themes (id, name, created_at) VALUES ('"
               + existingThemeId
               + "', 'Existing Prod Theme', CURRENT_TIMESTAMP)");
+      stmt.execute(
+          "CREATE TABLE quezap_questions ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "quezap_id UUID NOT NULL, "
+              + "question_id UUID NOT NULL, "
+              + "timer_seconds INTEGER NOT NULL DEFAULT 30, "
+              + "points INTEGER NOT NULL DEFAULT 100, "
+              + "question_order INTEGER NOT NULL)");
+      stmt.execute(
+          "INSERT INTO quezap_questions (id, quezap_id, question_id, timer_seconds, points, "
+              + "question_order) VALUES ('"
+              + existingQuezapQuestionZeroId
+              + "', '"
+              + UUID.randomUUID()
+              + "', '"
+              + UUID.randomUUID()
+              + "', 30, 0, 1)");
+      stmt.execute(
+          "INSERT INTO quezap_questions (id, quezap_id, question_id, timer_seconds, points, "
+              + "question_order) VALUES ('"
+              + existingQuezapQuestionDoubleId
+              + "', '"
+              + UUID.randomUUID()
+              + "', '"
+              + UUID.randomUUID()
+              + "', 30, 2000, 2)");
+      stmt.execute(
+          "CREATE TABLE sessions ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "number BIGINT NOT NULL, "
+              + "name VARCHAR(100) NOT NULL, "
+              + "current_slide_index INTEGER NOT NULL DEFAULT 0, "
+              + "author_id UUID NOT NULL, "
+              + "is_paused BOOLEAN NOT NULL DEFAULT FALSE, "
+              + "created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL)");
+      stmt.execute(
+          "INSERT INTO sessions (id, number, name, current_slide_index, author_id, is_paused, "
+              + "created_at) VALUES ('"
+              + existingSessionId
+              + "', 12345678, 'Existing Prod Session', 0, '"
+              + UUID.randomUUID()
+              + "', FALSE, CURRENT_TIMESTAMP)");
     }
 
     final var prodFlyway =
@@ -84,23 +131,50 @@ class FlywayMigrationTest {
             .validateOnMigrate(true)
             .load();
 
-    // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql
+    // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql,
+    // then executes V2 cleanly.
     final var firstResult = prodFlyway.migrate();
     assertThat(firstResult.success).isTrue();
-    assertThat(firstResult.migrationsExecuted).isZero();
+    assertThat(firstResult.migrationsExecuted).isEqualTo(1);
 
     final var appliedAfterBaseline = prodFlyway.info().applied();
-    assertThat(appliedAfterBaseline).hasSize(1);
+    assertThat(appliedAfterBaseline).hasSize(2);
     assertThat(appliedAfterBaseline[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(appliedAfterBaseline[0].getState()).isEqualTo(MigrationState.BASELINE);
+    assertThat(appliedAfterBaseline[1].getVersion().getVersion()).isEqualTo("2");
+    assertThat(appliedAfterBaseline[1].getState()).isEqualTo(MigrationState.SUCCESS);
 
-    // Existing production data must remain completely intact
+    // Existing production data must remain intact, 0-point slides normalized to 1000,
+    // and sessions.pause_show_join_code added with default FALSE.
     try (var connection = DriverManager.getConnection(jdbcUrl, "sa", "");
-        var stmt = connection.createStatement();
-        var rs =
-            stmt.executeQuery("SELECT name FROM themes WHERE id = '" + existingThemeId + "'")) {
-      assertThat(rs.next()).isTrue();
-      assertThat(rs.getString("name")).isEqualTo("Existing Prod Theme");
+        var stmt = connection.createStatement()) {
+      try (var rs =
+          stmt.executeQuery("SELECT name FROM themes WHERE id = '" + existingThemeId + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getString("name")).isEqualTo("Existing Prod Theme");
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT points FROM quezap_questions WHERE id = '"
+                  + existingQuezapQuestionZeroId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getInt("points")).isEqualTo(1000);
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT points FROM quezap_questions WHERE id = '"
+                  + existingQuezapQuestionDoubleId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getInt("points")).isEqualTo(2000);
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT pause_show_join_code FROM sessions WHERE id = '" + existingSessionId + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getBoolean("pause_show_join_code")).isFalse();
+      }
     }
 
     // Subsequent restarts must be idempotent and pass checksum validation

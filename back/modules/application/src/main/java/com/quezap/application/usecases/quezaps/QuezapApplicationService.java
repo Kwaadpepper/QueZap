@@ -23,6 +23,7 @@ import com.quezap.application.ports.quezaps.QuezapDataPort.QuezapSlideDetails;
 import com.quezap.application.ports.quezaps.QuezapDataPort.QuezapSummary;
 import com.quezap.application.ports.quezaps.QuezapDataPort.SlideInput;
 import com.quezap.application.ports.quezaps.QuezapDataPort.UserSummary;
+import com.quezap.domain.models.valueobjects.questions.QuestionPointsScale;
 import com.quezap.domain.ports.services.QuestionPictureManager;
 import com.quezap.domain.ports.services.StagedPictureManager;
 import com.quezap.lib.pagination.PageOf;
@@ -246,6 +247,10 @@ public class QuezapApplicationService {
 
   private SlideInput validateAndNormalizeSlide(
       SlideInput slide, int order, Set<String> collectedInlinePictureUrls, UUID currentUserId) {
+    if (!QuestionPointsScale.isValid(slide.points())) {
+      throw new QuezapBadRequestException(
+          "Question #" + order + " : le barème de points doit être 1000, 2000 ou 3000");
+    }
     if (slide.question() != null) {
       final var q = slide.question();
       final var answers = q.answers();

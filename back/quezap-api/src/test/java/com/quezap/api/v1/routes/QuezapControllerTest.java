@@ -127,7 +127,7 @@ class QuezapControllerTest {
             "Quiz History",
             "Description of quiz",
             true,
-            List.of(new QuezapSlideRequest(qId, 30, 100)));
+            List.of(new QuezapSlideRequest(qId, 30, 1000)));
 
     final var response = quezapController.create(request);
 
@@ -237,7 +237,7 @@ class QuezapControllerTest {
             new InlineAnswerRequest(null, "Answer B", false, null, 2));
     final var inlineQuestion =
         new InlineQuestionRequest(null, "What is 2+2?", "QUIZZ", null, null, "Math", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
 
     final var request = new CreateQuezapRequest("Math Quiz", "Inline quiz", true, List.of(slide));
 
@@ -266,7 +266,7 @@ class QuezapControllerTest {
     final var inlineQuestion =
         new InlineQuestionRequest(
             null, "Updated question?", "QUIZZ", null, null, "Science", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 15, 500, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 15, 15, 2000, inlineQuestion);
 
     final var updateReq =
         new UpdateQuezapRequest("Updated Title", "Updated Desc", true, List.of(slide));
@@ -292,7 +292,7 @@ class QuezapControllerTest {
     final var inlineQuestion =
         new InlineQuestionRequest(
             null, "Question with image?", "QUIZZ", dataUrl, null, "Science", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
 
     final var createReq =
         new CreateQuezapRequest("Visual Quiz", "With image", true, List.of(slide));
@@ -322,7 +322,7 @@ class QuezapControllerTest {
       final var inlineQuestion =
           new InlineQuestionRequest(
               null, "Question with bad image?", "QUIZZ", badUrl, null, "Science", inlineAnswers);
-      final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+      final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
       final var createReq =
           new CreateQuezapRequest("Visual Quiz", "Bad image", true, List.of(slide));
 
@@ -354,7 +354,7 @@ class QuezapControllerTest {
     final var inlineQuestion =
         new InlineQuestionRequest(
             null, "Question with image?", "QUIZZ", picUrl, null, "Science", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
 
     final var createReq =
         new CreateQuezapRequest("Visual Quiz", "With image", true, List.of(slide));
@@ -394,7 +394,7 @@ class QuezapControllerTest {
     final var inlineQuestion =
         new InlineQuestionRequest(
             null, "Question with stolen image?", "QUIZZ", picUrl, null, "Science", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
 
     final var createReq =
         new CreateQuezapRequest("Stolen Image Quiz", "Attack", true, List.of(slide));
@@ -426,7 +426,7 @@ class QuezapControllerTest {
     final var inlineQuestion =
         new InlineQuestionRequest(
             null, "Question with foreign image?", "QUIZZ", picUrl, null, "Science", inlineAnswers);
-    final var slide = new QuezapSlideRequest(null, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
 
     final var createReq =
         new CreateQuezapRequest("Foreign Image Quiz", "Attack", true, List.of(slide));
@@ -479,7 +479,7 @@ class QuezapControllerTest {
             null,
             "Science",
             inlineAnswers);
-    final var slide = new QuezapSlideRequest(existingQuestionId, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(existingQuestionId, 20, 20, 1000, inlineQuestion);
 
     final var pictureManager = mock(QuestionPictureManager.class);
     final var controllerWithManager = buildController(null, pictureManager);
@@ -550,7 +550,7 @@ class QuezapControllerTest {
             null,
             "Science",
             inlineAnswers);
-    final var slide = new QuezapSlideRequest(clonedQuestionId, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(clonedQuestionId, 20, 20, 1000, inlineQuestion);
 
     final var pictureManager = mock(QuestionPictureManager.class);
     final var controllerWithManager = buildController(null, pictureManager);
@@ -713,7 +713,7 @@ class QuezapControllerTest {
             null,
             "Science",
             inlineAnswers);
-    final var slide = new QuezapSlideRequest(existingQuestionId, 20, 1000, 1, inlineQuestion);
+    final var slide = new QuezapSlideRequest(existingQuestionId, 20, 20, 1000, inlineQuestion);
 
     controllerWithRealStaged.update(
         quezapId, new UpdateQuezapRequest("Quiz", "Desc", true, List.of(slide)));
@@ -794,8 +794,8 @@ class QuezapControllerTest {
             "Desc",
             true,
             List.of(
-                new QuezapSlideRequest(ownQuestionId, 20, 1000, 1, ownInline),
-                new QuezapSlideRequest(foreignQuestionId, 20, 1000, 2, foreignInline))));
+                new QuezapSlideRequest(ownQuestionId, 20, 20, 1000, ownInline),
+                new QuezapSlideRequest(foreignQuestionId, 20, 20, 2000, foreignInline))));
 
     // Own question and its existing answer entity instance were updated in place
     assertThat(ownQuestion.getLabel()).isEqualTo("Updated Own Question");
@@ -930,7 +930,7 @@ class QuezapControllerTest {
             "Steal Quiz",
             "Desc",
             false,
-            List.of(new QuezapSlideRequest(privateQuestionId, 30, 100)));
+            List.of(new QuezapSlideRequest(privateQuestionId, 30, 1000)));
     assertThatThrownBy(() -> quezapController.create(createWithPrivate))
         .isInstanceOf(ResponseStatusException.class)
         .hasFieldOrPropertyWithValue("statusCode", HttpStatus.FORBIDDEN);
@@ -940,7 +940,7 @@ class QuezapControllerTest {
             "Legacy Bypass Quiz",
             "Desc",
             false,
-            List.of(new QuezapSlideRequest(nullAuthorQuestionId, 30, 100)));
+            List.of(new QuezapSlideRequest(nullAuthorQuestionId, 30, 1000)));
     assertThatThrownBy(() -> quezapController.create(createWithNullAuthor))
         .isInstanceOf(ResponseStatusException.class)
         .hasFieldOrPropertyWithValue("statusCode", HttpStatus.FORBIDDEN);
@@ -950,7 +950,7 @@ class QuezapControllerTest {
             "Steal Quiz",
             "Desc",
             false,
-            List.of(new QuezapSlideRequest(privateQuestionId, 30, 100)));
+            List.of(new QuezapSlideRequest(privateQuestionId, 30, 1000)));
     assertThatThrownBy(() -> quezapController.update(ownQuezapId, updateWithPrivate))
         .isInstanceOf(ResponseStatusException.class)
         .hasFieldOrPropertyWithValue("statusCode", HttpStatus.FORBIDDEN);
@@ -958,7 +958,7 @@ class QuezapControllerTest {
     assertThatThrownBy(
             () ->
                 quezapController.addQuestion(
-                    ownQuezapId, new QuezapSlideRequest(privateQuestionId, 30, 100)))
+                    ownQuezapId, new QuezapSlideRequest(privateQuestionId, 30, 1000)))
         .isInstanceOf(ResponseStatusException.class)
         .hasFieldOrPropertyWithValue("statusCode", HttpStatus.FORBIDDEN);
   }
@@ -996,7 +996,7 @@ class QuezapControllerTest {
             "Remix Quiz",
             "Desc",
             false,
-            List.of(new QuezapSlideRequest(publicQuestionId, 30, 100)));
+            List.of(new QuezapSlideRequest(publicQuestionId, 30, 1000)));
 
     quezapController.create(request);
 
@@ -1054,7 +1054,7 @@ class QuezapControllerTest {
             "Quiz 1",
             "Desc",
             true,
-            List.of(new QuezapSlideRequest(sharedQuestionId, 20, 1000, 1, updatedInline))));
+            List.of(new QuezapSlideRequest(sharedQuestionId, 20, 20, 1000, updatedInline))));
 
     // Shared question entity MUST NOT be mutated in place
     assertThat(sharedQuestion.getLabel()).isEqualTo("Original Shared Label");
@@ -1071,7 +1071,7 @@ class QuezapControllerTest {
     final var longDescription = "a".repeat(2001);
     final var tooManySlides =
         java.util.stream.IntStream.range(0, 101)
-            .mapToObj(i -> new QuezapSlideRequest(UUID.randomUUID(), 20, 100))
+            .mapToObj(i -> new QuezapSlideRequest(UUID.randomUUID(), 20, 1000))
             .toList();
 
     final var createWithLongDesc =
@@ -1087,5 +1087,27 @@ class QuezapControllerTest {
 
     final var updateWithTooManySlides = new UpdateQuezapRequest("Title", "ok", true, tooManySlides);
     assertThat(validator.validate(updateWithTooManySlides)).isNotEmpty();
+  }
+
+  @Test
+  void shouldEnforceStrictSlidePointsScale() {
+    final var factory = jakarta.validation.Validation.buildDefaultValidatorFactory();
+    final var validator = factory.getValidator();
+
+    assertThat(validator.validate(new QuezapSlideRequest(UUID.randomUUID(), 20, 1000))).isEmpty();
+    assertThat(validator.validate(new QuezapSlideRequest(UUID.randomUUID(), 20, 2000))).isEmpty();
+    assertThat(validator.validate(new QuezapSlideRequest(UUID.randomUUID(), 20, 3000))).isEmpty();
+    assertThat(validator.validate(new QuezapSlideRequest(UUID.randomUUID(), 20, 0))).isNotEmpty();
+    assertThat(validator.validate(new QuezapSlideRequest(UUID.randomUUID(), 20, 500))).isNotEmpty();
+
+    final var invalidRequest =
+        new CreateQuezapRequest(
+            "Zero Points Quiz",
+            "Desc",
+            true,
+            List.of(new QuezapSlideRequest(UUID.randomUUID(), 20, 0)));
+    assertThatThrownBy(() -> quezapController.create(invalidRequest))
+        .isInstanceOf(ResponseStatusException.class)
+        .hasFieldOrPropertyWithValue("statusCode", HttpStatus.BAD_REQUEST);
   }
 }

@@ -33,16 +33,20 @@ public final class ToggleSessionPauseHandler implements ToggleSessionPauseUsecas
 
     session.assertHost(input.requesterId());
     final var now = Instant.now();
-    session.setPaused(input.paused(), TimelinePoint.at(now));
+    final var requestedShowJoinCode = input.paused() && input.showJoinCode();
+    session.setPaused(input.paused(), requestedShowJoinCode, TimelinePoint.at(now));
     sessionStore.saveAndFlushSession(session);
 
     final var sessionId = session.getId().value();
     final var sessionNum = session.getNumber().value();
     final var isPaused = session.isPaused();
+    final var showJoinCode = session.isPauseShowJoinCode();
 
     unitOfWork.onCommit(
-        () -> realtimePublisher.publishPauseStatus(sessionId, sessionNum, isPaused, now));
+        () ->
+            realtimePublisher.publishPauseStatus(
+                sessionId, sessionNum, isPaused, showJoinCode, now));
 
-    return new Output(sessionId, isPaused);
+    return new Output(sessionId, isPaused, showJoinCode);
   }
 }

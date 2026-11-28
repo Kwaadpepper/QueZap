@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,12 +24,14 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.quezap.api.v1.dto.request.PaginationDto;
 import com.quezap.api.v1.dto.request.sessions.CreateSessionRequest;
 import com.quezap.api.v1.dto.request.sessions.JoinSessionRequest;
+import com.quezap.api.v1.dto.request.sessions.RenameParticipantRequest;
 import com.quezap.api.v1.dto.request.sessions.SubmitAnswerRequest;
 import com.quezap.api.v1.dto.response.PageOfDto;
 import com.quezap.api.v1.dto.response.sessions.AnswerSubmittedDto;
 import com.quezap.api.v1.dto.response.sessions.JoinSessionResponseDto;
 import com.quezap.api.v1.dto.response.sessions.LeaderboardResponseDto;
 import com.quezap.api.v1.dto.response.sessions.NextQuestionResponseDto;
+import com.quezap.api.v1.dto.response.sessions.RenameParticipantResponseDto;
 import com.quezap.api.v1.dto.response.sessions.SessionCreatedDto;
 import com.quezap.api.v1.dto.response.sessions.SessionDetailDto;
 import com.quezap.api.v1.dto.response.sessions.SessionReportDto;
@@ -47,6 +50,7 @@ import com.quezap.application.ports.sessions.JoinSession;
 import com.quezap.application.ports.sessions.KickSessionParticipant;
 import com.quezap.application.ports.sessions.LeaveSession;
 import com.quezap.application.ports.sessions.NextSessionQuestion;
+import com.quezap.application.ports.sessions.RenameSessionParticipant;
 import com.quezap.application.ports.sessions.RevealSessionQuestion;
 import com.quezap.application.ports.sessions.StartSessionLifecycle;
 import com.quezap.application.ports.sessions.SubmitSessionAnswer;
@@ -220,8 +224,10 @@ public class SessionController {
       @PathVariable UUID id, @Valid @RequestBody SessionPauseRequestDto request) {
     final var requesterId = requireAuthenticatedUserId();
     final var out =
-        commandGateway.togglePause(new ToggleSessionPause.Input(id, requesterId, request.paused()));
-    return new SessionPauseResponseDto(out.sessionId(), out.isPaused());
+        commandGateway.togglePause(
+            new ToggleSessionPause.Input(
+                id, requesterId, request.paused(), request.effectiveShowJoinCode()));
+    return new SessionPauseResponseDto(out.sessionId(), out.isPaused(), out.showJoinCode());
   }
 
   @PutMapping("{id}/settings")
@@ -285,6 +291,26 @@ public class SessionController {
       @RequestHeader(value = "X-Participant-Token", required = false)
           @Nullable String headerToken) {
     commandGateway.leaveSession(new LeaveSession.Input(id, headerToken));
+  }
+
+  public RenameParticipantResponseDto renameParticipant(
+      @PathVariable UUID id,
+      @RequestHeader(value = "X-Participant-Token", required = false) @Nullable String headerToken,
+      @Valid @RequestBody RenameParticipantRequest request) {
+    return renameParticipant(id, headerToken, request, null);
+  }
+
+  @PatchMapping("{id}/participants/me")
+  public RenameParticipantResponseDto renameParticipant(
+      @PathVariable UUID id,
+      @RequestHeader(value = "X-Participant-Token", required = false) @Nullable String headerToken,
+      @Valid @RequestBody RenameParticipantRequest request,
+      @Nullable HttpServletRequest httpRequest) {
+    enforceRateLimit("rename", httpRequest, SessionEndpointRateLimiter.DEFAULT_JOIN_MAX_REQUESTS);
+    final var out =
+        commandGateway.renameParticipant(
+            new RenameSessionParticipant.Input(id, headerToken, request.participantName()));
+    return new RenameParticipantResponseDto(out.sessionId(), out.participantName());
   }
 
   @PostMapping("{id}/events/ticket")

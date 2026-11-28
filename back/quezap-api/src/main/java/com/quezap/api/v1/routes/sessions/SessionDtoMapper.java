@@ -27,6 +27,7 @@ final class SessionDtoMapper {
         s.endedAt(),
         s.progressionMode(),
         s.isPaused(),
+        s.pauseShowJoinCode(),
         s.explanationDurationSeconds(),
         s.mobileCorrectionEnabled());
   }
@@ -49,6 +50,7 @@ final class SessionDtoMapper {
         view.endedAt(),
         view.progressionMode(),
         view.isPaused(),
+        view.pauseShowJoinCode(),
         view.explanationDurationSeconds(),
         view.mobileCorrectionEnabled());
   }
@@ -69,6 +71,7 @@ final class SessionDtoMapper {
         view.endedAt(),
         view.progressionMode(),
         view.isPaused(),
+        view.pauseShowJoinCode(),
         view.explanationDurationSeconds(),
         view.mobileCorrectionEnabled());
   }

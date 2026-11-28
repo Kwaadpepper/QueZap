@@ -39,6 +39,7 @@ public class SessionQueryService {
       @Nullable Instant endedAt,
       String progressionMode,
       boolean isPaused,
+      boolean pauseShowJoinCode,
       int explanationDurationSeconds,
       boolean mobileCorrectionEnabled) {}
 
@@ -52,6 +53,7 @@ public class SessionQueryService {
       @Nullable List<SessionLeaderboardEntry> leaderboardEntries,
       int leaderboardSlideIndex,
       @Nullable Instant pausedTimestamp,
+      boolean pauseShowJoinCode,
       @Nullable SessionEndedEvent endedEvent) {}
 
   private final SessionStorePort sessionStore;
@@ -176,6 +178,7 @@ public class SessionQueryService {
         leaderboardEntries,
         leaderboardSlideIndex,
         pausedTimestamp,
+        session.isPauseShowJoinCode(),
         endedEvent);
   }
 
@@ -196,6 +199,7 @@ public class SessionQueryService {
         session.getEndedAt() != null ? session.getEndedAt().position() : null,
         session.getProgressionMode().name(),
         session.isPaused(),
+        session.isPauseShowJoinCode(),
         session.getExplanationDurationSeconds(),
         session.isMobileCorrectionEnabled());
   }
