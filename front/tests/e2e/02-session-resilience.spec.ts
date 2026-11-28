@@ -187,15 +187,15 @@ test.describe('02 - Session Resilience (F5/Reopen, Pause/Resume, Late Answer 409
     // Host pauses
     await hostPage.getByRole('button', { name: /Mettre en pause/i }).click()
     await expect(hostPage.locator('body')).toContainText('EN PAUSE')
-    await expect(reopenedPage.locator('body')).toContainText('EN PAUSE')
+    await expect(reopenedPage.locator('body')).toContainText('Session en pause')
 
-    // Student cannot vote while paused (fieldset is disabled)
-    await expect(reopenedPage.locator('form[role="radiogroup"]')).toHaveAttribute('inert', '')
+    // Student cannot vote while paused (question content hidden)
+    await expect(reopenedPage.locator('form[role="radiogroup"]')).toHaveCount(0)
 
     // Host resumes
     await hostPage.getByRole('button', { name: /Reprendre/i }).click()
     await expect(hostPage.locator('body')).not.toContainText('EN PAUSE')
-    await expect(reopenedPage.locator('body')).not.toContainText('EN PAUSE')
+    await expect(reopenedPage.locator('body')).not.toContainText('Session en pause')
 
     // Now Clara can vote
     await reopenedPage.locator('quizz-question-answer').nth(0).click()

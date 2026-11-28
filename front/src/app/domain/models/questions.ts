@@ -95,7 +95,7 @@ export function getNewAnswerWithResponse(index: number): AnswerWithResponse {
 
   return {
     index,
-    points: 0,
+    points: 1000,
     isCorrect: false,
     picture: undefined,
     value: undefined,

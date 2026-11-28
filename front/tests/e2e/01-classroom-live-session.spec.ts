@@ -53,7 +53,7 @@ test.describe('01 - Classroom Live Session (Multi-Types: Vrai/Faux, QCM, Cash + 
         {
           timer: 30,
           timerSeconds: 30,
-          points: 1500,
+          points: 2000,
           question: {
             label: 'Quel est le plus grand mammifère terrestre ?',
             type: 'CASH',
