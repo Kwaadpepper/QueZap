@@ -45,14 +45,40 @@ describe('QuizzRunner', () => {
     expect(clearTimerSpy).toHaveBeenCalled()
   })
 
-  it('should display pause alert banner when isSessionPaused is true', () => {
-    patchState(sessionStore, { isSessionPaused: true })
+  it('should display opaque pause overlay hiding question content and conditionally show join PIN/QR', () => {
+    const mockQuestion = {
+      id: '018e3a2b-8888-7def-8123-000000000009',
+      type: component['QuestionType'].Quizz,
+      value: 'Question secrète à masquer',
+      limit: { seconds: 20 },
+      answers: [],
+    }
+    patchState(sessionStore, {
+      _session: {
+        id: '018e3a2b-8888-7def-8123-000000000001' as never,
+        code: '482915' as never,
+        name: 'Session Test',
+        startedAt: new Date(),
+        endedAt: null,
+      },
+      question: mockQuestion as never,
+      isSessionPaused: true,
+      pauseShowJoinCode: false,
+    })
     fixture.detectChanges()
 
-    const banner = fixture.nativeElement.querySelector('aside[role="alert"]')
-    expect(banner).toBeTruthy()
-    expect(banner?.textContent).toContain('EN PAUSE')
+    const dialog = fixture.nativeElement.querySelector('div[role="dialog"]')
+    expect(dialog).toBeTruthy()
+    expect(dialog?.textContent).toContain('Session en pause')
+    expect(fixture.nativeElement.textContent).not.toContain('Question secrète à masquer')
+    expect(dialog?.textContent).not.toContain('482 915')
     expect(component['liveAnnouncement']()).toContain('Session en pause')
+
+    patchState(sessionStore, { pauseShowJoinCode: true })
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.textContent).toContain('482 915')
+    expect(fixture.nativeElement.textContent).toContain('Code PIN de session')
   })
 
   it('should display calm board reminder and submitted choice without score/ranking on reveal', () => {

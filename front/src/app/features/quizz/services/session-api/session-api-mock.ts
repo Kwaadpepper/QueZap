@@ -96,6 +96,13 @@ export class SessionApiMockService implements SessionApiService {
     )
   }
 
+  renameNickname(nickname: string): ServiceOutput<string, ForbidenError | ValidationError> {
+    return of({
+      kind: 'success' as const,
+      result: nickname.trim(),
+    })
+  }
+
   submitAnswer(_answerIndex?: number, _textAnswer?: string): ServiceOutput<void> {
     return of({
       kind: 'success' as const,

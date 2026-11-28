@@ -361,11 +361,15 @@ export class SessionHttpService implements SessionService {
     )
   }
 
-  pauseSession(id: string, paused: boolean): ServiceOutput<SessionPauseResponseDto> {
+  pauseSession(
+    id: string,
+    paused: boolean,
+    showJoinCode = false,
+  ): ServiceOutput<SessionPauseResponseDto> {
     return from(
       sdkPauseSession({
         path: { id },
-        body: { paused },
+        body: { paused, showJoinCode: paused && showJoinCode },
       }),
     ).pipe(
       map(({ data, error }) => {

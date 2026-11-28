@@ -41,7 +41,7 @@ export const zQuezapSlideRequest = z.object({
     questionId: z.uuid().optional(),
     timer: z.int().gte(5).lte(300).optional(),
     timerSeconds: z.int().gte(5).lte(300).optional(),
-    points: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    points: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     question: zInlineQuestionRequest.optional(),
     effectiveTimer: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
@@ -97,12 +97,14 @@ export const zSessionStatusDto = z.object({
 });
 
 export const zSessionPauseRequestDto = z.object({
-    paused: z.boolean().optional()
+    paused: z.boolean().optional(),
+    showJoinCode: z.boolean().optional()
 });
 
 export const zSessionPauseResponseDto = z.object({
     sessionId: z.uuid().optional(),
-    isPaused: z.boolean().optional()
+    isPaused: z.boolean().optional(),
+    showJoinCode: z.boolean().optional()
 });
 
 export const zNextQuestionResponseDto = z.object({
@@ -240,6 +242,15 @@ export const zRenameThemeRequest = z.object({
     name: zThemeName
 });
 
+export const zRenameParticipantRequest = z.object({
+    participantName: z.string().min(2).max(50)
+});
+
+export const zRenameParticipantResponseDto = z.object({
+    sessionId: z.uuid().optional(),
+    participantName: z.string().optional()
+});
+
 export const zPaginationDto = z.object({
     page: z.coerce.bigint().gt(BigInt(0)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
     perPage: z.coerce.bigint().gt(BigInt(0)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
@@ -325,6 +336,7 @@ export const zSessionDetailDto = z.object({
     endedAt: z.iso.datetime().optional(),
     progressionMode: z.string().optional(),
     isPaused: z.boolean().optional(),
+    pauseShowJoinCode: z.boolean().optional(),
     explanationDurationSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     mobileCorrectionEnabled: z.boolean().optional()
 });
@@ -799,6 +811,21 @@ export const zRename1Body = zRenameThemeRequest;
 export const zRename1Path = z.object({
     id: z.string()
 });
+
+export const zRenameParticipantBody = zRenameParticipantRequest;
+
+export const zRenameParticipantHeaders = z.object({
+    'X-Participant-Token': z.string().nullish()
+});
+
+export const zRenameParticipantPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zRenameParticipantResponse = zRenameParticipantResponseDto;
 
 export const zDelete2Path = z.object({
     id: z.uuid()

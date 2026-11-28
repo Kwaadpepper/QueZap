@@ -566,11 +566,12 @@ export class SessionObserverSseService implements SessionObserverService {
         break
       }
       case 'SESSION_PAUSE_STATUS': {
-        const payload = envelope.payload as { isPaused?: boolean } | undefined
+        const payload = envelope.payload as { isPaused?: boolean, showJoinCode?: boolean } | undefined
         if (payload?.isPaused !== undefined) {
           this.eventsSubject.next({
             type: 'SessionPauseStatus',
             isPaused: payload.isPaused,
+            showJoinCode: Boolean(payload.isPaused && payload.showJoinCode),
           })
         }
         break

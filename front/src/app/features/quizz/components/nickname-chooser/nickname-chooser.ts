@@ -41,7 +41,9 @@ export class NicknameChooser {
   protected readonly loading = signal(false)
   protected readonly isDebug = computed(() => this.config.debug())
   protected readonly selectedNickname = computed(() => this.sessionStore.nickname()?.value())
+  protected readonly sessionHasStarted = computed(() => this.sessionStore.sessionHasStarted())
   protected readonly nicknameValidated = signal(this.selectedNickname() !== undefined)
+  protected readonly isEditing = signal(false)
   protected readonly conflictError = signal<string | null>(null)
 
   private readonly nickname = signal({
@@ -61,6 +63,39 @@ export class NicknameChooser {
       this.nickname()
       this.conflictError.set(null)
     })
+
+    effect(() => {
+      const validated = this.selectedNickname() !== undefined
+      this.nicknameValidated.set(validated)
+      if (!validated || this.sessionHasStarted()) {
+        this.isEditing.set(false)
+      }
+    })
+  }
+
+  protected startEditingNickname(): void {
+    if (this.sessionHasStarted()) {
+      return
+    }
+    const current = this.selectedNickname() ?? ''
+    const remembered = this.sessionStore.nickname()?.remembered()
+      ?? Boolean(this.sessionPersistence.retrieve()?.nickname)
+    this.nickname.set({
+      nicknameValue: current,
+      rememberMe: remembered,
+    })
+    this.conflictError.set(null)
+    this.isEditing.set(true)
+  }
+
+  protected cancelEditingNickname(): void {
+    const current = this.selectedNickname() ?? ''
+    this.nickname.update(prev => ({
+      ...prev,
+      nicknameValue: current,
+    }))
+    this.conflictError.set(null)
+    this.isEditing.set(false)
   }
 
   protected readonly currentNicknameText = computed(() => {
@@ -97,13 +132,25 @@ export class NicknameChooser {
     if (this.nicknameForm().invalid()) {
       return
     }
+    const editingExisting = this.isEditing() && this.selectedNickname() !== undefined
+    const requestedValue = this.nicknameForm.nicknameValue().value().trim()
+    const currentValue = this.selectedNickname()?.trim()
+
+    if (editingExisting && currentValue && requestedValue === currentValue) {
+      const remember = this.nicknameForm.rememberMe().value()
+      this.sessionPersistence.persistNickname(remember ? currentValue : undefined)
+      this.isEditing.set(false)
+      return
+    }
+
     this.loading.set(true)
 
-    submit(this.nicknameForm, form =>
-      firstValueFrom(this.sessionStore.chooseNickname(
-        form.nicknameValue().value(),
-        form.rememberMe().value(),
-      ).pipe(
+    submit(this.nicknameForm, (form) => {
+      const action$ = editingExisting
+        ? this.sessionStore.renameNickname(form.nicknameValue().value(), form.rememberMe().value())
+        : this.sessionStore.chooseNickname(form.nicknameValue().value(), form.rememberMe().value())
+
+      return firstValueFrom(action$.pipe(
         exhaustMap((result) => {
           if (result instanceof ValidationError) {
             const errs = result.getErrors().get('nicknameValue') || result.getErrors().get('nickname')
@@ -121,13 +168,27 @@ export class NicknameChooser {
             this.message.add({
               severity: 'error',
               summary: 'Erreur',
-              detail: 'Vous devrez rejoindre une session avant de choisir un pseudo.',
+              detail: editingExisting
+                ? (result.message || 'Impossible de modifier le pseudo maintenant.')
+                : 'Vous devrez rejoindre une session avant de choisir un pseudo.',
               life: 5000,
             })
+            if (editingExisting) {
+              this.isEditing.set(false)
+            }
             return of(void 0)
           }
 
           this.nicknameValidated.set(true)
+          this.isEditing.set(false)
+          if (editingExisting) {
+            this.message.add({
+              severity: 'success',
+              summary: 'Pseudo modifié',
+              detail: `Tu apparaîtras désormais sous le nom « ${requestedValue} ».`,
+              life: 3000,
+            })
+          }
 
           return of(void 0)
         }),
@@ -135,7 +196,9 @@ export class NicknameChooser {
           this.message.add({
             severity: 'error',
             summary: 'Erreur',
-            detail: 'Une erreur est survenue lors de la prise de pseudo. Veuillez réessayer.',
+            detail: editingExisting
+              ? 'Une erreur est survenue lors du changement de pseudo. Veuillez réessayer.'
+              : 'Une erreur est survenue lors de la prise de pseudo. Veuillez réessayer.',
             life: 5000,
           })
 
@@ -146,8 +209,8 @@ export class NicknameChooser {
           return of(void 0)
         }),
         finalize(() => this.loading.set(false)),
-      )),
-    )
+      ))
+    })
   }
 
   protected onFillMockedValue() {

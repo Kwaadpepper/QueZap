@@ -36,8 +36,8 @@ describe('SessionPresenter', () => {
     revealAnswers: jest.fn().mockReturnValue(of({ kind: 'success', result: undefined })),
     exportCsv: jest.fn().mockReturnValue(of({ kind: 'success', result: new Blob(['name,score\nAlice,100']) })),
     kickParticipant: jest.fn().mockReturnValue(of({ kind: 'success', result: undefined })),
-    pauseSession: jest.fn().mockImplementation((_id: string, paused: boolean) =>
-      of({ kind: 'success', result: { isPaused: paused } }),
+    pauseSession: jest.fn().mockImplementation((_id: string, paused: boolean, showJoinCode = false) =>
+      of({ kind: 'success', result: { isPaused: paused, showJoinCode: Boolean(paused && showJoinCode) } }),
     ),
     updateSettings: jest.fn().mockReturnValue(of({ kind: 'success', result: {} })),
   }
@@ -55,8 +55,8 @@ describe('SessionPresenter', () => {
     mockSessionService.revealAnswers.mockReturnValue(of({ kind: 'success', result: undefined }))
     mockSessionService.exportCsv.mockReturnValue(of({ kind: 'success', result: new Blob(['name,score\nAlice,100']) }))
     mockSessionService.kickParticipant.mockReturnValue(of({ kind: 'success', result: undefined }))
-    mockSessionService.pauseSession.mockImplementation((_id: string, paused: boolean) =>
-      of({ kind: 'success', result: { isPaused: paused } }),
+    mockSessionService.pauseSession.mockImplementation((_id: string, paused: boolean, showJoinCode = false) =>
+      of({ kind: 'success', result: { isPaused: paused, showJoinCode: Boolean(paused && showJoinCode) } }),
     )
     mockSessionService.updateSettings.mockReturnValue(of({ kind: 'success', result: {} }))
 
@@ -340,7 +340,7 @@ describe('SessionPresenter', () => {
     // Pause
     component['togglePause']()
     expect(component['isPaused']()).toBe(true)
-    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', true)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', true, false)
 
     // Timer should be frozen while paused
     jest.advanceTimersByTime(3000)
@@ -349,7 +349,7 @@ describe('SessionPresenter', () => {
     // Resume
     component['togglePause']()
     expect(component['isPaused']()).toBe(false)
-    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', false)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', false, false)
 
     jest.advanceTimersByTime(2000)
     expect(component['timer']()).toBe(6)
@@ -593,5 +593,32 @@ describe('SessionPresenter', () => {
     expect(reloadComponent['stage']()).toBe('QUESTION')
     expect(reloadComponent['currentQuestionIndex']()).toBe(1)
     expect(reloadComponent['totalQuestions']()).toBe(5)
+  })
+
+  it('should format 6-digit numeric session codes into two spaced groups', () => {
+    component['sessionCode'].set('482915')
+    expect(component['formattedSessionCode']()).toBe('482 915')
+  })
+
+  it('should pause session with showJoinCode for Code/QR overlay and support resume or stay paused', () => {
+    component['stage'].set('QUESTION')
+    component['sessionCode'].set('482915')
+    mockSessionService.pauseSession.mockClear()
+
+    component['openJoinOverlay']()
+    expect(component['showJoinOverlay']()).toBe(true)
+    expect(component['isPaused']()).toBe(true)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', true, true)
+
+    component['closeJoinOverlay'](false)
+    expect(component['showJoinOverlay']()).toBe(false)
+    expect(component['isPaused']()).toBe(true)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', true, false)
+
+    component['openJoinOverlay']()
+    component['closeJoinOverlay'](true)
+    expect(component['showJoinOverlay']()).toBe(false)
+    expect(component['isPaused']()).toBe(false)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', false, false)
   })
 })

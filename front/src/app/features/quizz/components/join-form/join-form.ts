@@ -25,7 +25,7 @@ import { FieldError } from '@quezap/shared/directives/field-error'
 })
 export class JoinForm {
   readonly #joinUrl = '/quizz/join'
-  readonly #mockedCode = '20082'
+  readonly #mockedCode = '482915'
   private readonly router = inject(Router)
   private readonly config = inject(Config)
 
@@ -40,7 +40,7 @@ export class JoinForm {
         ? []
         : {
             kind: 'invalid-value',
-            message: 'Le code PIN est invalide (ex: 20082).',
+            message: 'Le code PIN est invalide (ex: 482 915).',
           }
     })
   })

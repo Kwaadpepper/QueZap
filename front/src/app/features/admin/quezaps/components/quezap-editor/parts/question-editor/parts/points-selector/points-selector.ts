@@ -23,8 +23,8 @@ export class PointsSelector {
 
   protected readonly pointOptions: PointOption[] = [
     { label: 'Standard (1000 pts)', quickLabel: '1000 pts', value: 1000 },
-    { label: 'Double (2000 pts)', quickLabel: 'Double (2000)', value: 2000 },
-    { label: 'Sans points (0 pt)', quickLabel: '0 pt', value: 0 },
+    { label: 'Double (2000 pts)', quickLabel: '2000 pts', value: 2000 },
+    { label: 'Triple (3000 pts)', quickLabel: '3000 pts', value: 3000 },
   ]
 
   protected readonly selectId = `quezap-question-points-selector-${uniqueId++}`
@@ -37,7 +37,8 @@ export class PointsSelector {
     effect(() => {
       const q = this.question()
       if (q && q.answers && q.answers.length > 0) {
-        const currentPoints = q.answers[0]?.points ?? 1000
+        const rawPoints = q.answers[0]?.points ?? 1000
+        const currentPoints = this.pointOptions.some(opt => opt.value === rawPoints) ? rawPoints : 1000
         this.selectedPoints.set(currentPoints)
       }
     })

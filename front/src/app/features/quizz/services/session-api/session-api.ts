@@ -10,6 +10,8 @@ export interface SessionApiService {
 
   chooseNickname(nickname: string): ServiceOutput<string | void, ForbidenError | ValidationError>
 
+  renameNickname?(nickname: string): ServiceOutput<string, ForbidenError | ValidationError>
+
   submitAnswer(answerIndex?: number, textAnswer?: string): ServiceOutput<void>
   leaveSession?(): ServiceOutput<void>
   getSessionScores?(sessionId: string): ServiceOutput<LeaderboardResponseDto>

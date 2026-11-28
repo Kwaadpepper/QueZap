@@ -157,12 +157,17 @@ export class SessionMockService implements SessionService {
     return of({ kind: 'success' as const, result: undefined })
   }
 
-  pauseSession(id: string, paused: boolean): ServiceOutput<SessionPauseResponseDto> {
+  pauseSession(
+    id: string,
+    paused: boolean,
+    showJoinCode = false,
+  ): ServiceOutput<SessionPauseResponseDto> {
     return of({
       kind: 'success' as const,
       result: {
         sessionId: id,
         isPaused: paused,
+        showJoinCode: paused && showJoinCode,
       },
     })
   }

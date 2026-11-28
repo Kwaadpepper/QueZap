@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
+import { patchState, signalState } from '@ngrx/signals'
+
+import { ActiveSessionStore } from '../../stores'
+
 import { NicknameChooser } from './nickname-chooser'
 
 describe('NicknameChooser', () => {
@@ -77,5 +81,31 @@ describe('NicknameChooser', () => {
     fixture.detectChanges()
 
     expect(component['conflictError']()).toBeNull()
+  })
+
+  it('should allow editing nickname in lobby and hide edit button once session starts', () => {
+    const store = TestBed.inject(ActiveSessionStore)
+    patchState(store, {
+      _nickname: signalState({ value: 'Alice', remembered: false }),
+      _sessionIsRunning: false,
+    })
+    fixture.detectChanges()
+
+    const compiled = fixture.nativeElement as HTMLElement
+    expect(compiled.textContent).toContain('Modifier mon pseudo')
+
+    component['startEditingNickname']()
+    fixture.detectChanges()
+    expect(component['isEditing']()).toBe(true)
+    expect(compiled.textContent).toContain('Enregistrer le pseudo')
+    expect(compiled.textContent).toContain('Annuler')
+
+    component['cancelEditingNickname']()
+    fixture.detectChanges()
+    expect(component['isEditing']()).toBe(false)
+
+    patchState(store, { _sessionIsRunning: true })
+    fixture.detectChanges()
+    expect(compiled.textContent).not.toContain('Modifier mon pseudo')
   })
 })

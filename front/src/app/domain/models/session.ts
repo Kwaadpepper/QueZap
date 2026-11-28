@@ -23,6 +23,16 @@ export function isValidSessionCode(code: string): code is SessionCode {
   return digits.length >= 3 && digits.length <= 12
 }
 
+export function formatSessionCode(code: string | undefined | null): string {
+  if (!code) return ''
+  const trimmed = code.trim()
+  const digits = trimmed.replace(/\D/g, '')
+  if (digits.length === 6 && digits === trimmed.replace(/\s+/g, '')) {
+    return `${digits.slice(0, 3)} ${digits.slice(3)}`
+  }
+  return trimmed
+}
+
 export function sessionMayStart(session: Session): boolean {
   return session.status === 'LOBBY' || (session.startedAt === null && session.endedAt === null)
 }

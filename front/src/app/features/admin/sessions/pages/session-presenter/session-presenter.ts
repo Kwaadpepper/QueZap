@@ -15,6 +15,7 @@ import { ForbidenError, ServiceError, UnauthorizedError } from '@quezap/core/err
 import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
 import { isFailure, isSuccess } from '@quezap/core/types'
+import { formatSessionCode } from '@quezap/domain/models'
 
 import {
   QuestionIcon,
@@ -129,6 +130,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
   protected readonly explanationDurationOptions = [5, 10, 15, 20, 30]
   protected readonly mobileCorrectionEnabled = signal<boolean>(false)
   protected readonly isPaused = signal<boolean>(false)
+  protected readonly showJoinOverlay = signal<boolean>(false)
+  protected readonly pausedByJoinOverlay = signal<boolean>(false)
   protected readonly explanationTimer = signal<number>(15)
   protected readonly classMetrics = signal<{
     totalParticipants: number
@@ -217,19 +220,81 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   protected togglePause(): void {
     const previousPaused = this.isPaused()
+    const previousOverlay = this.showJoinOverlay()
     const nextPaused = !previousPaused
     this.isPaused.set(nextPaused)
+    if (!nextPaused) {
+      this.showJoinOverlay.set(false)
+      this.pausedByJoinOverlay.set(false)
+    }
     this.syncPauseTiming(nextPaused)
-    this.sessionService.pauseSession(this.sessionId(), nextPaused)
+    this.sessionService.pauseSession(this.sessionId(), nextPaused, false)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((output) => {
         if (isFailure(output)) {
           this.isPaused.set(previousPaused)
+          this.showJoinOverlay.set(previousOverlay)
           this.syncPauseTiming(previousPaused)
           this.handleCommandFailure(output.error, 'Impossible de modifier l’état de pause')
         }
         else if (isSuccess(output) && output.result.isPaused !== undefined) {
           this.isPaused.set(output.result.isPaused)
+          this.showJoinOverlay.set(Boolean(output.result.isPaused && output.result.showJoinCode))
+          this.syncPauseTiming(output.result.isPaused)
+        }
+      })
+  }
+
+  protected openJoinOverlay(): void {
+    if (this.showJoinOverlay()) {
+      return
+    }
+    const wasAlreadyPaused = this.isPaused()
+    this.pausedByJoinOverlay.set(!wasAlreadyPaused)
+    this.showJoinOverlay.set(true)
+    this.isPaused.set(true)
+    this.syncPauseTiming(true)
+
+    this.sessionService.pauseSession(this.sessionId(), true, true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((output) => {
+        if (isFailure(output)) {
+          this.showJoinOverlay.set(false)
+          this.pausedByJoinOverlay.set(false)
+          this.isPaused.set(wasAlreadyPaused)
+          this.syncPauseTiming(wasAlreadyPaused)
+          this.handleCommandFailure(output.error, 'Impossible d’afficher le code de session')
+        }
+        else if (isSuccess(output) && output.result.isPaused !== undefined) {
+          this.isPaused.set(output.result.isPaused)
+          this.showJoinOverlay.set(Boolean(output.result.isPaused && output.result.showJoinCode))
+          this.syncPauseTiming(output.result.isPaused)
+        }
+      })
+  }
+
+  protected closeJoinOverlay(resumeSession: boolean): void {
+    const previousOverlay = this.showJoinOverlay()
+    const previousPaused = this.isPaused()
+    const targetPaused = !resumeSession
+
+    this.showJoinOverlay.set(false)
+    this.pausedByJoinOverlay.set(false)
+    this.isPaused.set(targetPaused)
+    this.syncPauseTiming(targetPaused)
+
+    this.sessionService.pauseSession(this.sessionId(), targetPaused, false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((output) => {
+        if (isFailure(output)) {
+          this.showJoinOverlay.set(previousOverlay)
+          this.isPaused.set(previousPaused)
+          this.syncPauseTiming(previousPaused)
+          this.handleCommandFailure(output.error, 'Impossible de fermer l’affichage du code')
+        }
+        else if (isSuccess(output) && output.result.isPaused !== undefined) {
+          this.isPaused.set(output.result.isPaused)
+          this.showJoinOverlay.set(Boolean(output.result.isPaused && output.result.showJoinCode))
           this.syncPauseTiming(output.result.isPaused)
         }
       })
@@ -241,6 +306,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   protected readonly sessionId = signal<string>('')
   protected readonly sessionCode = signal<string>('')
+  protected readonly formattedSessionCode = computed(() => formatSessionCode(this.sessionCode()))
   protected readonly sessionName = signal<string>('')
   protected readonly stage: WritableSignal<PresenterStage> = signal('LOBBY')
 
@@ -382,6 +448,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
       }
       if (session.isPaused !== undefined) {
         this.isPaused.set(session.isPaused)
+        this.showJoinOverlay.set(Boolean(session.isPaused && session.pauseShowJoinCode))
         this.syncPauseTiming(session.isPaused)
       }
       const isStartedAndNotEnded = session.status === 'STARTED'
@@ -791,6 +858,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
         if (payload) {
           this.stopExplanationCountdown()
           this.isPaused.set(false)
+          this.showJoinOverlay.set(false)
+          this.pausedByJoinOverlay.set(false)
           this.stage.set('QUESTION')
           if (payload.answeredCount !== undefined) {
             this.answersReceived.set(payload.answeredCount)
@@ -912,9 +981,13 @@ export class SessionPresenter implements OnInit, OnDestroy {
         break
       }
       case 'SESSION_PAUSE_STATUS': {
-        const payload = envelope.payload as { isPaused?: boolean } | undefined
+        const payload = envelope.payload as { isPaused?: boolean, showJoinCode?: boolean } | undefined
         if (payload?.isPaused !== undefined) {
           this.isPaused.set(payload.isPaused)
+          this.showJoinOverlay.set(Boolean(payload.isPaused && payload.showJoinCode))
+          if (!payload.isPaused) {
+            this.pausedByJoinOverlay.set(false)
+          }
           this.syncPauseTiming(payload.isPaused)
         }
         break
@@ -924,6 +997,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.stopCountdown()
         this.stopExplanationCountdown()
         this.isPaused.set(false)
+        this.showJoinOverlay.set(false)
+        this.pausedByJoinOverlay.set(false)
         this.stage.set('PODIUM')
         const payload = envelope.payload as {
           finalLeaderboard?: { participantName: string, score: number }[]

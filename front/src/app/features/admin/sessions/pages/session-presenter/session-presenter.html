@@ -70,6 +70,22 @@
           <span>{{ mobileCorrectionEnabled() ? 'Correction mobile ON' : 'Correction mobile OFF' }}</span>
         </button>
 
+        <!-- Bouton Réafficher Code / QR (met en pause) -->
+        <button
+          type="button"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shadow-md cursor-pointer active:scale-95"
+          title="Réafficher le code PIN et le QR code en mettant la session en pause"
+          [class.bg-indigo-600]="showJoinOverlay()"
+          [class.text-white]="showJoinOverlay()"
+          [class.border-indigo-400]="showJoinOverlay()"
+          [class.bg-slate-800/90]="!showJoinOverlay()"
+          [class.border-slate-700]="!showJoinOverlay()"
+          [class.text-indigo-300]="!showJoinOverlay()"
+          (click)="openJoinOverlay()">
+          <i class="pi pi-qrcode"></i>
+          <span>Code / QR</span>
+        </button>
+
         <!-- Bouton Pause / Reprendre -->
         <button
           type="button"
@@ -112,12 +128,74 @@
   </header>
 
   <!-- BANDEAU EN PAUSE -->
-  @if (isPaused()) {
+  @if (isPaused() && !showJoinOverlay()) {
     <div
       class="my-4 py-3 px-6 bg-amber-500 border-2 border-amber-300 rounded-2xl text-slate-950 font-black text-2xl md:text-3xl flex items-center justify-center gap-3 shadow-2xl motion-safe:animate-pulse relative z-30"
       role="alert">
       <span>⏸️ EN PAUSE</span>
       <span class="text-base md:text-xl font-bold text-slate-900">— Explications du professeur en cours</span>
+    </div>
+  }
+
+  <!-- IN-SESSION JOIN CODE & QR OVERLAY (PAUSED) -->
+  @if (showJoinOverlay() && stage() !== 'LOBBY' && stage() !== 'PODIUM') {
+    <div
+      class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-6"
+      tabindex="0"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="join-overlay-title"
+      (keydown.escape)="closeJoinOverlay(pausedByJoinOverlay())">
+      <div class="w-full max-w-4xl flex flex-col items-center text-center gap-5 animate-scale-in">
+        <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-amber-500 text-slate-950 font-black text-sm md:text-base uppercase tracking-wider shadow-xl">
+          <span>⏸️ Session en pause — Rejoindre la partie</span>
+        </div>
+
+        <p id="join-overlay-title" class="text-slate-200 text-xl md:text-2xl font-semibold">
+          Rejoignez la partie sur
+          <strong class="text-indigo-400 font-extrabold text-2xl md:text-3xl underline decoration-indigo-500/50 underline-offset-4">{{ displayJoinUrl() }}</strong>
+        </p>
+
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full">
+          <div class="flex-1 bg-slate-900 border-2 border-indigo-500/50 p-6 sm:p-8 rounded-3xl shadow-2xl">
+            <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-2">Code PIN de session</p>
+            <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.12em] select-all">{{ formattedSessionCode() }}</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-3 font-medium">Saisissez ce code ou scannez le QR code pour rejoindre immédiatement</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xl border-4 border-indigo-500 flex flex-col items-center justify-center shrink-0">
+            <qrcode [qrdata]="joinUrl()" [width]="240" [margin]="2" [errorCorrectionLevel]="'Q'"></qrcode>
+            <span class="text-xs font-black uppercase tracking-wider text-slate-900 mt-2">Scanner pour jouer</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 px-5 py-2 rounded-2xl bg-slate-900/90 border border-slate-700 text-slate-200 shadow-lg">
+          <span class="relative flex h-3 w-3">
+            <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          </span>
+          <span class="text-lg font-black text-white">{{ participants().length }}</span>
+          <span class="text-sm font-semibold text-slate-300">{{ participants().length === 1 ? 'joueur connecté' : 'joueurs connectés' }}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+          <button
+            type="button"
+            class="px-7 py-3 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-base md:text-lg rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
+            (click)="closeJoinOverlay(true)">
+            <i class="pi pi-play"></i>
+            <span>Fermer et reprendre</span>
+          </button>
+
+          <button
+            type="button"
+            class="px-5 py-3 bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-sm md:text-base rounded-2xl border border-slate-700 shadow-md transition cursor-pointer flex items-center gap-2"
+            (click)="closeJoinOverlay(false)">
+            <i class="pi pi-pause"></i>
+            <span>Fermer (rester en pause)</span>
+          </button>
+        </div>
+      </div>
     </div>
   }
 
@@ -133,19 +211,19 @@
         <!-- Giant PIN Card -->
         <div class="flex-1 bg-slate-900/90 border-2 border-indigo-500/40 p-4 sm:p-6 rounded-3xl shadow-2xl backdrop-blur-xl">
           <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-1">Code PIN de session</p>
-          <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.15em] select-all">{{ sessionCode() }}</p>
+          <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.15em] select-all">{{ formattedSessionCode() }}</p>
           <p class="text-xs text-slate-400 mt-1 font-medium">Saisissez ce code sur votre smartphone pour entrer</p>
         </div>
 
         <!-- Stylized QR Code Visual Card (Click to zoom) -->
         <button
           type="button"
-          class="qr-box w-48 h-48 sm:w-56 sm:h-56 shrink-0 flex flex-col items-center justify-center bg-white rounded-3xl p-3 shadow-2xl cursor-pointer hover:scale-105 transition-all group text-left border-0"
+          class="qr-box w-52 sm:w-56 shrink-0 flex flex-col items-center justify-center bg-white rounded-3xl p-3 shadow-2xl cursor-pointer hover:scale-105 transition-all group text-left border-0"
           title="Cliquez pour agrandir le QR code"
           (click)="toggleQrZoom()">
-          <div class="w-full h-full flex flex-col items-center justify-center p-2 border-4 border-slate-900 rounded-2xl bg-slate-50 relative">
-            <qrcode [qrdata]="joinUrl()" [width]="150" [errorCorrectionLevel]="'M'"></qrcode>
-            <span class="text-[10px] font-black uppercase tracking-wider text-slate-900 mt-1 flex items-center gap-1 group-hover:text-indigo-600 transition">
+          <div class="w-full flex flex-col items-center justify-center p-2.5 border-4 border-slate-900 rounded-2xl bg-slate-50 relative">
+            <qrcode [qrdata]="joinUrl()" [width]="148" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
+            <span class="text-[10px] font-black uppercase tracking-wider text-slate-900 mt-1.5 flex items-center gap-1 group-hover:text-indigo-600 transition">
               <i class="pi pi-search-plus text-xs"></i>
               Scanner pour jouer
             </span>

@@ -4,14 +4,41 @@
   </div>
 
   @if (isSessionPaused()) {
-    <aside
-      class="flex w-full shrink-0 items-center justify-center gap-3 bg-amber-500 px-4 py-3 text-base font-black text-slate-950 shadow-2xl sm:text-lg animate-pulse"
-      role="alert"
-      aria-live="assertive"
+    <div
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-slate-950/95 p-6 text-center text-white backdrop-blur-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="student-pause-title"
     >
-      <span class="text-2xl">⏸️</span>
-      <span>EN PAUSE — Écoutez le professeur</span>
-    </aside>
+      <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-500/20 border-2 border-amber-400/60 text-4xl shadow-xl">
+        ⏸️
+      </div>
+      <div class="max-w-sm">
+        <h2 id="student-pause-title" class="text-2xl sm:text-3xl font-black uppercase tracking-wide text-amber-300">
+          Session en pause
+        </h2>
+        <p class="mt-2 text-sm sm:text-base font-medium text-slate-300">
+          Écoutez les consignes de l'enseignant. Le chronomètre est figé.
+        </p>
+      </div>
+
+      @if (pauseShowJoinCode() && sessionCode()) {
+        <div class="mt-2 flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl border border-indigo-500/50 bg-slate-900/95 p-5 shadow-2xl">
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-indigo-400">
+            Code PIN de session
+          </span>
+          <p class="font-mono text-4xl font-black tracking-[0.15em] text-white select-all">
+            {{ formattedSessionCode() }}
+          </p>
+          <div class="rounded-2xl bg-white p-2.5 shadow-lg">
+            <qrcode [qrdata]="joinUrl()" [width]="170" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
+          </div>
+          <p class="text-xs text-slate-400">
+            Un camarade peut scanner ce code pour rejoindre la partie
+          </p>
+        </div>
+      }
+    </div>
   }
 
   <header class="flex w-full shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-1">
@@ -26,7 +53,7 @@
   </header>
 
   @let reveal = lastReveal();
-  @if (reveal !== undefined) {
+  @if (!isSessionPaused() && reveal !== undefined) {
     <!-- REVEAL SCREEN: Calm, focused on board, no intermediate scores/ranks to avoid distraction/exclusion -->
     <main class="flex w-full flex-1 flex-col items-center justify-center p-4 py-6">
       <div class="w-full max-w-md mx-auto flex flex-col gap-4 text-white animate-fade-in">
@@ -132,8 +159,9 @@
       </div>
     </main>
   } @else {
-    <!-- VOTING VIEW -->
-    <main class="flex w-full flex-1 flex-col items-center justify-center">
+    <!-- VOTING VIEW (question content hidden while paused; timer stays mounted and frozen) -->
+    @if (!isSessionPaused()) {
+      <main class="flex w-full flex-1 flex-col items-center justify-center">
       @let questionToShow = question();
       @if (questionToShow === undefined) {
         <div class="flex flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 shadow-2xl backdrop-blur-md max-w-md mx-4 text-center">
@@ -174,7 +202,8 @@
           </div>
         }
       }
-    </main>
+      </main>
+    }
 
     <footer class="flex w-full shrink-0 items-center justify-end px-4 pt-1 pb-3">
       <quizz-timer

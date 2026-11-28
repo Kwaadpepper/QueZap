@@ -71,6 +71,7 @@ export interface SessionLeaderboardUpdated {
 export interface SessionPauseStatus {
   readonly type: 'SessionPauseStatus'
   readonly isPaused: boolean
+  readonly showJoinCode?: boolean
 }
 
 export type SessionEvent

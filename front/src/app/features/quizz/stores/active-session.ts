@@ -48,6 +48,7 @@ interface ActiveSessionState {
   lastReveal: QuestionRevealData | undefined
   lastLeaderboard: IntermediateLeaderboardData | undefined
   isSessionPaused: boolean
+  pauseShowJoinCode: boolean
   mySubmittedChoice: { answerIndex: number, label: string, questionId?: string } | undefined
 }
 
@@ -61,6 +62,7 @@ const initialState: ActiveSessionState = {
   lastReveal: undefined,
   lastLeaderboard: undefined,
   isSessionPaused: false,
+  pauseShowJoinCode: false,
   mySubmittedChoice: undefined,
 }
 
@@ -168,6 +170,7 @@ export const ActiveSessionStore = signalStore(
                   lastLeaderboard: undefined,
                   mySubmittedChoice: undefined,
                   isSessionPaused: false,
+                  pauseShowJoinCode: false,
                 }
               : { question: state.question?.type === 'NoMoreQuestions' ? undefined : state.question }),
           }))
@@ -239,6 +242,59 @@ export const ActiveSessionStore = signalStore(
           activeSessionPersistence.persistNickname()
 
           return throwError(() => err)
+        }),
+      )
+    },
+
+    renameNickname: (nickname: string, remember: boolean): Observable<void | ForbidenError | ValidationError> => {
+      if (!sessionApi.renameNickname) {
+        return of(new ForbidenError('Modification du pseudo non disponible.'))
+      }
+      const previousName = store._nickname?.()?.value()?.trim()
+      return sessionApi.renameNickname(nickname).pipe(
+        concatMap((response) => {
+          if (isFailure(response)) {
+            if (response.error instanceof ValidationError) {
+              return of(response.error)
+            }
+            if (response.error instanceof ForbidenError) {
+              return of(response.error)
+            }
+            return throwError(() => response.error)
+          }
+
+          const canonicalName = response.result.trim() || nickname.trim()
+          const previousKey = previousName?.toLowerCase()
+          const nextKey = canonicalName.toLowerCase()
+
+          activeSessionPersistence.persistNickname(remember ? canonicalName : undefined)
+
+          patchState(store, (state) => {
+            const withoutPrevious = previousKey
+              ? state._participants.filter(p => p.nickname.trim().toLowerCase() !== previousKey)
+              : state._participants
+            const alreadyPresent = withoutPrevious.some(
+              p => p.nickname.trim().toLowerCase() === nextKey,
+            )
+            return {
+              _nickname: signalState({
+                value: canonicalName,
+                remembered: remember,
+              }),
+              _participants: alreadyPresent
+                ? withoutPrevious
+                : [
+                    ...withoutPrevious,
+                    {
+                      id: '018e3a2b-8888-7def-8123-000000000000' as ParticipantId,
+                      nickname: canonicalName,
+                      score: 0 as Score,
+                    },
+                  ],
+            }
+          })
+
+          return of(void 0)
         }),
       )
     },
@@ -387,6 +443,7 @@ export const ActiveSessionStore = signalStore(
                 },
                 _sessionIsRunning: true,
                 isSessionPaused: false,
+                pauseShowJoinCode: false,
               })
             }
 
@@ -399,11 +456,15 @@ export const ActiveSessionStore = signalStore(
                 },
                 _sessionIsRunning: false,
                 isSessionPaused: false,
+                pauseShowJoinCode: false,
               })
             }
 
             if (sessionPauseStatus(event)) {
-              patchState(store, { isSessionPaused: event.isPaused })
+              patchState(store, {
+                isSessionPaused: event.isPaused,
+                pauseShowJoinCode: Boolean(event.isPaused && event.showJoinCode),
+              })
             }
 
             if (sessionKicked(event)) {

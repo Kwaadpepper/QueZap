@@ -7,10 +7,13 @@ import { MessageService } from '@openng/optimus-ui/api'
 import { Button } from '@openng/optimus-ui/button'
 import { Message } from '@openng/optimus-ui/message'
 
+import { QRCodeComponent } from 'angularx-qrcode'
+
 import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
 import { matchesTolerant } from '@quezap/core/services/text-normalizer/text-normalizer'
 import {
+  formatSessionCode,
   isBinaryQuestion,
   isBooleanQuestion,
   isCashQuestion,
@@ -47,6 +50,7 @@ import { ActiveSessionStore, TimerStore } from '../../stores'
     QuestionTimer,
     ExitButton,
     QuestionIcon,
+    QRCodeComponent,
   ],
 })
 export class QuizzRunner {
@@ -68,6 +72,15 @@ export class QuizzRunner {
   protected readonly question = signal<QuestionWithAnswers | undefined>(undefined)
   protected readonly lastReveal = computed(() => this.sessionStore.lastReveal())
   protected readonly isSessionPaused = computed(() => this.sessionStore.isSessionPaused())
+  protected readonly pauseShowJoinCode = computed(() => this.sessionStore.pauseShowJoinCode())
+  protected readonly sessionCode = computed(() => this.sessionStore.session()?.code ?? '')
+  protected readonly formattedSessionCode = computed(() => formatSessionCode(this.sessionCode()))
+  protected readonly joinUrl = computed(() => {
+    const code = this.sessionCode()
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8000'
+    return code ? `${origin}/quizz/join/${code}` : `${origin}/quizz/join`
+  })
+
   protected readonly mySubmittedChoice = computed(() => this.sessionStore.mySubmittedChoice())
 
   protected getChoiceColorClass(index: number): string {

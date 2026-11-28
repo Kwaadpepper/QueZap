@@ -100,11 +100,13 @@ export type SessionStatusDto = {
 
 export type SessionPauseRequestDto = {
     paused?: boolean;
+    showJoinCode?: boolean;
 };
 
 export type SessionPauseResponseDto = {
     sessionId?: string;
     isPaused?: boolean;
+    showJoinCode?: boolean;
 };
 
 export type NextQuestionResponseDto = {
@@ -242,6 +244,15 @@ export type RenameThemeRequest = {
     name: ThemeName;
 };
 
+export type RenameParticipantRequest = {
+    participantName: string;
+};
+
+export type RenameParticipantResponseDto = {
+    sessionId?: string;
+    participantName?: string;
+};
+
 export type PaginationDto = {
     page?: number;
     perPage?: number;
@@ -337,6 +348,7 @@ export type SessionDetailDto = {
     endedAt?: string;
     progressionMode?: string;
     isPaused?: boolean;
+    pauseShowJoinCode?: boolean;
     explanationDurationSeconds?: number;
     mobileCorrectionEnabled?: boolean;
 };
@@ -1158,6 +1170,27 @@ export type Rename1Responses = {
      */
     200: unknown;
 };
+
+export type RenameParticipantData = {
+    body: RenameParticipantRequest;
+    headers?: {
+        'X-Participant-Token'?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/apiv1/sessions/{id}/participants/me';
+};
+
+export type RenameParticipantResponses = {
+    /**
+     * OK
+     */
+    200: RenameParticipantResponseDto;
+};
+
+export type RenameParticipantResponse = RenameParticipantResponses[keyof RenameParticipantResponses];
 
 export type SseBrokenPipeData = {
     body?: never;

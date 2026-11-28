@@ -4,7 +4,9 @@ import { inject, Injectable } from '@angular/core'
 import { catchError, from, map, of } from 'rxjs'
 
 import { LeaderboardResponseDto } from '@quezap/core/api-client'
-import { getByCode, getScores, join, leaveSession, submitAnswer } from '@quezap/core/api-client/sdk.gen'
+import {
+  getByCode, getScores, join, leaveSession, renameParticipant, submitAnswer,
+} from '@quezap/core/api-client/sdk.gen'
 import { zLeaderboardResponseDto } from '@quezap/core/api-client/zod.gen'
 import {
   ExpiredError,
@@ -229,6 +231,99 @@ export class SessionApiHttpService implements SessionApiService {
         this.currentParticipationToken = token
         this.currentSessionId = sessId
         this.sessionPersistence.saveParticipationData(sessId, token, canonicalName)
+        return {
+          kind: 'success' as const,
+          result: canonicalName,
+        }
+      }),
+      catchError(() =>
+        of({
+          kind: 'failure' as const,
+          error: new ServiceError('Connexion perdue. Vérifie ton réseau et réessaie.'),
+        }),
+      ),
+    )
+  }
+
+  renameNickname(nickname: string): ServiceOutput<string, ForbidenError | ValidationError> {
+    const token = this.currentParticipationToken || this.sessionPersistence.getParticipationToken() || ''
+    const sessionId = this.currentSessionId || this.sessionPersistence.getSessionId() || ''
+    const trimmedNickname = nickname.trim()
+
+    if (!sessionId || !token) {
+      return of({
+        kind: 'failure' as const,
+        error: new ForbidenError('Impossible de modifier le pseudo sans participation active.'),
+      })
+    }
+
+    return from(
+      renameParticipant({
+        path: { id: sessionId },
+        body: { participantName: trimmedNickname },
+        headers: { 'X-Participant-Token': token },
+        httpClient: this.httpClient,
+      }),
+    ).pipe(
+      map(({ data, error, response }) => {
+        const status = response?.status
+        if (error || !data) {
+          const serverMessage = this.extractErrorMessage(error)
+          if (status === 409) {
+            const isAlreadyStarted = serverMessage?.toLowerCase().includes('démarré')
+            if (isAlreadyStarted) {
+              return {
+                kind: 'failure' as const,
+                error: new ForbidenError(
+                  serverMessage ?? 'La session a déjà démarré, impossible de modifier votre pseudo.',
+                ),
+              }
+            }
+            const detail
+              = 'Ce pseudo est déjà utilisé dans ce salon. Choisis un autre prénom ou ajoute une initiale.'
+            return {
+              kind: 'failure' as const,
+              error: new ValidationError({
+                nickname: [detail],
+                nicknameValue: [detail],
+              }),
+            }
+          }
+          if (status === 400) {
+            const detail = serverMessage || 'Pseudo invalide'
+            return {
+              kind: 'failure' as const,
+              error: new ValidationError({
+                nickname: [detail],
+                nicknameValue: [detail],
+              }),
+            }
+          }
+          if (status === 401 || status === 403) {
+            return {
+              kind: 'failure' as const,
+              error: new ForbidenError(
+                serverMessage ?? 'Impossible de modifier ton pseudo pour cette session.',
+              ),
+            }
+          }
+          if (status === 0 || !response) {
+            return {
+              kind: 'failure' as const,
+              error: new ServiceError('Connexion perdue. Vérifie ton réseau et réessaie.'),
+            }
+          }
+          return {
+            kind: 'failure' as const,
+            error: new ServiceError(
+              serverMessage ?? 'Impossible de modifier ton pseudo. Réessaie.',
+            ),
+          }
+        }
+
+        const canonicalName = (data.participantName || trimmedNickname).trim()
+        const resolvedSessionId = data.sessionId || sessionId
+        this.sessionPersistence.saveParticipationData(resolvedSessionId, token, canonicalName)
         return {
           kind: 'success' as const,
           result: canonicalName,
