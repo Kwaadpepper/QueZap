@@ -27,7 +27,6 @@ springShell = "3.4.3"
 tika = "3.3.3"
 awsBom = "2.59.7"
 serialIntCaster = "2.0.0"
-profanityFilter = "1.0.1"
 bouncyCastle = "1.87"
 jjwt = "0.13.0"
 springdocOpenapi = "2.10.1"
@@ -67,7 +66,6 @@ aws-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsBom" }
 s3 = { module = "software.amazon.awssdk:s3" }
 auth = { module = "software.amazon.awssdk:auth" }
 serial-int-caster = { module = "io.github.kwaadpepper:serial-int-caster", version.ref = "serialIntCaster" }
-profanity-filter = { module = "com.modernmt.text:profanity-filter", version.ref = "profanityFilter" }
 bouncy-castle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncyCastle" }
 
 # --- JJWT (Java JSON Web Token)

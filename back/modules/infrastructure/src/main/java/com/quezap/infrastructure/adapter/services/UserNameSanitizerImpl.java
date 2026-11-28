@@ -1,169 +1,158 @@
 package com.quezap.infrastructure.adapter.services;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Locale;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.quezap.application.config.ProfanityConfig;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult.RejectionReason;
 import com.quezap.domain.ports.services.UserNameSanitizer;
+import com.quezap.infrastructure.adapter.services.moderation.BlockedNicknameStore;
+import com.quezap.infrastructure.adapter.services.moderation.ExternalNicknameModerator;
+import com.quezap.infrastructure.adapter.services.moderation.LocalNicknameFilter;
+import com.quezap.infrastructure.adapter.services.moderation.NicknameNormalizer;
 
-import com.modernmt.text.profanity.ProfanityFilter;
-import com.modernmt.text.profanity.dictionary.Dictionary;
-import com.modernmt.text.profanity.dictionary.Profanity;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class UserNameSanitizerImpl implements UserNameSanitizer {
-  private static final int MAX_PROFANITY_PASSES = 32;
 
-  private final ProfanityFilter profanityFilter;
-  private final Dictionary customDictionary;
-  private final Dictionary frDictionary;
-  private final Dictionary enDictionary;
+  private static final Logger logger = LoggerFactory.getLogger(UserNameSanitizerImpl.class);
+  private static final int ALLOWED_CACHE_MAX_SIZE = 4096;
 
+  private final NicknameNormalizer normalizer;
+  private final LocalNicknameFilter localFilter;
+  private final @Nullable BlockedNicknameStore blockedNicknameStore;
+  private final @Nullable ExternalNicknameModerator externalModerator;
+
+  /**
+   * Bounded LRU in-memory cache of nicknames already approved by Mistral AI so we do not re-query
+   * the external API for repeated joins, without permanently storing students' names in database.
+   */
+  private final Map<String, Boolean> aiAllowedCache =
+      Collections.synchronizedMap(
+          new LinkedHashMap<>(256, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+              return size() > ALLOWED_CACHE_MAX_SIZE;
+            }
+          });
+
+  @Autowired
+  public UserNameSanitizerImpl(
+      ProfanityConfig profanityConfig,
+      BlockedNicknameStore blockedNicknameStore,
+      ExternalNicknameModerator externalModerator) {
+    this(new NicknameNormalizer(), profanityConfig, blockedNicknameStore, externalModerator, true);
+  }
+
+  /** Convenience constructor for unit tests without DB/external dependencies. */
   public UserNameSanitizerImpl(ProfanityConfig profanityConfig) {
-    final var customWords = profanityConfig.getForbiddenWords();
+    this(new NicknameNormalizer(), profanityConfig, null, null, false);
+  }
 
-    this.profanityFilter = new ProfanityFilter();
-    this.frDictionary = loadDictionary("fr");
-    this.enDictionary = loadDictionary("en");
-    this.customDictionary =
-        new Dictionary(
-            "custom",
-            customWords.stream().map(w -> new Profanity(w, 0)).collect(Collectors.toSet()));
+  private UserNameSanitizerImpl(
+      NicknameNormalizer normalizer,
+      ProfanityConfig profanityConfig,
+      @Nullable BlockedNicknameStore blockedNicknameStore,
+      @Nullable ExternalNicknameModerator externalModerator,
+      boolean unusedMarker) {
+    this.normalizer = normalizer;
+    this.localFilter =
+        new LocalNicknameFilter(this.normalizer, profanityConfig.getForbiddenWords());
+    this.blockedNicknameStore = blockedNicknameStore;
+    this.externalModerator = externalModerator;
   }
 
   @Override
   public String sanitize(String userName) {
-    final var stripped =
-        userName.replaceAll("<[^>]*>", "").replaceAll("[\\p{Cntrl}&&[^\r\n\t]]", "");
-    var normalized = normalizeWhitespace(stripped).toLowerCase(Locale.ROOT);
-
-    @Nullable String profanity;
-    var passes = 0;
-
-    do {
-      profanity = findProfanity(normalized);
-      if (profanity != null) {
-        final var strippedProfanity = stripWordFrom(normalized, profanity);
-        if (strippedProfanity.equals(normalized)) {
-          break;
-        }
-        normalized = strippedProfanity;
-      }
-      passes++;
-    } while (profanity != null && passes < MAX_PROFANITY_PASSES);
-
-    return titleCase(normalized);
+    return switch (moderate(userName)) {
+      case NicknameModerationResult.Accepted(var displayName) -> displayName;
+      case NicknameModerationResult.Rejected(_) -> "";
+    };
   }
 
-  private @Nullable String findProfanity(String input) {
-    final @Nullable Profanity frProfanity = profanityFilter.find("fr", input);
-    final @Nullable Profanity enProfanity = profanityFilter.find("en", input);
-    final @Nullable Profanity customProfanity = customDictionary.matcher(0).find(input);
+  @Override
+  public NicknameModerationResult moderate(String userName) {
+    final var analyzed = normalizer.analyze(userName);
 
-    if (frProfanity != null) {
-      return frProfanity.text();
-    } else if (enProfanity != null) {
-      return enProfanity.text();
-    } else if (customProfanity != null) {
-      return customProfanity.text();
-    } else {
-      return findAnyProfanityWords(input);
-    }
-  }
-
-  private @Nullable String findAnyProfanityWords(String input) {
-    final var frIterator = frDictionary.iterator();
-    final var enIterator = enDictionary.iterator();
-    final var customIterator = customDictionary.iterator();
-
-    while (frIterator.hasNext()) {
-      final var p = frIterator.next();
-      if (input.contains(p.text().toLowerCase(Locale.ROOT))) {
-        return p.text();
-      }
+    if (analyzed.hasForbiddenSymbols()) {
+      return NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT);
     }
 
-    while (enIterator.hasNext()) {
-      final var p = enIterator.next();
-      if (input.contains(p.text().toLowerCase(Locale.ROOT))) {
-        return p.text();
-      }
+    if (analyzed.hasInvalidCharacters()) {
+      return NicknameModerationResult.rejected(RejectionReason.INVALID_CHARACTERS);
     }
 
-    while (customIterator.hasNext()) {
-      final var p = customIterator.next();
-      if (input.contains(p.text().toLowerCase(Locale.ROOT))) {
-        return p.text();
-      }
+    if (analyzed.displayName().isBlank()) {
+      return NicknameModerationResult.rejected(RejectionReason.EMPTY);
     }
 
-    return null;
-  }
-
-  @SuppressWarnings("null")
-  private String titleCase(String input) {
-    if (input.isEmpty()) {
-      return input;
+    // 1. Check permanent blocklist (memory cache + PostgreSQL) first.
+    if (blockedNicknameStore != null
+        && blockedNicknameStore.isBlocked(
+            analyzed.normalizedKey(), analyzed.compactKey(), analyzed.allTokenVariants())) {
+      logger.debug("Nickname rejected via permanent blocklist: key={}", analyzed.normalizedKey());
+      return NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT);
     }
-    return input
-        .chars()
-        .mapToObj(c -> (char) c)
-        .reduce(
-            new StringBuilder(),
-            (sb, c) -> {
-              if (sb.isEmpty() || sb.charAt(sb.length() - 1) == ' ') {
-                sb.append(Character.toUpperCase(c));
-              } else {
-                sb.append(Character.toLowerCase(c));
+
+    // 2. Local deterministic filter (Option B): fast, offline, Scunthorpe-safe.
+    final var localEval = localFilter.evaluate(analyzed);
+    if (localEval.status() == LocalNicknameFilter.LocalEvaluation.Status.BLOCKED) {
+      logger.debug(
+          "Nickname rejected via local moderation rule [{}]: key={}",
+          localEval.matchedCategory(),
+          analyzed.normalizedKey());
+      return NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT);
+    }
+    if (localEval.status() == LocalNicknameFilter.LocalEvaluation.Status.ALLOWLISTED) {
+      return NicknameModerationResult.accepted(analyzed.displayName());
+    }
+
+    // 3. Optional Mistral Moderation API (Option C) with permanent persistence of blocked hits.
+    if (externalModerator != null && externalModerator.isEnabled()) {
+      final var cacheKey = analyzed.normalizedKey();
+      if (!Boolean.TRUE.equals(aiAllowedCache.get(cacheKey))) {
+        final var verdict = externalModerator.evaluate(analyzed.displayName());
+        switch (verdict) {
+          case ExternalNicknameModerator.Verdict.Blocked(var source, var category) -> {
+            logger.info(
+                "Nickname blocked by {} (category={}) and persisted permanently: key={}",
+                source,
+                category,
+                analyzed.normalizedKey());
+            if (blockedNicknameStore != null) {
+              try {
+                blockedNicknameStore.recordBlocked(
+                    analyzed.normalizedKey(),
+                    analyzed.compactKey(),
+                    analyzed.displayName(),
+                    source,
+                    category);
+              } catch (RuntimeException ex) {
+                logger.warn(
+                    "Unable to persist blocked nickname '{}': {}",
+                    analyzed.normalizedKey(),
+                    ex.getMessage());
               }
-              return sb;
-            },
-            StringBuilder::append)
-        .toString();
-  }
-
-  private String normalizeWhitespace(String input) {
-    return input.trim().replaceAll("\\s+", " ");
-  }
-
-  private String stripWordFrom(String input, String badWord) {
-    final var escapedWord = Pattern.quote(badWord.toLowerCase(Locale.ROOT));
-    final var result = input.replaceAll(escapedWord, "");
-
-    return normalizeWhitespace(result);
-  }
-
-  /** Load words from dependency. */
-  private Dictionary loadDictionary(String language) {
-    String resource = "dictionary." + language;
-
-    InputStream stream = ProfanityFilter.class.getResourceAsStream(resource);
-    if (stream == null) {
-      throw new DictLoadingException("Internal resource not found: " + resource);
-    }
-
-    try {
-      return Dictionary.read(language, stream);
-    } catch (IOException _) {
-      throw new DictLoadingException("Unable to load internal resource: " + resource);
-    } finally {
-      try {
-        stream.close();
-      } catch (IOException _) {
-        // ignore
+            }
+            return NicknameModerationResult.rejected(RejectionReason.INAPPROPRIATE_CONTENT);
+          }
+          case ExternalNicknameModerator.Verdict.Allowed() ->
+              aiAllowedCache.put(cacheKey, Boolean.TRUE);
+          case ExternalNicknameModerator.Verdict.Unavailable() -> {
+            // Fail-open on external outage; do not cache so future joins can still be checked.
+          }
+        }
       }
     }
-  }
 
-  private static class DictLoadingException extends RuntimeException {
-    DictLoadingException(String message) {
-      super(message);
-    }
+    return NicknameModerationResult.accepted(analyzed.displayName());
   }
 }

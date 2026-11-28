@@ -71,6 +71,7 @@ import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.SessionNumber;
 import com.quezap.domain.models.valueobjects.identifiers.SessionId;
 import com.quezap.domain.models.valueobjects.identifiers.UserId;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
 import com.quezap.domain.models.valueobjects.sessions.SessionAnswerRecord;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
@@ -109,6 +110,8 @@ class SessionControllerTest {
     sessionSseService = Mockito.mock(SessionSseService.class);
     userNameSanitizer = Mockito.mock(UserNameSanitizer.class);
     when(userNameSanitizer.sanitize(anyString())).thenAnswer(inv -> inv.getArgument(0));
+    when(userNameSanitizer.moderate(anyString()))
+        .thenAnswer(inv -> NicknameModerationResult.accepted(inv.getArgument(0)));
 
     final var publisher = new SessionSseRealtimePublisher(sessionSseService);
     final var executor = new DirectUsecaseExecutor();

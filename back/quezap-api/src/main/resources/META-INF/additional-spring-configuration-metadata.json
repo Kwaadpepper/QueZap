@@ -7,6 +7,42 @@
       "defaultValue": ""
     },
     {
+      "name": "app.moderation.mistral.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables Mistral AI Moderation API as layer 3 for unseen nicknames.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.moderation.mistral.api-key",
+      "type": "java.lang.String",
+      "description": "Mistral AI API key used for nickname moderation. Leave empty to disable.",
+      "defaultValue": ""
+    },
+    {
+      "name": "app.moderation.mistral.api-url",
+      "type": "java.lang.String",
+      "description": "Mistral AI Moderation API endpoint URL.",
+      "defaultValue": "https://api.mistral.ai/v1/moderations"
+    },
+    {
+      "name": "app.moderation.mistral.model",
+      "type": "java.lang.String",
+      "description": "Mistral moderation classifier model name.",
+      "defaultValue": "mistral-moderation-latest"
+    },
+    {
+      "name": "app.moderation.mistral.timeout-ms",
+      "type": "java.lang.Long",
+      "description": "HTTP timeout in milliseconds when calling Mistral Moderation API.",
+      "defaultValue": 1500
+    },
+    {
+      "name": "app.moderation.mistral.score-threshold",
+      "type": "java.lang.Double",
+      "description": "Minimum category score threshold (0.0-1.0) to reject a nickname.",
+      "defaultValue": 0.35
+    },
+    {
       "name": "session-code.seed",
       "type": "java.lang.Long",
       "description": "The seed value used for encoding and decoding session codes.",

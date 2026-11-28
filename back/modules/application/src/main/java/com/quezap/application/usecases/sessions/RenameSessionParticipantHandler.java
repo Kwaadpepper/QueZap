@@ -6,6 +6,7 @@ import com.quezap.application.ports.sessions.RenameSessionParticipant.Output;
 import com.quezap.application.ports.sessions.RenameSessionParticipant.RenameSessionParticipantUsecase;
 import com.quezap.application.ports.sessions.SessionRealtimePublisher;
 import com.quezap.application.ports.sessions.SessionStorePort;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.ports.services.UserNameSanitizer;
 import com.quezap.lib.ddd.usecases.UnitOfWorkEvents;
@@ -32,7 +33,23 @@ public final class RenameSessionParticipantHandler implements RenameSessionParti
       throw SessionDomainException.badRequest("Participant name must not contain HTML tags");
     }
 
-    final var sanitizedName = userNameSanitizer.sanitize(input.newParticipantName());
+    final var moderation = userNameSanitizer.moderate(input.newParticipantName());
+    final String sanitizedName =
+        switch (moderation) {
+          case NicknameModerationResult.Accepted(var displayName) -> displayName;
+          case NicknameModerationResult.Rejected(var reason) ->
+              throw switch (reason) {
+                case INVALID_CHARACTERS ->
+                    SessionDomainException.badRequest(
+                        "Le pseudo contient des caractères non autorisés");
+                case EMPTY ->
+                    SessionDomainException.badRequest(
+                        "Le pseudo doit contenir entre 2 et 50 caractères valides");
+                case INAPPROPRIATE_CONTENT ->
+                    SessionDomainException.badRequest(
+                        "Ce pseudo n'est pas autorisé. Choisis-en un autre.");
+              };
+        };
     if (sanitizedName.isBlank() || sanitizedName.length() < 2 || sanitizedName.length() > 50) {
       throw SessionDomainException.badRequest(
           "Le pseudo doit contenir entre 2 et 50 caractères valides");

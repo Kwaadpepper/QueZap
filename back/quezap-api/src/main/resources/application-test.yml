@@ -28,3 +28,7 @@ app:
     identifier-pepper: 9f8e7d6c5b4a392817263544536271809f8e7d6c5b4a39281726354453627180
   cookie:
     secure: false
+  moderation:
+    mistral:
+      enabled: false
+      api-key: ""

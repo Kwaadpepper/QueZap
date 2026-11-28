@@ -112,7 +112,7 @@ Run the compiled native binaries:
 
 - **Programmatic hints**:
   - `com.quezap.application.aot.QuezapRuntimeHints` — reflection hints for `ConstraintValidator`, `Converter`, `JsonDeserializer`, DTO records, and use case handlers
-  - `com.quezap.infrastructure.aot.QuezapRuntimeHints` — JDK dynamic proxies for Spring AOP (`Repository`, `DataSource`), JPA entities, JJWT `KeysBridge`, profanity-filter dictionaries, and Apache Tika resources
+  - `com.quezap.infrastructure.aot.QuezapRuntimeHints` — JDK dynamic proxies for Spring AOP (`Repository`, `DataSource`), JPA entities, JJWT `KeysBridge`, nickname moderation dictionaries & Mistral DTOs, and Apache Tika resources
   - `com.quezap.api.aot.QuezapApiRuntimeHints` — API-level DTO and Jackson hints
 - **GraalVM Tracing Agent**: configured in conditional mode (`user-code-filter.json`) to merge runtime metadata captured during tests into `src/main/resources/META-INF/native-image`.
 

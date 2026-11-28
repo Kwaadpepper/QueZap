@@ -235,7 +235,7 @@ project(":modules:infrastructure") {
     implementation(libs.jjwt.api)
     implementation(libs.jjwt.impl)
     implementation(libs.jjwt.jackson)
-    implementation(libs.profanity.filter)
+    implementation("com.fasterxml.jackson.core:jackson-databind")
     implementation(libs.serial.int.caster)
 
     testImplementation(libs.spring.boot.starter.test)

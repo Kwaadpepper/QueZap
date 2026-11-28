@@ -63,7 +63,7 @@ logging:
     '[org.apache.http]': INFO
 
 profanity:
-  custom-words: badword1,badword2
+  custom-words: ${APP_MODERATION_CUSTOM_WORDS:}
 
 session-code:
   seed: 12345
@@ -94,6 +94,14 @@ app:
   turnstile:
     secret-key: ${APP_TURNSTILE_SECRET_KEY:}
     verify-url: https://challenges.cloudflare.com/turnstile/v0/siteverify
+  moderation:
+    mistral:
+      enabled: ${APP_MODERATION_MISTRAL_ENABLED:true}
+      api-key: ${APP_MODERATION_MISTRAL_API_KEY:}
+      api-url: ${APP_MODERATION_MISTRAL_API_URL:https://api.mistral.ai/v1/moderations}
+      model: ${APP_MODERATION_MISTRAL_MODEL:mistral-moderation-latest}
+      timeout-ms: ${APP_MODERATION_MISTRAL_TIMEOUT_MS:1500}
+      score-threshold: ${APP_MODERATION_MISTRAL_SCORE_THRESHOLD:0.35}
   security:
     identifier-pepper: ${APP_IDENTIFIER_PEPPER:7d9e3b1f4c8a2e6d5b0f9a1c3e7d2b4f6a8c0e1d3b5f7a9c2e4d6f8a0b1c3e5d}
   cookie:

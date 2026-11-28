@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class ProfanityConfig {
   private Set<String> customWords;
 
-  public ProfanityConfig(@Value("${profanity.custom-words}") Set<String> customWords) {
+  public ProfanityConfig(@Value("${profanity.custom-words:}") Set<String> customWords) {
     this.customWords = customWords;
   }
 

@@ -55,4 +55,10 @@ session-code:
   dictionary: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 profanity:
-  custom-words: badword1,badword2
+  custom-words: ${APP_MODERATION_CUSTOM_WORDS:}
+
+app:
+  moderation:
+    mistral:
+      enabled: false
+      api-key: ""

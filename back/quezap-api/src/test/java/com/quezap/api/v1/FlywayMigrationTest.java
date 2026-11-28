@@ -32,7 +32,8 @@ class FlywayMigrationTest {
           "sessions",
           "session_participants",
           "session_answers",
-          "staged_pictures");
+          "staged_pictures",
+          "blocked_nicknames");
 
   @Autowired private Flyway flyway;
 
@@ -41,11 +42,13 @@ class FlywayMigrationTest {
   @Test
   void shouldApplyInitialSchemaAndPassHibernateValidation() {
     final var applied = flyway.info().applied();
-    assertThat(applied).hasSizeGreaterThanOrEqualTo(2);
+    assertThat(applied).hasSizeGreaterThanOrEqualTo(3);
     assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(applied[0].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
     assertThat(applied[1].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(applied[2].getVersion().getVersion()).isEqualTo("3");
+    assertThat(applied[2].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
 
     for (final var table : EXPECTED_TABLES) {
@@ -132,17 +135,19 @@ class FlywayMigrationTest {
             .load();
 
     // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql,
-    // then executes V2 cleanly.
+    // then executes V2 and V3 cleanly.
     final var firstResult = prodFlyway.migrate();
     assertThat(firstResult.success).isTrue();
-    assertThat(firstResult.migrationsExecuted).isEqualTo(1);
+    assertThat(firstResult.migrationsExecuted).isEqualTo(2);
 
     final var appliedAfterBaseline = prodFlyway.info().applied();
-    assertThat(appliedAfterBaseline).hasSize(2);
+    assertThat(appliedAfterBaseline).hasSize(3);
     assertThat(appliedAfterBaseline[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(appliedAfterBaseline[0].getState()).isEqualTo(MigrationState.BASELINE);
     assertThat(appliedAfterBaseline[1].getVersion().getVersion()).isEqualTo("2");
     assertThat(appliedAfterBaseline[1].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(appliedAfterBaseline[2].getVersion().getVersion()).isEqualTo("3");
+    assertThat(appliedAfterBaseline[2].getState()).isEqualTo(MigrationState.SUCCESS);
 
     // Existing production data must remain intact, 0-point slides normalized to 1000,
     // and sessions.pause_show_join_code added with default FALSE.

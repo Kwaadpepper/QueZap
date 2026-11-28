@@ -19,6 +19,7 @@ import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.SessionNumber;
 import com.quezap.domain.models.valueobjects.identifiers.SessionId;
 import com.quezap.domain.models.valueobjects.identifiers.UserId;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
@@ -35,13 +36,16 @@ import org.mockito.Mockito;
 class JoinSessionHandlerTest {
 
   private SessionStorePort sessionStore;
+  private UserNameSanitizer sanitizer;
   private JoinSessionHandler handler;
 
   @BeforeEach
   void setUp() {
     sessionStore = Mockito.mock(SessionStorePort.class);
-    final var sanitizer = Mockito.mock(UserNameSanitizer.class);
+    sanitizer = Mockito.mock(UserNameSanitizer.class);
     when(sanitizer.sanitize(anyString())).thenAnswer(inv -> inv.getArgument(0));
+    when(sanitizer.moderate(anyString()))
+        .thenAnswer(inv -> NicknameModerationResult.accepted(inv.getArgument(0)));
     final var publisher = Mockito.mock(SessionRealtimePublisher.class);
     handler = new JoinSessionHandler(sessionStore, sanitizer, publisher);
   }
@@ -132,5 +136,26 @@ class JoinSessionHandlerTest {
         handler.handle(
             new Input("12345678", "Student0", "ptk_0"), Mockito.mock(UnitOfWorkEvents.class));
     assertThat(reconnected.participationToken()).isEqualTo("ptk_0");
+  }
+
+  @Test
+  void shouldRejectOffensiveNicknameWithClearBadRequestMessage() {
+    final var session = sessionWithParticipants(List.of());
+    when(sessionStore.findSessionByNumber(12345678L)).thenReturn(Optional.of(session));
+    when(sanitizer.moderate("nazi"))
+        .thenReturn(
+            NicknameModerationResult.rejected(
+                NicknameModerationResult.RejectionReason.INAPPROPRIATE_CONTENT));
+
+    assertThatThrownBy(
+            () ->
+                handler.handle(
+                    new Input("12345678", "nazi", null), Mockito.mock(UnitOfWorkEvents.class)))
+        .isInstanceOf(SessionDomainException.class)
+        .hasMessageContaining("pas autorisé")
+        .satisfies(
+            ex ->
+                assertThat(((SessionDomainException) ex).category())
+                    .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST));
   }
 }

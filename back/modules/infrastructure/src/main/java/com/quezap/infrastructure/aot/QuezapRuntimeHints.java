@@ -28,6 +28,7 @@ import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.util.ClassUtils;
 
 import com.quezap.infrastructure.adapter.persistence.jpa.entities.StagedPictureJpaEntity;
+import com.quezap.infrastructure.adapter.services.moderation.MistralModerationClient;
 import com.quezap.infrastructure.adapter.spi.DataSource;
 import com.quezap.lib.ddd.repositories.Repository;
 import com.quezap.lib.ddd.usecases.UsecaseExecutor;
@@ -67,8 +68,11 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
     registerJjwtHints(hints);
     registerFlywayHints(hints, classLoader);
 
-    logger.info("Hint resources for profanity-filter dictionaries registered (dictionary.*)");
-    hints.resources().registerPattern("com/modernmt/text/profanity/dictionary.*");
+    logger.info("Hint resources and DTO reflection for nickname moderation registered");
+    hints.resources().registerPattern("moderation/*.txt");
+    registerEntityReflection(hints, MistralModerationClient.MistralModerationRequest.class);
+    registerEntityReflection(hints, MistralModerationClient.MistralModerationResponse.class);
+    registerEntityReflection(hints, MistralModerationClient.MistralModerationResult.class);
 
     logger.info("Hints for Apache Tika and ImageIO resources");
     hints

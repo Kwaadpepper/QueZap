@@ -7,6 +7,7 @@ import com.quezap.application.ports.sessions.ParticipateSession.Input;
 import com.quezap.application.ports.sessions.ParticipateSession.Output;
 import com.quezap.application.ports.sessions.ParticipateSession.ParticipateSessionUsecase;
 import com.quezap.domain.models.entities.Session;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
 import com.quezap.domain.models.valueobjects.participations.Participant;
 import com.quezap.domain.models.valueobjects.participations.ParticipantName;
 import com.quezap.domain.ports.repositories.SessionRepository;
@@ -61,10 +62,17 @@ public final class ParticipateSessionHandler implements ParticipateSessionUsecas
   }
 
   private ParticipantName sanitize(ParticipantName name) {
-    try {
-      return new ParticipantName(userNameSanitizer.sanitize(name.value()));
-    } catch (IllegalDomainStateException _) {
-      throw new ApplicationConstraintException(ParticipateSessionError.NAME_REFUSED);
-    }
+    final var moderation = userNameSanitizer.moderate(name.value());
+    return switch (moderation) {
+      case NicknameModerationResult.Accepted(var displayName) -> {
+        try {
+          yield new ParticipantName(displayName);
+        } catch (IllegalDomainStateException _) {
+          throw new ApplicationConstraintException(ParticipateSessionError.NAME_REFUSED);
+        }
+      }
+      case NicknameModerationResult.Rejected(_) ->
+          throw new ApplicationConstraintException(ParticipateSessionError.NAME_REFUSED);
+    };
   }
 }

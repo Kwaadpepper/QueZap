@@ -9,6 +9,7 @@ import com.quezap.application.ports.sessions.JoinSession.JoinSessionUsecase;
 import com.quezap.application.ports.sessions.JoinSession.Output;
 import com.quezap.application.ports.sessions.SessionRealtimePublisher;
 import com.quezap.application.ports.sessions.SessionStorePort;
+import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.ports.services.UserNameSanitizer;
@@ -46,10 +47,7 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
             .orElseThrow(
                 () -> SessionDomainException.notFound("Invalid session code: " + input.code()));
 
-    final var sanitizedName = userNameSanitizer.sanitize(input.participantName());
-    if (sanitizedName.isBlank()) {
-      throw SessionDomainException.badRequest("Invalid participant name");
-    }
+    final var sanitizedName = moderateParticipantName(input.participantName());
 
     final var existingOpt =
         session.getSessionParticipants().stream()
@@ -119,5 +117,25 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
     }
 
     return new Output(sessionId, token, sanitizedName);
+  }
+
+  private String moderateParticipantName(String rawName) {
+    return switch (userNameSanitizer.moderate(rawName)) {
+      case NicknameModerationResult.Accepted(var displayName) -> {
+        if (displayName.length() < 2 || displayName.length() > 50) {
+          throw SessionDomainException.badRequest(
+              "Le pseudo doit contenir entre 2 et 50 caractères valides");
+        }
+        yield displayName;
+      }
+      case NicknameModerationResult.Rejected(var reason) ->
+          throw SessionDomainException.badRequest(
+              switch (reason) {
+                case EMPTY -> "Le pseudo est requis";
+                case INVALID_CHARACTERS -> "Le pseudo contient des caractères non autorisés";
+                case INAPPROPRIATE_CONTENT ->
+                    "Ce pseudo n'est pas autorisé. Choisis un autre pseudo.";
+              });
+    };
   }
 }
