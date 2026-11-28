@@ -86,3 +86,4 @@ cd front && bun run codegen
 4. **`quezap-api`**:
    - Use `@SpringBootTest` + `@AutoConfigureMockMvc` for slice/controller testing.
    - Mock application handlers or underlying services when testing HTTP serialization, status codes, and exception translation (`GlobalExceptionHandler`).
+   - Tests run against H2 (`MODE=PostgreSQL`) with Flyway enabled and Hibernate `ddl-auto: validate`; run `./back/gradlew -p back :quezap-api:test --tests "com.quezap.api.v1.FlywayMigrationTest"` whenever JPA entities or `db/migration/V*__*.sql` scripts change.

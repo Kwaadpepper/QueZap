@@ -1,8 +1,13 @@
 package com.quezap.infrastructure.aot;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -60,6 +65,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
 
     registerJpaEntities(hints);
     registerJjwtHints(hints);
+    registerFlywayHints(hints, classLoader);
 
     logger.info("Hint resources for profanity-filter dictionaries registered (dictionary.*)");
     hints.resources().registerPattern("com/modernmt/text/profanity/dictionary.*");
@@ -117,6 +123,68 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
     hints.resources().registerPattern("META-INF/services/io.jsonwebtoken.*");
     logger.info(
         "Registered {} JJWT reflection hints and SPI services.", jjwtReflectiveClasses.size());
+  }
+
+  private void registerFlywayHints(RuntimeHints hints, @Nullable ClassLoader classLoader) {
+    // Flyway 11.x loads database plugins and extensions via ServiceLoader and reflects over
+    // configuration models; register migration scripts, SPI descriptors, and plugin classes
+    // explicitly so GraalVM Native Image executes migrations reliably against PostgreSQL.
+    hints
+        .resources()
+        .registerPattern("db/migration/*")
+        .registerPattern("org/flywaydb/core/internal/version.txt")
+        .registerPattern("META-INF/services/org.flywaydb.*");
+
+    final var flywayReflectiveClasses = new LinkedHashSet<String>();
+    flywayReflectiveClasses.addAll(
+        List.of(
+            "org.flywaydb.core.internal.configuration.models.ConfigurationModel",
+            "org.flywaydb.core.internal.configuration.models.DataSourceModel",
+            "org.flywaydb.core.internal.configuration.models.EnvironmentModel",
+            "org.flywaydb.core.internal.configuration.models.FlywayEnvironmentModel",
+            "org.flywaydb.core.internal.configuration.models.FlywayModel",
+            "org.flywaydb.core.internal.configuration.models.ResolvedEnvironment",
+            "org.flywaydb.database.postgresql.TransactionalModel"));
+
+    final var effectiveClassLoader =
+        classLoader != null ? classLoader : QuezapRuntimeHints.class.getClassLoader();
+    if (effectiveClassLoader != null) {
+      try {
+        final var serviceResources =
+            effectiveClassLoader.getResources(
+                "META-INF/services/org.flywaydb.core.extensibility.Plugin");
+        while (serviceResources.hasMoreElements()) {
+          final var url = serviceResources.nextElement();
+          try (var reader =
+              new BufferedReader(new InputStreamReader(url.openStream(), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+              final var commentIdx = line.indexOf('#');
+              final var cleaned = (commentIdx >= 0 ? line.substring(0, commentIdx) : line).trim();
+              if (!cleaned.isEmpty()) {
+                flywayReflectiveClasses.add(cleaned);
+              }
+            }
+          }
+        }
+      } catch (IOException e) {
+        throw new AotHintException(e);
+      }
+    }
+
+    for (final var className : flywayReflectiveClasses) {
+      hints
+          .reflection()
+          .registerType(
+              TypeReference.of(className),
+              MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
+              MemberCategory.INVOKE_DECLARED_METHODS,
+              MemberCategory.DECLARED_FIELDS);
+    }
+
+    logger.info(
+        "Registered {} Flyway reflection hints, SPI descriptors, and db/migration/* resources.",
+        flywayReflectiveClasses.size());
   }
 
   private void registerJpaEntities(RuntimeHints hints) {

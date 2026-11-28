@@ -118,14 +118,21 @@ Run the compiled native binaries:
 
 ---
 
-## ⚙️ Configuration
+## ⚙️ Configuration & Database Migrations (Flyway)
 
 Configuration files live in `quezap-api/src/main/resources/application.yml` (+ profile overrides).
 
 Key environment variables:
-- **Database**: `APP_DB_URL`, `APP_DB_USERNAME`, `APP_DB_PASSWORD`, `SPRING_JPA_HIBERNATE_DDL_AUTO`
+- **Database**: `APP_DB_URL`, `APP_DB_USERNAME`, `APP_DB_PASSWORD`, `SPRING_FLYWAY_ENABLED` (`true` on API, `false` on CLI), `SPRING_FLYWAY_BASELINE_ON_MIGRATE` (`true`), `SPRING_JPA_HIBERNATE_DDL_AUTO` (`validate`)
 - **Object Storage (S3 / RustFS)**: `APP_S3_HOST`, `APP_S3_PORT`, `APP_S3_PUBLIC_ENDPOINT`, `APP_S3_BUCKET_NAME`, `APP_S3_ACCESS_KEY_ID`, `APP_S3_SECRET_ACCESS_KEY`
 - **JWT**: `APP_JWT_SECRET_KEY` (hex key ≥ 32 bytes), `APP_JWT_ISSUER`
+
+### Schema Migrations Workflow
+- SQL migrations live in `modules/infrastructure/src/main/resources/db/migration/` (`V1__init_schema.sql`, `V2__<description>.sql`, …).
+- **Never edit an already-released migration** — always append a new versioned `V<N>__<description>.sql` script.
+- `quezap-api` runs Flyway automatically on startup, followed by Hibernate schema verification (`ddl-auto: validate`).
+- Existing pre-Flyway `v2.0.0` production databases are automatically baselined at version `1` (`baseline-on-migrate=true`, `baseline-version=1`) without re-running `V1__init_schema.sql` or altering existing data.
+- `FlywayMigrationTest` runs migrations from scratch and verifies Hibernate validation + baseline behavior on every `./gradlew test`.
 
 ---
 

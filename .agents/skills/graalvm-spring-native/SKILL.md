@@ -16,11 +16,13 @@ When adding new domain classes, DTOs, custom Jackson deserializers, or reflectio
 - Register them in `com.quezap.application.aot.QuezapRuntimeHints` or `com.quezap.infrastructure.aot.QuezapRuntimeHints`.
 - Include `MemberCategory.INVOKE_PUBLIC_CONSTRUCTORS`, `MemberCategory.INVOKE_DECLARED_METHODS`, and `MemberCategory.DECLARED_FIELDS` when reflection is used by Jackson or Hibernate.
 
-### 2. Spring AOP & Dynamic Proxies
+### 2. Spring AOP, Dynamic Proxies & Flyway Migrations
 - When interfaces are intercepted (such as `AuditAndEventInterceptor`), register dynamic proxy hints in `modules:infrastructure` AOT hints:
   ```java
   hints.proxies().registerJdkProxy(MyRepository.class, RepositoryProxy.class, ...);
   ```
+- Flyway 11.x resources (`db/migration/*`, `version.txt`, `META-INF/services/org.flywaydb.*`) and SPI plugin classes are registered programmatically via `registerFlywayHints` in `com.quezap.infrastructure.aot.QuezapRuntimeHints`.
+- Remember that `@ConditionalOnProperty` for `spring.flyway.enabled` is evaluated at Spring AOT build time (`true` in `quezap-api`, `false` in `quezap-cli`); test new SQL migrations against PostgreSQL 17 with the compiled native binary before tagging a release.
 
 ### 3. NullAway & Strict Code Quality
 Always ensure the build passes with NullAway enabled before attempting native compilation:

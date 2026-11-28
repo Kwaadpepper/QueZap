@@ -21,6 +21,8 @@ description: >-
 
 3. **`modules:infrastructure` (Adapters)**:
    - Technical implementations of repositories (JPA/Hibernate, InMemory).
+   - Flyway SQL database migrations in `src/main/resources/db/migration/` (`V1__init_schema.sql`, `V2__<description>.sql`, …).
+     - **Production rule**: QueZap is live in production with `spring.jpa.hibernate.ddl-auto=validate`. Never edit an already-released migration; always create a new non-destructive `V<N>__<snake_case>.sql` migration alongside any JPA entity change, compatible with PostgreSQL 17 and H2 (`MODE=PostgreSQL`), and verified by `FlywayMigrationTest`.
    - External services (AWS S3, Argon2 password hasher, JWT service).
    - Spring domain event publishers.
 

@@ -37,6 +37,8 @@ docker compose pull
 docker compose up -d
 ```
 
+> **Database migrations (Flyway)**: `quezap-backend` automatically runs versioned SQL migrations (`db/migration/V*__*.sql`) at startup and validates the schema with Hibernate (`ddl-auto=validate`). Upgrading an existing `v2.0.0` production database is seamless thanks to `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` (baselines existing tables at `V1` without data loss). Always take a PostgreSQL backup (`pg_dump`) before upgrading production.
+
 To build locally instead of pulling from GHCR, run `docker compose up -d --build` (allow 6–8 GB of RAM for the GraalVM native compilation in `back/Dockerfile.native`, or switch `dockerfile` to `Dockerfile` to run on the JVM).
 
 ### 3. Create the first teacher account
