@@ -169,7 +169,9 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
   private static LobbyStatePayload toLobbyStatePayload(
       String sessionName, int totalQuestions, List<ParticipantView> participants) {
     final var participantDtos =
-        participants.stream().map(p -> new ParticipantDto(p.name(), p.joinedAt())).toList();
+        participants.stream()
+            .map(p -> new ParticipantDto(p.name(), p.joinedAt(), p.avatarId()))
+            .toList();
     return new LobbyStatePayload(
         sessionName, participantDtos.size(), participantDtos, totalQuestions);
   }
@@ -214,7 +216,12 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
             .map(
                 e ->
                     new LeaderboardEntryDto(
-                        e.rank(), e.participantName(), e.score(), e.delta(), e.streak()))
+                        e.rank(),
+                        e.participantName(),
+                        e.score(),
+                        e.delta(),
+                        e.streak(),
+                        e.avatarId()))
             .toList();
     return new IntermediateLeaderboardPayload(slideIndex, dtos);
   }
@@ -225,14 +232,14 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
             .map(
                 e ->
                     new FinalLeaderboardEntryDto(
-                        e.rank(), e.participantName(), e.score(), e.correctCount()))
+                        e.rank(), e.participantName(), e.score(), e.correctCount(), e.avatarId()))
             .toList();
     final var top5 =
         event.top5().stream()
             .map(
                 e ->
                     new FinalLeaderboardEntryDto(
-                        e.rank(), e.participantName(), e.score(), e.correctCount()))
+                        e.rank(), e.participantName(), e.score(), e.correctCount(), e.avatarId()))
             .toList();
     final var podium = new PodiumDto(event.firstName(), event.secondName(), event.thirdName());
     final var metrics =

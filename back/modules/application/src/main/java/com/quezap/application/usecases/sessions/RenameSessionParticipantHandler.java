@@ -7,6 +7,7 @@ import com.quezap.application.ports.sessions.RenameSessionParticipant.RenameSess
 import com.quezap.application.ports.sessions.SessionRealtimePublisher;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
+import com.quezap.domain.models.valueobjects.participations.ParticipantAvatar;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.ports.services.UserNameSanitizer;
 import com.quezap.lib.ddd.usecases.UnitOfWorkEvents;
@@ -55,12 +56,15 @@ public final class RenameSessionParticipantHandler implements RenameSessionParti
           "Le pseudo doit contenir entre 2 et 50 caractères valides");
     }
 
+    final var normalizedAvatarId = ParticipantAvatar.normalizeNullable(input.avatarId());
+
     final var session =
         sessionStore
             .findSessionById(input.sessionId())
             .orElseThrow(() -> SessionDomainException.notFound("Session not found"));
 
-    final var renamed = session.renameParticipant(input.participationToken(), sanitizedName);
+    final var renamed =
+        session.renameParticipant(input.participationToken(), sanitizedName, normalizedAvatarId);
     sessionStore.saveAndFlushSession(session);
 
     final var sessionId = session.getId().value();
@@ -74,6 +78,6 @@ public final class RenameSessionParticipantHandler implements RenameSessionParti
             realtimePublisher.publishLobbyState(
                 sessionId, sessionNum, sessionName, totalQuestions, participants));
 
-    return new Output(sessionId, renamed.name());
+    return new Output(sessionId, renamed.name(), renamed.avatarId());
   }
 }

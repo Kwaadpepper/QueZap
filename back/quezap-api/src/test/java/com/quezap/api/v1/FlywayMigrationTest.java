@@ -42,13 +42,15 @@ class FlywayMigrationTest {
   @Test
   void shouldApplyInitialSchemaAndPassHibernateValidation() {
     final var applied = flyway.info().applied();
-    assertThat(applied).hasSizeGreaterThanOrEqualTo(3);
+    assertThat(applied).hasSizeGreaterThanOrEqualTo(4);
     assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(applied[0].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
     assertThat(applied[1].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[2].getVersion().getVersion()).isEqualTo("3");
     assertThat(applied[2].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(applied[3].getVersion().getVersion()).isEqualTo("4");
+    assertThat(applied[3].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
 
     for (final var table : EXPECTED_TABLES) {
@@ -65,6 +67,7 @@ class FlywayMigrationTest {
     final var existingQuezapQuestionZeroId = UUID.randomUUID();
     final var existingQuezapQuestionDoubleId = UUID.randomUUID();
     final var existingSessionId = UUID.randomUUID();
+    final var existingParticipantId = UUID.randomUUID();
 
     // Simulate an already-deployed v2.0.0 production database created by Hibernate ddl-auto=update
     // with live data and NO flyway_schema_history table yet.
@@ -122,6 +125,22 @@ class FlywayMigrationTest {
               + "', 12345678, 'Existing Prod Session', 0, '"
               + UUID.randomUUID()
               + "', FALSE, CURRENT_TIMESTAMP)");
+      stmt.execute(
+          "CREATE TABLE session_participants ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "session_id UUID NOT NULL, "
+              + "name VARCHAR(65) NOT NULL, "
+              + "score INTEGER NOT NULL DEFAULT 0, "
+              + "participation_token VARCHAR(255) NOT NULL, "
+              + "is_kicked BOOLEAN NOT NULL DEFAULT FALSE, "
+              + "joined_at TIMESTAMP(6) WITH TIME ZONE NOT NULL)");
+      stmt.execute(
+          "INSERT INTO session_participants (id, session_id, name, score, participation_token, "
+              + "is_kicked, joined_at) VALUES ('"
+              + existingParticipantId
+              + "', '"
+              + existingSessionId
+              + "', 'LegacyStudent', 500, 'ptk_legacy', FALSE, CURRENT_TIMESTAMP)");
     }
 
     final var prodFlyway =
@@ -135,19 +154,21 @@ class FlywayMigrationTest {
             .load();
 
     // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql,
-    // then executes V2 and V3 cleanly.
+    // then executes V2, V3 and V4 cleanly.
     final var firstResult = prodFlyway.migrate();
     assertThat(firstResult.success).isTrue();
-    assertThat(firstResult.migrationsExecuted).isEqualTo(2);
+    assertThat(firstResult.migrationsExecuted).isEqualTo(3);
 
     final var appliedAfterBaseline = prodFlyway.info().applied();
-    assertThat(appliedAfterBaseline).hasSize(3);
+    assertThat(appliedAfterBaseline).hasSize(4);
     assertThat(appliedAfterBaseline[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(appliedAfterBaseline[0].getState()).isEqualTo(MigrationState.BASELINE);
     assertThat(appliedAfterBaseline[1].getVersion().getVersion()).isEqualTo("2");
     assertThat(appliedAfterBaseline[1].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(appliedAfterBaseline[2].getVersion().getVersion()).isEqualTo("3");
     assertThat(appliedAfterBaseline[2].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(appliedAfterBaseline[3].getVersion().getVersion()).isEqualTo("4");
+    assertThat(appliedAfterBaseline[3].getState()).isEqualTo(MigrationState.SUCCESS);
 
     // Existing production data must remain intact, 0-point slides normalized to 1000,
     // and sessions.pause_show_join_code added with default FALSE.
@@ -179,6 +200,15 @@ class FlywayMigrationTest {
               "SELECT pause_show_join_code FROM sessions WHERE id = '" + existingSessionId + "'")) {
         assertThat(rs.next()).isTrue();
         assertThat(rs.getBoolean("pause_show_join_code")).isFalse();
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT name, avatar_id FROM session_participants WHERE id = '"
+                  + existingParticipantId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getString("name")).isEqualTo("LegacyStudent");
+        assertThat(rs.getString("avatar_id")).isNull();
       }
     }
 

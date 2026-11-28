@@ -7,6 +7,7 @@ import { Router } from '@angular/router'
 import { finalize } from 'rxjs'
 
 import { isSuccess } from '@quezap/core/types'
+import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
 
 import { JoinForm } from '../../components/join-form/join-form'
@@ -21,6 +22,7 @@ import { SESSION_API_SERVICE } from '../../services/session-api/session-api'
   imports: [
     JoinForm,
     Spinner,
+    ParticipantIcon,
   ],
   templateUrl: './ended.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +48,10 @@ export class Ended {
 
   protected readonly nickname = computed(() =>
     this.persistence.getParticipantName() || this.persistence.retrieve()?.nickname || 'Joueur',
+  )
+
+  protected readonly avatarId = computed(() =>
+    this.persistence.getParticipantAvatar() ?? this.persistence.retrieve()?.avatarId ?? null,
   )
 
   protected readonly finalResults = computed(() =>
@@ -118,6 +124,7 @@ export class Ended {
         fullLeaderboard: entries.map((entry, idx) => ({
           rank: entry.rank ?? (idx + 1),
           participantName: entry.participantName ?? 'Participant',
+          avatarId: entry.avatarId ?? null,
           score: entry.score ?? 0,
         })),
       }

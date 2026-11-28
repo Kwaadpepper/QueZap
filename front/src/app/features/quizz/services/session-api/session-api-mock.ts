@@ -4,7 +4,7 @@ import { delay, map, of, tap } from 'rxjs'
 
 import { ExpiredError, ForbidenError, NotFoundError, ServiceError, ValidationError } from '@quezap/core/errors'
 import { ServiceOutput } from '@quezap/core/types'
-import { Session, SessionCode, sessionHasEnded } from '@quezap/domain/models'
+import { ParticipantAvatarId, Session, SessionCode, sessionHasEnded } from '@quezap/domain/models'
 
 import { SessionMocks } from '../session.mock'
 
@@ -52,7 +52,10 @@ export class SessionApiMockService implements SessionApiService {
     )
   }
 
-  chooseNickname(nickname: string): ServiceOutput<void, ForbidenError | ValidationError> {
+  chooseNickname(
+    nickname: string,
+    _avatarId?: ParticipantAvatarId,
+  ): ServiceOutput<void, ForbidenError | ValidationError> {
     return of(nickname).pipe(
       delay(this.MOCK_DELAY()),
       tap(() => {
@@ -96,7 +99,10 @@ export class SessionApiMockService implements SessionApiService {
     )
   }
 
-  renameNickname(nickname: string): ServiceOutput<string, ForbidenError | ValidationError> {
+  renameNickname(
+    nickname: string,
+    _avatarId?: ParticipantAvatarId,
+  ): ServiceOutput<string, ForbidenError | ValidationError> {
     return of({
       kind: 'success' as const,
       result: nickname.trim(),

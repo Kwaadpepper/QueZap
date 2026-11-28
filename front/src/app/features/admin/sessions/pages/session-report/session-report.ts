@@ -11,6 +11,7 @@ import { Message } from '@openng/optimus-ui/message'
 import { TableModule } from '@openng/optimus-ui/table'
 
 import { SessionReportDto } from '@quezap/core/api-client'
+import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
 
 import { SESSION_SERVICE } from '../../services/session'
@@ -26,6 +27,7 @@ import { SESSION_SERVICE } from '../../services/session'
     Message,
     TableModule,
     Spinner,
+    ParticipantIcon,
   ],
 })
 export class SessionReport implements OnInit {

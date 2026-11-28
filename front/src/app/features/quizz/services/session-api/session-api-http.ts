@@ -17,7 +17,13 @@ import {
   ValidationError,
 } from '@quezap/core/errors'
 import { ServiceOutput } from '@quezap/core/types'
-import { Session, SessionCode, SessionId } from '@quezap/domain/models'
+import {
+  normalizeParticipantAvatarId,
+  ParticipantAvatarId,
+  Session,
+  SessionCode,
+  SessionId,
+} from '@quezap/domain/models'
 
 import { ActiveSessionPersistence } from '../active-session-persistence/active-session-persistence'
 
@@ -169,13 +175,18 @@ export class SessionApiHttpService implements SessionApiService {
     )
   }
 
-  chooseNickname(nickname: string): ServiceOutput<string | void, ForbidenError | ValidationError> {
+  chooseNickname(
+    nickname: string,
+    avatarId?: ParticipantAvatarId,
+  ): ServiceOutput<string | void, ForbidenError | ValidationError> {
     const rawCode = this.currentSessionCode || this.sessionPersistence.retrieve()?.code || ''
     const code = rawCode.trim().toUpperCase()
     const trimmedNickname = nickname.trim()
+    const normalizedAvatar = normalizeParticipantAvatarId(avatarId)
     const payload = {
       code,
       participantName: trimmedNickname,
+      ...(normalizedAvatar ? { avatarId: normalizedAvatar } : {}),
     }
 
     const existingToken = this.currentParticipationToken || this.sessionPersistence.getParticipationToken()
@@ -228,9 +239,10 @@ export class SessionApiHttpService implements SessionApiService {
         const token = data.participationToken ?? ''
         const sessId = data.sessionId ?? ''
         const canonicalName = (data.participantName || trimmedNickname).trim()
+        const resolvedAvatarId = normalizeParticipantAvatarId(data.avatarId) ?? normalizedAvatar
         this.currentParticipationToken = token
         this.currentSessionId = sessId
-        this.sessionPersistence.saveParticipationData(sessId, token, canonicalName)
+        this.sessionPersistence.saveParticipationData(sessId, token, canonicalName, resolvedAvatarId)
         return {
           kind: 'success' as const,
           result: canonicalName,
@@ -245,10 +257,14 @@ export class SessionApiHttpService implements SessionApiService {
     )
   }
 
-  renameNickname(nickname: string): ServiceOutput<string, ForbidenError | ValidationError> {
+  renameNickname(
+    nickname: string,
+    avatarId?: ParticipantAvatarId,
+  ): ServiceOutput<string, ForbidenError | ValidationError> {
     const token = this.currentParticipationToken || this.sessionPersistence.getParticipationToken() || ''
     const sessionId = this.currentSessionId || this.sessionPersistence.getSessionId() || ''
     const trimmedNickname = nickname.trim()
+    const normalizedAvatar = normalizeParticipantAvatarId(avatarId)
 
     if (!sessionId || !token) {
       return of({
@@ -260,7 +276,10 @@ export class SessionApiHttpService implements SessionApiService {
     return from(
       renameParticipant({
         path: { id: sessionId },
-        body: { participantName: trimmedNickname },
+        body: {
+          participantName: trimmedNickname,
+          ...(normalizedAvatar ? { avatarId: normalizedAvatar } : {}),
+        },
         headers: { 'X-Participant-Token': token },
         httpClient: this.httpClient,
       }),
@@ -323,7 +342,8 @@ export class SessionApiHttpService implements SessionApiService {
 
         const canonicalName = (data.participantName || trimmedNickname).trim()
         const resolvedSessionId = data.sessionId || sessionId
-        this.sessionPersistence.saveParticipationData(resolvedSessionId, token, canonicalName)
+        const resolvedAvatarId = normalizeParticipantAvatarId(data.avatarId) ?? normalizedAvatar
+        this.sessionPersistence.saveParticipationData(resolvedSessionId, token, canonicalName, resolvedAvatarId)
         return {
           kind: 'success' as const,
           result: canonicalName,

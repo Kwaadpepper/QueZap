@@ -124,7 +124,14 @@
                   </span>
                 </td>
                 <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white text-base">
-                  {{ p.participantName }}
+                  <div class="flex items-center gap-3">
+                    <quizz-participant-icon
+                      class="h-8 w-8 shrink-0"
+                      [avatarId]="p.avatarId"
+                      [nickname]="p.participantName ?? ''"
+                    />
+                    <span>{{ p.participantName }}</span>
+                  </div>
                 </td>
                 <td class="py-3.5 px-4 font-mono font-bold text-indigo-500 text-base">
                   {{ p.totalScore }} pts

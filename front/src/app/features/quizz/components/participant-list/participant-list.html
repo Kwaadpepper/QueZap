@@ -14,9 +14,11 @@
     @for (participant of participants(); track participant.nickname) {
       <li class="flex items-center gap-2 rounded-xl bg-surface-100 dark:bg-surface-800/80 px-3 py-2 border border-surface-200 dark:border-surface-700/60 shadow-sm transition-all hover:scale-105">
         <quizz-participant-icon
-          class="inline-block w-6 h-6"
+          class="inline-block h-7 w-7 shrink-0"
           backgroundColor="var(--p-surface-300)"
           leafColor="green"
+          [avatarId]="participant.avatarId"
+          [nickname]="participant.nickname"
         />
         <span class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ participant.nickname }}</span>
       </li>

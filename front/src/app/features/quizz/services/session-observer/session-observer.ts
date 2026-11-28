@@ -47,6 +47,7 @@ export interface QuestionRevealData {
 export interface LeaderboardEntry {
   readonly rank: number
   readonly participantName: string
+  readonly avatarId?: string | null
   readonly score: number
   readonly previousScore: number
   readonly rankDelta: number

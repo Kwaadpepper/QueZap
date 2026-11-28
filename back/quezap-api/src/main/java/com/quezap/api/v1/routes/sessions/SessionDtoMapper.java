@@ -34,7 +34,9 @@ final class SessionDtoMapper {
 
   static SessionDetailDto toDetailDto(SessionDetailView view) {
     final var participants =
-        view.participants().stream().map(p -> new ParticipantDto(p.name(), p.joinedAt())).toList();
+        view.participants().stream()
+            .map(p -> new ParticipantDto(p.name(), p.joinedAt(), p.avatarId()))
+            .toList();
     return new SessionDetailDto(
         view.id(),
         view.number(),

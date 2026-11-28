@@ -35,6 +35,9 @@ public class SessionParticipantJpaEntity {
   @Column(name = "name", nullable = false, length = 65)
   private String name;
 
+  @Column(name = "avatar_id", length = 50)
+  private @Nullable String avatarId;
+
   @Column(name = "score", nullable = false)
   private Integer score = 0;
 
@@ -110,6 +113,14 @@ public class SessionParticipantJpaEntity {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public @Nullable String getAvatarId() {
+    return avatarId;
+  }
+
+  public void setAvatarId(@Nullable String avatarId) {
+    this.avatarId = avatarId;
   }
 
   public Integer getScore() {

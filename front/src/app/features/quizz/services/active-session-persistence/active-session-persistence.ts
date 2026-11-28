@@ -1,10 +1,15 @@
 import { Injectable, signal } from '@angular/core'
 
-import { SessionCode } from '@quezap/domain/models'
+import {
+  normalizeParticipantAvatarId,
+  ParticipantAvatarId,
+  SessionCode,
+} from '@quezap/domain/models'
 
 export interface PersistedSessionData {
   code: SessionCode
   nickname?: string
+  avatarId?: ParticipantAvatarId
   sessionId?: string
   participationToken?: string
 }
@@ -28,6 +33,7 @@ export interface FinalParticipantResults {
   fullLeaderboard?: {
     rank: number
     participantName: string
+    avatarId?: string | null
     score: number
     correctCount?: number
   }[]
@@ -45,6 +51,12 @@ interface PersistedParticipantNameEnvelope {
   expiresAt: number
 }
 
+interface PersistedParticipantAvatarEnvelope {
+  sessionId: string
+  avatarId: ParticipantAvatarId
+  expiresAt: number
+}
+
 const DEFAULT_SESSION_SCOPE = 'default'
 const PERSISTENCE_TTL_MS = 24 * 60 * 60 * 1000
 
@@ -54,10 +66,12 @@ export class ActiveSessionPersistence {
   readonly #participationTokenKey = 'quezap_participation_token'
   readonly #sessionIdKey = 'quezap_session_id'
   readonly #participantNameKey = 'quezap_participant_name'
+  readonly #participantAvatarKey = 'quezap_participant_avatar'
   readonly #finalResultsKey = 'quezap_final_results'
   readonly #submittedChoiceKey = 'quezap_submitted_choice'
 
   readonly #participantNameKeyPrefix = 'quezap_participant_name:'
+  readonly #participantAvatarKeyPrefix = 'quezap_participant_avatar:'
   readonly #finalResultsKeyPrefix = 'quezap_final_results:'
   readonly #submittedChoiceKeyPrefix = 'quezap_submitted_choice:'
 
@@ -65,6 +79,7 @@ export class ActiveSessionPersistence {
   readonly #memoryCache = new Map<string, string>()
 
   readonly #participantNameSignal = signal<string | null>(null)
+  readonly #participantAvatarSignal = signal<ParticipantAvatarId | null>(null)
   readonly #finalResultsSignal = signal<{ sessionId: string, results: FinalParticipantResults } | null>(null)
 
   private setSafeItem(storage: Storage | undefined, key: string, value: string): void {
@@ -158,6 +173,7 @@ export class ActiveSessionPersistence {
       this.#submittedChoiceKeyPrefix,
       this.#finalResultsKeyPrefix,
       this.#participantNameKeyPrefix,
+      this.#participantAvatarKeyPrefix,
     ]
     try {
       const expiredKeys: string[] = []
@@ -208,6 +224,18 @@ export class ActiveSessionPersistence {
       this.setSafeItem(this.sessionStorageRef, this.#participantNameKey, data.nickname)
       this.#participantNameSignal.set(data.nickname)
     }
+    const normalizedAvatar = normalizeParticipantAvatarId(data.avatarId)
+    if (normalizedAvatar) {
+      const scope = this.resolveSessionScope(data.sessionId)
+      const envelope: PersistedParticipantAvatarEnvelope = {
+        sessionId: scope,
+        avatarId: normalizedAvatar,
+        expiresAt: Date.now() + PERSISTENCE_TTL_MS,
+      }
+      this.setSafeItem(this.localStorageRef, `${this.#participantAvatarKeyPrefix}${scope}`, JSON.stringify(envelope))
+      this.setSafeItem(this.sessionStorageRef, this.#participantAvatarKey, normalizedAvatar)
+      this.#participantAvatarSignal.set(normalizedAvatar)
+    }
   }
 
   patch(data: Partial<PersistedSessionData>): void {
@@ -223,6 +251,19 @@ export class ActiveSessionPersistence {
   persistNickname(nickname?: string): void {
     const existingData = this.retrieve() ?? { code: '' as SessionCode }
     existingData.nickname = nickname
+    this.patch(existingData)
+  }
+
+  persistAvatar(avatarId?: ParticipantAvatarId): void {
+    const existingData = this.retrieve() ?? { code: '' as SessionCode }
+    existingData.avatarId = normalizeParticipantAvatarId(avatarId)
+    this.patch(existingData)
+  }
+
+  persistProfile(nickname?: string, avatarId?: ParticipantAvatarId): void {
+    const existingData = this.retrieve() ?? { code: '' as SessionCode }
+    existingData.nickname = nickname
+    existingData.avatarId = normalizeParticipantAvatarId(avatarId)
     this.patch(existingData)
   }
 
@@ -251,7 +292,12 @@ export class ActiveSessionPersistence {
     }
   }
 
-  saveParticipationData(sessionId: string, participationToken: string, nickname?: string): void {
+  saveParticipationData(
+    sessionId: string,
+    participationToken: string,
+    nickname?: string,
+    avatarId?: string | null,
+  ): void {
     this.setParticipationToken(participationToken)
     this.setSessionId(sessionId)
     if (nickname) {
@@ -264,12 +310,28 @@ export class ActiveSessionPersistence {
       this.setSafeItem(this.sessionStorageRef, this.#participantNameKey, nickname)
       this.#participantNameSignal.set(nickname)
     }
+    const normalizedAvatar = normalizeParticipantAvatarId(avatarId)
+    if (normalizedAvatar) {
+      const avatarEnvelope: PersistedParticipantAvatarEnvelope = {
+        sessionId,
+        avatarId: normalizedAvatar,
+        expiresAt: Date.now() + PERSISTENCE_TTL_MS,
+      }
+      this.setSafeItem(
+        this.localStorageRef,
+        `${this.#participantAvatarKeyPrefix}${sessionId}`,
+        JSON.stringify(avatarEnvelope),
+      )
+      this.setSafeItem(this.sessionStorageRef, this.#participantAvatarKey, normalizedAvatar)
+      this.#participantAvatarSignal.set(normalizedAvatar)
+    }
     const current = this.retrieve() ?? { code: '' as SessionCode }
     this.patch({
       ...current,
       sessionId,
       participationToken,
       ...(nickname ? { nickname } : {}),
+      ...(normalizedAvatar ? { avatarId: normalizedAvatar } : {}),
     })
   }
 
@@ -294,6 +356,7 @@ export class ActiveSessionPersistence {
       this.removeSafeItem(this.localStorageRef, `${this.#submittedChoiceKeyPrefix}${previousSessionId}`)
       this.removeSafeItem(this.localStorageRef, `${this.#finalResultsKeyPrefix}${previousSessionId}`)
       this.removeSafeItem(this.localStorageRef, `${this.#participantNameKeyPrefix}${previousSessionId}`)
+      this.removeSafeItem(this.localStorageRef, `${this.#participantAvatarKeyPrefix}${previousSessionId}`)
     }
     this.setSafeItem(this.localStorageRef, this.#sessionIdKey, sessionId)
     this.setSafeItem(this.sessionStorageRef, this.#sessionIdKey, sessionId)
@@ -318,6 +381,31 @@ export class ActiveSessionPersistence {
     }
     const stored = this.getSafeItem(this.localStorageRef, this.#participantNameKey)
       ?? this.getSafeItem(this.sessionStorageRef, this.#participantNameKey)
+    return stored ?? sigVal
+  }
+
+  getParticipantAvatar(sessionId?: string): ParticipantAvatarId | null {
+    const sigVal = this.#participantAvatarSignal()
+    const scope = this.resolveSessionScope(sessionId)
+    const scopedKey = `${this.#participantAvatarKeyPrefix}${scope}`
+    const rawScoped = this.getSafeItem(this.localStorageRef, scopedKey)
+    if (rawScoped) {
+      try {
+        const parsed = JSON.parse(rawScoped) as PersistedParticipantAvatarEnvelope
+        const valid = normalizeParticipantAvatarId(parsed.avatarId)
+        if (!this.isExpired(parsed.expiresAt) && parsed.sessionId === scope && valid) {
+          return valid
+        }
+        this.removeSafeItem(this.localStorageRef, scopedKey)
+      }
+      catch {
+        this.removeSafeItem(this.localStorageRef, scopedKey)
+      }
+    }
+    const stored = normalizeParticipantAvatarId(
+      this.getSafeItem(this.localStorageRef, this.#participantAvatarKey)
+      ?? this.getSafeItem(this.sessionStorageRef, this.#participantAvatarKey),
+    )
     return stored ?? sigVal
   }
 
@@ -371,13 +459,17 @@ export class ActiveSessionPersistence {
     this.removeSafeItem(this.sessionStorageRef, this.#participationTokenKey)
     this.removeSafeItem(this.localStorageRef, this.#participantNameKey)
     this.removeSafeItem(this.sessionStorageRef, this.#participantNameKey)
+    this.removeSafeItem(this.localStorageRef, this.#participantAvatarKey)
+    this.removeSafeItem(this.sessionStorageRef, this.#participantAvatarKey)
     this.removeSafeItem(this.localStorageRef, this.#finalResultsKey)
     this.removeSafeItem(this.sessionStorageRef, this.#finalResultsKey)
     this.removeSafeItem(this.sessionStorageRef, this.#submittedChoiceKey)
     this.removeKeysByPrefix(this.#submittedChoiceKeyPrefix)
     this.removeKeysByPrefix(this.#finalResultsKeyPrefix)
     this.removeKeysByPrefix(this.#participantNameKeyPrefix)
+    this.removeKeysByPrefix(this.#participantAvatarKeyPrefix)
     this.#participantNameSignal.set(null)
+    this.#participantAvatarSignal.set(null)
     this.#finalResultsSignal.set(null)
     const existing = this.retrieve()
     if (existing) {
@@ -428,25 +520,34 @@ export class ActiveSessionPersistence {
     this.removeSafeItem(this.localStorageRef, this.#participationTokenKey)
     this.removeSafeItem(this.localStorageRef, this.#sessionIdKey)
     this.removeSafeItem(this.localStorageRef, this.#participantNameKey)
+    this.removeSafeItem(this.localStorageRef, this.#participantAvatarKey)
     this.removeSafeItem(this.localStorageRef, this.#finalResultsKey)
     this.removeSafeItem(this.sessionStorageRef, this.#participationTokenKey)
     this.removeSafeItem(this.sessionStorageRef, this.#sessionIdKey)
     this.removeSafeItem(this.sessionStorageRef, this.#participantNameKey)
+    this.removeSafeItem(this.sessionStorageRef, this.#participantAvatarKey)
     this.removeSafeItem(this.sessionStorageRef, this.#finalResultsKey)
     this.removeSafeItem(this.sessionStorageRef, this.#submittedChoiceKey)
     this.removeKeysByPrefix(this.#submittedChoiceKeyPrefix)
     this.removeKeysByPrefix(this.#finalResultsKeyPrefix)
     this.removeKeysByPrefix(this.#participantNameKeyPrefix)
+    this.removeKeysByPrefix(this.#participantAvatarKeyPrefix)
     this.#participantNameSignal.set(null)
+    this.#participantAvatarSignal.set(null)
     this.#finalResultsSignal.set(null)
   }
 
   clearKeepingNickname(): void {
     const existingData = this.retrieve()
     const nickname = existingData?.nickname
+    const avatarId = normalizeParticipantAvatarId(existingData?.avatarId)
     this.clear()
-    if (nickname) {
-      this.persist({ code: '' as SessionCode, nickname })
+    if (nickname || avatarId) {
+      this.persist({
+        code: '' as SessionCode,
+        ...(nickname ? { nickname } : {}),
+        ...(avatarId ? { avatarId } : {}),
+      })
     }
   }
 }

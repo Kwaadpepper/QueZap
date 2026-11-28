@@ -130,13 +130,15 @@ export const zAnswerSubmittedDto = z.object({
 
 export const zJoinSessionRequest = z.object({
     code: z.string().min(1).regex(/^\s*[A-Za-z0-9\-]{3,20}\s*$/),
-    participantName: z.string().min(2).max(50).regex(/^[^<>]*$/)
+    participantName: z.string().min(2).max(50).regex(/^[^<>]*$/),
+    avatarId: z.string().min(0).max(50).optional()
 });
 
 export const zJoinSessionResponseDto = z.object({
     sessionId: z.uuid().optional(),
     participationToken: z.string().optional(),
-    participantName: z.string().optional()
+    participantName: z.string().optional(),
+    avatarId: z.string().optional()
 });
 
 export const zCreateQuezapRequest = z.object({
@@ -243,12 +245,14 @@ export const zRenameThemeRequest = z.object({
 });
 
 export const zRenameParticipantRequest = z.object({
-    participantName: z.string().min(2).max(50)
+    participantName: z.string().min(2).max(50),
+    avatarId: z.string().min(0).max(50).optional()
 });
 
 export const zRenameParticipantResponseDto = z.object({
     sessionId: z.uuid().optional(),
-    participantName: z.string().optional()
+    participantName: z.string().optional(),
+    avatarId: z.string().optional()
 });
 
 export const zPaginationDto = z.object({
@@ -318,7 +322,8 @@ export const zPageOfDtoThemeDto = z.object({
 
 export const zParticipantDto = z.object({
     name: z.string().optional(),
-    joinedAt: z.iso.datetime().optional()
+    joinedAt: z.iso.datetime().optional(),
+    avatarId: z.string().optional()
 });
 
 export const zSessionDetailDto = z.object({
@@ -356,7 +361,8 @@ export const zLeaderboardEntryDto = z.object({
     participantName: z.string().optional(),
     score: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     delta: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    streak: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+    streak: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    avatarId: z.string().optional()
 });
 
 export const zLeaderboardResponseDto = z.object({
@@ -389,7 +395,8 @@ export const zSessionParticipantReportDto = z.object({
     totalScore: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     correctCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     totalQuestions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    accuracyRate: z.number().optional()
+    accuracyRate: z.number().optional(),
+    avatarId: z.string().optional()
 });
 
 export const zSessionReportDto = z.object({

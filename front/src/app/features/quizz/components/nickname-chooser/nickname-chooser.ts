@@ -14,7 +14,17 @@ import { catchError, exhaustMap, finalize, firstValueFrom, of } from 'rxjs'
 
 import { ForbidenError, HandledFrontError, ValidationError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
+import {
+  DEFAULT_PARTICIPANT_AVATAR_ID,
+  normalizeParticipantAvatarId,
+  PARTICIPANT_AVATAR_CATEGORIES,
+  PARTICIPANT_AVATARS,
+  ParticipantAvatarCategory,
+  ParticipantAvatarId,
+  resolveParticipantAvatar,
+} from '@quezap/domain/models'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
+import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 import { FieldError } from '@quezap/shared/directives/field-error'
 
 import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
@@ -26,6 +36,7 @@ import { ActiveSessionStore } from '../../stores'
     Button, FieldError, FormField, InputText, CheckboxModule,
     IconFacade,
     ButtonIcon,
+    ParticipantIcon,
   ],
   templateUrl: './nickname-chooser.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,17 +49,46 @@ export class NicknameChooser {
   private readonly sessionStore = inject(ActiveSessionStore)
   private readonly sessionPersistence = inject(ActiveSessionPersistence)
 
+  protected readonly avatarCategories = PARTICIPANT_AVATAR_CATEGORIES
+  protected readonly selectedCategory = signal<'all' | ParticipantAvatarCategory>('all')
+  protected readonly filteredAvatars = computed(() => {
+    const category = this.selectedCategory()
+    if (category === 'all') {
+      return PARTICIPANT_AVATARS
+    }
+    return PARTICIPANT_AVATARS.filter(a => a.category === category)
+  })
+
   protected readonly loading = signal(false)
   protected readonly isDebug = computed(() => this.config.debug())
   protected readonly selectedNickname = computed(() => this.sessionStore.nickname()?.value())
+  protected readonly validatedAvatarId = computed<ParticipantAvatarId>(
+    () => this.sessionStore.avatarId()
+      ?? this.sessionPersistence.getParticipantAvatar()
+      ?? normalizeParticipantAvatarId(this.sessionPersistence.retrieve()?.avatarId)
+      ?? DEFAULT_PARTICIPANT_AVATAR_ID,
+  )
+
   protected readonly sessionHasStarted = computed(() => this.sessionStore.sessionHasStarted())
   protected readonly nicknameValidated = signal(this.selectedNickname() !== undefined)
   protected readonly isEditing = signal(false)
   protected readonly conflictError = signal<string | null>(null)
 
+  protected readonly chosenAvatarId = signal<ParticipantAvatarId>(
+    this.sessionStore.avatarId()
+    ?? this.sessionPersistence.getParticipantAvatar()
+    ?? normalizeParticipantAvatarId(this.sessionPersistence.retrieve()?.avatarId)
+    ?? DEFAULT_PARTICIPANT_AVATAR_ID,
+  )
+
+  protected readonly chosenAvatarLabel = computed(
+    () => resolveParticipantAvatar(this.chosenAvatarId())?.label ?? 'Avatar',
+  )
+
   private readonly nickname = signal({
     nicknameValue: this.sessionStore.nickname()?.value() ?? this.sessionPersistence.retrieve()?.nickname ?? '',
-    rememberMe: this.sessionStore.nickname()?.remembered() ?? Boolean(this.sessionPersistence.retrieve()?.nickname),
+    rememberMe: this.sessionStore.nickname()?.remembered()
+      ?? Boolean(this.sessionPersistence.retrieve()?.nickname || this.sessionPersistence.retrieve()?.avatarId),
   })
 
   protected nicknameForm = form(this.nickname, (path) => {
@@ -73,17 +113,26 @@ export class NicknameChooser {
     })
   }
 
+  protected selectCategory(category: 'all' | ParticipantAvatarCategory): void {
+    this.selectedCategory.set(category)
+  }
+
+  protected selectAvatar(avatarId: ParticipantAvatarId): void {
+    this.chosenAvatarId.set(avatarId)
+  }
+
   protected startEditingNickname(): void {
     if (this.sessionHasStarted()) {
       return
     }
     const current = this.selectedNickname() ?? ''
     const remembered = this.sessionStore.nickname()?.remembered()
-      ?? Boolean(this.sessionPersistence.retrieve()?.nickname)
+      ?? Boolean(this.sessionPersistence.retrieve()?.nickname || this.sessionPersistence.retrieve()?.avatarId)
     this.nickname.set({
       nicknameValue: current,
       rememberMe: remembered,
     })
+    this.chosenAvatarId.set(this.validatedAvatarId())
     this.conflictError.set(null)
     this.isEditing.set(true)
   }
@@ -94,6 +143,7 @@ export class NicknameChooser {
       ...prev,
       nicknameValue: current,
     }))
+    this.chosenAvatarId.set(this.validatedAvatarId())
     this.conflictError.set(null)
     this.isEditing.set(false)
   }
@@ -103,31 +153,6 @@ export class NicknameChooser {
     return fromForm || this.selectedNickname() || '?'
   })
 
-  protected readonly avatarInitial = computed(() => {
-    const name = this.currentNicknameText()
-    if (name === '?') return '⚡'
-    return name.slice(0, 2).toUpperCase()
-  })
-
-  protected readonly avatarGradientClass = computed(() => {
-    const name = this.currentNicknameText()
-    const gradients = [
-      'from-rose-500 to-red-600 shadow-red-500/30',
-      'from-blue-500 to-indigo-600 shadow-indigo-500/30',
-      'from-amber-400 to-orange-500 shadow-amber-500/30',
-      'from-emerald-400 to-green-600 shadow-emerald-500/30',
-      'from-purple-500 to-indigo-600 shadow-purple-500/30',
-      'from-pink-500 to-rose-600 shadow-pink-500/30',
-      'from-cyan-400 to-blue-600 shadow-cyan-500/30',
-    ]
-    let hash = 0
-    for (let i = 0; i < name.length; i++) {
-      hash = name.charCodeAt(i) + ((hash << 5) - hash)
-    }
-    const index = Math.abs(hash) % gradients.length
-    return gradients[index]
-  })
-
   protected onChooseNickname(): void {
     if (this.nicknameForm().invalid()) {
       return
@@ -135,10 +160,20 @@ export class NicknameChooser {
     const editingExisting = this.isEditing() && this.selectedNickname() !== undefined
     const requestedValue = this.nicknameForm.nicknameValue().value().trim()
     const currentValue = this.selectedNickname()?.trim()
+    const requestedAvatar = this.chosenAvatarId()
+    const currentAvatar = this.sessionStore.avatarId()
 
-    if (editingExisting && currentValue && requestedValue === currentValue) {
+    if (
+      editingExisting
+      && currentValue
+      && requestedValue === currentValue
+      && requestedAvatar === currentAvatar
+    ) {
       const remember = this.nicknameForm.rememberMe().value()
-      this.sessionPersistence.persistNickname(remember ? currentValue : undefined)
+      this.sessionPersistence.persistProfile(
+        remember ? currentValue : undefined,
+        remember ? requestedAvatar : undefined,
+      )
       this.isEditing.set(false)
       return
     }
@@ -147,8 +182,16 @@ export class NicknameChooser {
 
     submit(this.nicknameForm, (form) => {
       const action$ = editingExisting
-        ? this.sessionStore.renameNickname(form.nicknameValue().value(), form.rememberMe().value())
-        : this.sessionStore.chooseNickname(form.nicknameValue().value(), form.rememberMe().value())
+        ? this.sessionStore.renameNickname(
+            form.nicknameValue().value(),
+            form.rememberMe().value(),
+            requestedAvatar,
+          )
+        : this.sessionStore.chooseNickname(
+            form.nicknameValue().value(),
+            form.rememberMe().value(),
+            requestedAvatar,
+          )
 
       return firstValueFrom(action$.pipe(
         exhaustMap((result) => {
@@ -169,7 +212,7 @@ export class NicknameChooser {
               severity: 'error',
               summary: 'Erreur',
               detail: editingExisting
-                ? (result.message || 'Impossible de modifier le pseudo maintenant.')
+                ? (result.message || 'Impossible de modifier le profil maintenant.')
                 : 'Vous devrez rejoindre une session avant de choisir un pseudo.',
               life: 5000,
             })
@@ -184,7 +227,7 @@ export class NicknameChooser {
           if (editingExisting) {
             this.message.add({
               severity: 'success',
-              summary: 'Pseudo modifié',
+              summary: 'Profil modifié',
               detail: `Tu apparaîtras désormais sous le nom « ${requestedValue} ».`,
               life: 3000,
             })
@@ -197,7 +240,7 @@ export class NicknameChooser {
             severity: 'error',
             summary: 'Erreur',
             detail: editingExisting
-              ? 'Une erreur est survenue lors du changement de pseudo. Veuillez réessayer.'
+              ? 'Une erreur est survenue lors de la modification du profil. Veuillez réessayer.'
               : 'Une erreur est survenue lors de la prise de pseudo. Veuillez réessayer.',
             life: 5000,
           })

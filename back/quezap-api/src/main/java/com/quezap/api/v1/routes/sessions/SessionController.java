@@ -177,9 +177,10 @@ public class SessionController {
     enforceRateLimit("join", httpRequest, SessionEndpointRateLimiter.DEFAULT_JOIN_MAX_REQUESTS);
     final var out =
         commandGateway.join(
-            new JoinSession.Input(request.code(), request.participantName(), headerToken));
+            new JoinSession.Input(
+                request.code(), request.participantName(), headerToken, request.avatarId()));
     return new JoinSessionResponseDto(
-        out.sessionId(), out.participationToken(), out.participantName());
+        out.sessionId(), out.participationToken(), out.participantName(), out.avatarId());
   }
 
   @PostMapping("{id}/start")
@@ -309,8 +310,9 @@ public class SessionController {
     enforceRateLimit("rename", httpRequest, SessionEndpointRateLimiter.DEFAULT_JOIN_MAX_REQUESTS);
     final var out =
         commandGateway.renameParticipant(
-            new RenameSessionParticipant.Input(id, headerToken, request.participantName()));
-    return new RenameParticipantResponseDto(out.sessionId(), out.participantName());
+            new RenameSessionParticipant.Input(
+                id, headerToken, request.participantName(), request.avatarId()));
+    return new RenameParticipantResponseDto(out.sessionId(), out.participantName(), out.avatarId());
   }
 
   @PostMapping("{id}/events/ticket")

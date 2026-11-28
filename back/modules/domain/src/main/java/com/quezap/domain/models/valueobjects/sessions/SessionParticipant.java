@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 public record SessionParticipant(
     UUID id,
     String name,
@@ -13,7 +15,31 @@ public record SessionParticipant(
     Instant joinedAt,
     long totalResponseTimeMs,
     int lastAnsweredSlideIndex,
-    long lastSlideResponseTimeMs) {
+    long lastSlideResponseTimeMs,
+    @Nullable String avatarId) {
+
+  public SessionParticipant(
+      UUID id,
+      String name,
+      int score,
+      String participationToken,
+      boolean isKicked,
+      Instant joinedAt,
+      long totalResponseTimeMs,
+      int lastAnsweredSlideIndex,
+      long lastSlideResponseTimeMs) {
+    this(
+        id,
+        name,
+        score,
+        participationToken,
+        isKicked,
+        joinedAt,
+        totalResponseTimeMs,
+        lastAnsweredSlideIndex,
+        lastSlideResponseTimeMs,
+        null);
+  }
 
   /**
    * Deterministic ranking comparator: highest score first, then lowest cumulative response time,
@@ -28,6 +54,14 @@ public record SessionParticipant(
           .thenComparing(SessionParticipant::name);
 
   public SessionParticipant withName(String newName) {
+    return withProfile(newName, avatarId);
+  }
+
+  public SessionParticipant withAvatarId(@Nullable String newAvatarId) {
+    return withProfile(name, newAvatarId);
+  }
+
+  public SessionParticipant withProfile(String newName, @Nullable String newAvatarId) {
     return new SessionParticipant(
         id,
         newName,
@@ -37,7 +71,8 @@ public record SessionParticipant(
         joinedAt,
         totalResponseTimeMs,
         lastAnsweredSlideIndex,
-        lastSlideResponseTimeMs);
+        lastSlideResponseTimeMs,
+        newAvatarId);
   }
 
   public SessionParticipant withKicked(boolean kicked) {
@@ -50,7 +85,8 @@ public record SessionParticipant(
         joinedAt,
         totalResponseTimeMs,
         lastAnsweredSlideIndex,
-        lastSlideResponseTimeMs);
+        lastSlideResponseTimeMs,
+        avatarId);
   }
 
   public SessionParticipant withUpdatedAnswerTimingAndScore(
@@ -71,6 +107,7 @@ public record SessionParticipant(
         joinedAt,
         updatedTotalTime,
         slideIndex,
-        elapsedMillis);
+        elapsedMillis,
+        avatarId);
   }
 }

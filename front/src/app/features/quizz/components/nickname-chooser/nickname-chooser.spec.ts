@@ -92,12 +92,12 @@ describe('NicknameChooser', () => {
     fixture.detectChanges()
 
     const compiled = fixture.nativeElement as HTMLElement
-    expect(compiled.textContent).toContain('Modifier mon pseudo')
+    expect(compiled.textContent).toContain('Modifier mon profil')
 
     component['startEditingNickname']()
     fixture.detectChanges()
     expect(component['isEditing']()).toBe(true)
-    expect(compiled.textContent).toContain('Enregistrer le pseudo')
+    expect(compiled.textContent).toContain('Enregistrer le profil')
     expect(compiled.textContent).toContain('Annuler')
 
     component['cancelEditingNickname']()
@@ -106,6 +106,23 @@ describe('NicknameChooser', () => {
 
     patchState(store, { _sessionIsRunning: true })
     fixture.detectChanges()
-    expect(compiled.textContent).not.toContain('Modifier mon pseudo')
+    expect(compiled.textContent).not.toContain('Modifier mon profil')
+  })
+
+  it('should filter avatars by category and allow selecting an avatar', () => {
+    expect(component['filteredAvatars']().length).toBe(32)
+
+    component['selectCategory']('pirates')
+    fixture.detectChanges()
+    expect(component['filteredAvatars']().length).toBe(2)
+
+    component['selectCategory']('jardin')
+    fixture.detectChanges()
+    expect(component['filteredAvatars']().length).toBe(7)
+
+    component['selectAvatar']('jardin-secateur')
+    fixture.detectChanges()
+    expect(component['chosenAvatarId']()).toBe('jardin-secateur')
+    expect(component['chosenAvatarLabel']()).toBe('Sécateur')
   })
 })

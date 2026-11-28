@@ -91,13 +91,30 @@ describe('ActiveSessionPersistence', () => {
     expect(localStorage.getItem('quezap_final_results:session-123')).toBeNull()
   })
 
-  it('should clear session while keeping nickname if present', () => {
-    service.persist({ code: 'ABCD' as SessionCode, nickname: 'PreservedUser' })
+  it('should clear session while keeping nickname and avatar if present', () => {
+    service.persist({
+      code: 'ABCD' as SessionCode,
+      nickname: 'PreservedUser',
+      avatarId: 'animal-loup',
+    })
     service.clearKeepingNickname()
 
     const retrieved = service.retrieve()
     expect(retrieved?.code).toBe('')
     expect(retrieved?.nickname).toBe('PreservedUser')
+    expect(retrieved?.avatarId).toBe('animal-loup')
+    expect(service.getParticipantAvatar()).toBe('animal-loup')
+  })
+
+  it('should persist and clear avatar scoped by sessionId', () => {
+    service.saveParticipationData('session-123', 'token-xyz', 'Player1', 'dino-trex')
+    expect(service.getParticipantAvatar('session-123')).toBe('dino-trex')
+
+    sessionStorage.clear()
+    expect(service.getParticipantAvatar('session-123')).toBe('dino-trex')
+
+    service.clear()
+    expect(service.getParticipantAvatar('session-123')).toBeNull()
   })
 
   it('should clear completely if nickname is absent when clearKeepingNickname is called', () => {

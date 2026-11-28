@@ -10,6 +10,7 @@ import com.quezap.application.ports.sessions.JoinSession.Output;
 import com.quezap.application.ports.sessions.SessionRealtimePublisher;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.domain.models.valueobjects.participations.NicknameModerationResult;
+import com.quezap.domain.models.valueobjects.participations.ParticipantAvatar;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.ports.services.UserNameSanitizer;
@@ -48,6 +49,7 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
                 () -> SessionDomainException.notFound("Invalid session code: " + input.code()));
 
     final var sanitizedName = moderateParticipantName(input.participantName());
+    final var normalizedAvatarId = ParticipantAvatar.normalizeNullable(input.avatarId());
 
     final var existingOpt =
         session.getSessionParticipants().stream()
@@ -60,10 +62,17 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
     final var totalQuestions = session.getTotalSlides();
 
     if (existingOpt.isPresent()) {
-      final var existing = existingOpt.get();
+      var existing = existingOpt.get();
       if (input.existingToken() != null
           && input.existingToken().equals(existing.participationToken())
           && !existing.isKicked()) {
+        if (session.getStartedAt() == null
+            && session.getEndedAt() == null
+            && normalizedAvatarId != null
+            && !normalizedAvatarId.equals(existing.avatarId())) {
+          existing = session.updateLiveParticipantAvatar(existing.id(), normalizedAvatarId);
+          sessionStore.saveAndFlushSession(session);
+        }
         if (session.getEndedAt() == null) {
           final var participants = SessionEventAssembler.buildActiveParticipantViews(session);
           unitOfWork.onCommit(
@@ -71,7 +80,8 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
                   realtimePublisher.publishLobbyState(
                       sessionId, sessionNum, sessionName, totalQuestions, participants));
         }
-        return new Output(sessionId, existing.participationToken(), existing.name());
+        return new Output(
+            sessionId, existing.participationToken(), existing.name(), existing.avatarId());
       }
       if (session.getEndedAt() != null) {
         throw SessionDomainException.badRequest("Cette session est déjà terminée");
@@ -93,7 +103,16 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
     final var token = "ptk_" + UUID.randomUUID();
     final var participant =
         new SessionParticipant(
-            UuidV7.randomUuid(), sanitizedName, 0, token, false, Instant.now(), 0L, 0, 0L);
+            UuidV7.randomUuid(),
+            sanitizedName,
+            0,
+            token,
+            false,
+            Instant.now(),
+            0L,
+            0,
+            0L,
+            normalizedAvatarId);
 
     session.addLiveParticipant(participant);
     sessionStore.saveAndFlushSession(session);
@@ -116,7 +135,7 @@ public final class JoinSessionHandler implements JoinSessionUsecase {
                   sessionId, sessionNum, currentSlide, totalAnswered, totalActive));
     }
 
-    return new Output(sessionId, token, sanitizedName);
+    return new Output(sessionId, token, sanitizedName, normalizedAvatarId);
   }
 
   private String moderateParticipantName(String rawName) {

@@ -8,7 +8,7 @@ import { ServiceError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
 import { ServiceObservable, ServiceState, Tried } from '@quezap/core/types'
 import {
-  MixedQuestion, Participant, ParticipantId, PictureUrl,
+  MixedQuestion, normalizeParticipantAvatarId, Participant, ParticipantId, PictureUrl,
   QuestionId, QuestionType, QuestionWithAnswers, Score,
 } from '@quezap/domain/models'
 
@@ -24,6 +24,7 @@ import {
 
 interface SsePayloadParticipant {
   name: string
+  avatarId?: string | null
   score?: number
 }
 
@@ -379,6 +380,7 @@ export class SessionObserverSseService implements SessionObserverService {
           const participantsList: Participant[] = envelope.payload.participants.map((p, idx) => ({
             id: `018e3a2b-8888-7def-8123-00000000000${idx}` as ParticipantId,
             nickname: p.name,
+            avatarId: normalizeParticipantAvatarId(p.avatarId) ?? null,
             score: (p.score ?? 0) as Score,
           }))
           this._participants.set(participantsList)
@@ -464,6 +466,7 @@ export class SessionObserverSseService implements SessionObserverService {
           leaderboard?: {
             rank: number
             participantName: string
+            avatarId?: string | null
             score: number
             delta?: number
             previousScore?: number
@@ -475,6 +478,7 @@ export class SessionObserverSseService implements SessionObserverService {
           leaderboard: (payload.leaderboard || []).map(l => ({
             rank: l.rank,
             participantName: l.participantName,
+            avatarId: normalizeParticipantAvatarId(l.avatarId) ?? null,
             score: l.score,
             delta: l.delta ?? (l.previousScore !== undefined ? Math.max(0, l.score - l.previousScore) : 0),
             previousScore: l.previousScore !== undefined ? l.previousScore : (l.score - (l.delta ?? 0)),
@@ -501,6 +505,7 @@ export class SessionObserverSseService implements SessionObserverService {
           leaderboard?: {
             rank: number
             participantName: string
+            avatarId?: string | null
             score?: number
             totalScore?: number
             correctAnswers?: number
@@ -509,6 +514,7 @@ export class SessionObserverSseService implements SessionObserverService {
           finalLeaderboard?: {
             rank: number
             participantName: string
+            avatarId?: string | null
             score?: number
             totalScore?: number
             correctAnswers?: number
@@ -550,6 +556,7 @@ export class SessionObserverSseService implements SessionObserverService {
               fullLeaderboard: leaderboardList.map(l => ({
                 rank: l.rank,
                 participantName: l.participantName,
+                avatarId: normalizeParticipantAvatarId(l.avatarId) ?? null,
                 score: l.totalScore ?? l.score ?? 0,
                 correctCount: l.correctCount ?? l.correctAnswers,
               })),

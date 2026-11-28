@@ -270,9 +270,11 @@
         <div class="flex flex-wrap justify-center gap-2.5 p-4 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
           @for (p of participants(); track p.name) {
             <div class="player-card-anim flex items-center gap-2.5 bg-slate-800/90 px-3.5 py-2 rounded-2xl border border-slate-700/80 text-lg font-bold shadow-md transition-all hover:scale-105 group">
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black shadow-inner" [ngClass]="getParticipantColor(p.name)">
-                {{ getInitials(p.name) }}
-              </span>
+              <quizz-participant-icon
+                class="h-9 w-9 shrink-0 rounded-full ring-2 ring-slate-600/80 shadow-inner"
+                [avatarId]="p.avatarId"
+                [nickname]="p.name"
+              />
               <span class="text-white">{{ p.name }}</span>
               <button
                 type="button"
@@ -671,6 +673,11 @@
                 [class.text-slate-300]="i > 2">
                 {{ i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + entry.rank)) }}
               </span>
+              <quizz-participant-icon
+                class="h-12 w-12 shrink-0 rounded-full ring-2 ring-white/20 shadow-md"
+                [avatarId]="entry.avatarId"
+                [nickname]="entry.participantName"
+              />
               <div>
                 <span class="text-2xl font-black text-white block">{{ entry.participantName }}</span>
                 @if (entry.streak > 1) {
@@ -774,6 +781,11 @@
             <span class="podium-medal block">🥈</span>
             @if (leaderboard().length >= 2) {
               @if (podiumStep() >= 2) {
+                <quizz-participant-icon
+                  class="mx-auto my-1.5 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-3 ring-slate-200/80 shadow-lg"
+                  [avatarId]="leaderboard()[1].avatarId"
+                  [nickname]="leaderboard()[1].name"
+                />
                 <p class="podium-name font-black text-white leading-none">{{ leaderboard()[1].name }}</p>
                 <p class="text-slate-200 font-extrabold text-lg mt-1">{{ leaderboard()[1].score }} pts</p>
               } @else {
@@ -797,6 +809,11 @@
             <span class="podium-medal podium-medal-first block">👑</span>
             @if (leaderboard().length >= 1) {
               @if (podiumStep() >= 3) {
+                <quizz-participant-icon
+                  class="mx-auto my-1.5 block h-16 w-16 md:h-20 md:w-20 rounded-full ring-4 ring-amber-950/30 shadow-xl"
+                  [avatarId]="leaderboard()[0].avatarId"
+                  [nickname]="leaderboard()[0].name"
+                />
                 <p class="podium-name podium-name-first font-black text-slate-950 leading-none">{{ leaderboard()[0].name }}</p>
                 <p class="text-amber-950 font-black text-2xl mt-1">{{ leaderboard()[0].score }} pts</p>
               } @else {
@@ -820,6 +837,11 @@
             <span class="podium-medal block">🥉</span>
             @if (leaderboard().length >= 3) {
               @if (podiumStep() >= 1) {
+                <quizz-participant-icon
+                  class="mx-auto my-1.5 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-3 ring-amber-200/70 shadow-lg"
+                  [avatarId]="leaderboard()[2].avatarId"
+                  [nickname]="leaderboard()[2].name"
+                />
                 <p class="podium-name font-black text-white leading-none">{{ leaderboard()[2].name }}</p>
                 <p class="text-amber-200 font-extrabold text-lg mt-1">{{ leaderboard()[2].score }} pts</p>
               } @else {
@@ -840,14 +862,28 @@
         <div class="flex items-center justify-center gap-3 my-1 max-w-2xl mx-auto w-full shrink-0">
           @if (top5Entries().length >= 4) {
             <div class="flex-1 flex items-center justify-between bg-slate-900/80 px-4 py-1.5 rounded-2xl border border-slate-700/70 shadow-md">
-              <span class="text-sm md:text-base font-bold text-slate-300">#4 {{ top5Entries()[3].name }}</span>
-              <span class="text-sm md:text-base font-black text-indigo-400 font-mono">{{ top5Entries()[3].score }} pts</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <quizz-participant-icon
+                  class="h-7 w-7 shrink-0"
+                  [avatarId]="top5Entries()[3].avatarId"
+                  [nickname]="top5Entries()[3].name"
+                />
+                <span class="text-sm md:text-base font-bold text-slate-300 truncate">#4 {{ top5Entries()[3].name }}</span>
+              </div>
+              <span class="text-sm md:text-base font-black text-indigo-400 font-mono shrink-0 ml-2">{{ top5Entries()[3].score }} pts</span>
             </div>
           }
           @if (top5Entries().length >= 5) {
             <div class="flex-1 flex items-center justify-between bg-slate-900/80 px-4 py-1.5 rounded-2xl border border-slate-700/70 shadow-md">
-              <span class="text-sm md:text-base font-bold text-slate-300">#5 {{ top5Entries()[4].name }}</span>
-              <span class="text-sm md:text-base font-black text-indigo-400 font-mono">{{ top5Entries()[4].score }} pts</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <quizz-participant-icon
+                  class="h-7 w-7 shrink-0"
+                  [avatarId]="top5Entries()[4].avatarId"
+                  [nickname]="top5Entries()[4].name"
+                />
+                <span class="text-sm md:text-base font-bold text-slate-300 truncate">#5 {{ top5Entries()[4].name }}</span>
+              </div>
+              <span class="text-sm md:text-base font-black text-indigo-400 font-mono shrink-0 ml-2">{{ top5Entries()[4].score }} pts</span>
             </div>
           }
         </div>

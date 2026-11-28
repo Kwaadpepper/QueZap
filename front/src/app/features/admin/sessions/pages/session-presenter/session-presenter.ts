@@ -16,6 +16,7 @@ import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
 import { isFailure, isSuccess } from '@quezap/core/types'
 import { formatSessionCode } from '@quezap/domain/models'
+import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 
 import {
   QuestionIcon,
@@ -28,6 +29,7 @@ export type PresenterStage = 'LOBBY' | 'SYNCING' | 'QUESTION' | 'REVEAL' | 'LEAD
 export interface IntermediateLeaderboardEntry {
   rank: number
   participantName: string
+  avatarId?: string | null
   score: number
   delta: number
   streak: number
@@ -52,12 +54,14 @@ interface QuestionPresenterModel {
 
 interface LeaderboardItem {
   name: string
+  avatarId?: string | null
   score: number
 }
 
 // SSE interfaces
 interface SseParticipant {
   name: string
+  avatarId?: string | null
 }
 
 interface SseAnswer {
@@ -111,7 +115,7 @@ interface SseEnvelope {
   selector: 'quizz-session-presenter',
   templateUrl: './session-presenter.html',
   styleUrls: ['./session-presenter.css'],
-  imports: [NgClass, RouterLink, QRCodeComponent, QuestionIcon, Image],
+  imports: [NgClass, RouterLink, QRCodeComponent, QuestionIcon, Image, ParticipantIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SessionPresenter implements OnInit, OnDestroy {
@@ -328,7 +332,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
     return `${origin}/quizz/join/${code}`
   })
 
-  protected readonly participants = signal<{ name: string }[]>([])
+  protected readonly participants = signal<{ name: string, avatarId?: string | null }[]>([])
 
   protected readonly currentQuestionIndex = signal(0)
   protected readonly totalQuestions = signal(1)
@@ -429,7 +433,9 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.sessionCode.set(session.code || '')
       this.sessionName.set(session.name || '')
       if (session.participants && session.participants.length > 0) {
-        this.participants.set(session.participants.map(p => ({ name: p.name || '' })))
+        this.participants.set(
+          session.participants.map(p => ({ name: p.name || '', avatarId: p.avatarId ?? null })),
+        )
       }
       if (!isUuid && session.id) {
         if (this.eventSource) {
@@ -846,7 +852,12 @@ export class SessionPresenter implements OnInit, OnDestroy {
     switch (envelope.type) {
       case 'LOBBY_STATE':
         if (envelope.payload?.participants) {
-          this.participants.set(envelope.payload.participants.map((p: SseParticipant) => ({ name: p.name })))
+          this.participants.set(
+            envelope.payload.participants.map((p: SseParticipant) => ({
+              name: p.name,
+              avatarId: p.avatarId ?? null,
+            })),
+          )
         }
         break
       case 'SESSION_STARTED':
@@ -1001,7 +1012,12 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.pausedByJoinOverlay.set(false)
         this.stage.set('PODIUM')
         const payload = envelope.payload as {
-          finalLeaderboard?: { participantName: string, score: number }[]
+          finalLeaderboard?: {
+            participantName: string
+            avatarId?: string | null
+            score?: number
+            totalScore?: number
+          }[]
           metrics?: { totalParticipants: number, averageScore: number, globalSuccessRate: number }
         } | undefined
         if (payload?.metrics) {
@@ -1014,7 +1030,11 @@ export class SessionPresenter implements OnInit, OnDestroy {
             const key = (item.participantName || '').trim().toLowerCase()
             if (key && !seen.has(key)) {
               seen.add(key)
-              cleanLeaderboard.push({ name: item.participantName || '', score: item.score || 0 })
+              cleanLeaderboard.push({
+                name: item.participantName || '',
+                avatarId: item.avatarId ?? null,
+                score: item.totalScore ?? item.score ?? 0,
+              })
             }
           }
           this.leaderboard.set(cleanLeaderboard)
@@ -1039,7 +1059,11 @@ export class SessionPresenter implements OnInit, OnDestroy {
         const key = (item.participantName || '').trim().toLowerCase()
         if (key && !seen.has(key)) {
           seen.add(key)
-          cleanLeaderboard.push({ name: item.participantName || '', score: item.score || 0 })
+          cleanLeaderboard.push({
+            name: item.participantName || '',
+            avatarId: item.avatarId ?? null,
+            score: item.score ?? 0,
+          })
         }
       }
       this.leaderboard.set(cleanLeaderboard)

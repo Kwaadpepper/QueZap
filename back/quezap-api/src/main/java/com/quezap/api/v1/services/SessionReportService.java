@@ -78,7 +78,12 @@ public class SessionReportService {
             .map(
                 e ->
                     new LeaderboardEntryDto(
-                        e.rank(), e.participantName(), e.score(), e.delta(), e.streak()))
+                        e.rank(),
+                        e.participantName(),
+                        e.score(),
+                        e.delta(),
+                        e.streak(),
+                        e.avatarId()))
             .toList();
     return new LeaderboardResponseDto(view.sessionId(), view.currentSlideIndex(), entries);
   }
@@ -94,7 +99,8 @@ public class SessionReportService {
                         p.totalScore(),
                         p.correctCount(),
                         p.totalQuestions(),
-                        p.accuracyRate()))
+                        p.accuracyRate(),
+                        p.avatarId()))
             .toList();
 
     final var questions =

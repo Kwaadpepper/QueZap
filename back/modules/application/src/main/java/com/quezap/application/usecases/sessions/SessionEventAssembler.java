@@ -106,7 +106,7 @@ public final class SessionEventAssembler {
   public static List<ParticipantView> buildActiveParticipantViews(Session session) {
     return session.getSessionParticipants().stream()
         .filter(p -> !p.isKicked())
-        .map(p -> new ParticipantView(p.name(), p.joinedAt()))
+        .map(p -> new ParticipantView(p.name(), p.joinedAt(), p.avatarId()))
         .toList();
   }
 

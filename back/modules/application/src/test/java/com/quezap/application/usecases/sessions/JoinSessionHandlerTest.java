@@ -158,4 +158,42 @@ class JoinSessionHandlerTest {
                 assertThat(((SessionDomainException) ex).category())
                     .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST));
   }
+
+  @Test
+  void shouldPersistNormalizedAvatarAndUpdateOnLobbyRejoin() {
+    final var session = sessionWithParticipants(List.of());
+    when(sessionStore.findSessionByNumber(12345678L)).thenReturn(Optional.of(session));
+
+    final var joined =
+        handler.handle(
+            new Input("12345678", "Lucas", null, "  ANIMAL-LOUP "),
+            Mockito.mock(UnitOfWorkEvents.class));
+    assertThat(joined.avatarId()).isEqualTo("animal-loup");
+    assertThat(session.getSessionParticipants()).hasSize(1);
+    assertThat(session.getSessionParticipants().get(0).avatarId()).isEqualTo("animal-loup");
+
+    final var rejoined =
+        handler.handle(
+            new Input("12345678", "Lucas", joined.participationToken(), "dino-trex"),
+            Mockito.mock(UnitOfWorkEvents.class));
+    assertThat(rejoined.avatarId()).isEqualTo("dino-trex");
+    assertThat(session.getSessionParticipants().get(0).avatarId()).isEqualTo("dino-trex");
+  }
+
+  @Test
+  void shouldRejectInvalidAvatarId() {
+    final var session = sessionWithParticipants(List.of());
+    when(sessionStore.findSessionByNumber(12345678L)).thenReturn(Optional.of(session));
+
+    assertThatThrownBy(
+            () ->
+                handler.handle(
+                    new Input("12345678", "Lucas", null, "../invalid-avatar"),
+                    Mockito.mock(UnitOfWorkEvents.class)))
+        .isInstanceOf(SessionDomainException.class)
+        .satisfies(
+            ex ->
+                assertThat(((SessionDomainException) ex).category())
+                    .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST));
+  }
 }

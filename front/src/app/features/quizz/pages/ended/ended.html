@@ -31,9 +31,18 @@
       <span class="text-xs uppercase tracking-widest font-black text-amber-600 dark:text-amber-400">Partie terminée</span>
     }
 
-    <h1 class="text-3xl sm:text-4xl font-black tracking-[0.08em] text-slate-900 dark:text-white mt-1">
-      Bravo, {{ nickname() }} !
-    </h1>
+    <div class="mt-2 flex items-center justify-center gap-3">
+      @if (avatarId()) {
+        <quizz-participant-icon
+          class="h-12 w-12 shrink-0 rounded-full ring-2 ring-indigo-500/40 shadow-md"
+          [avatarId]="avatarId()"
+          [nickname]="nickname()"
+        />
+      }
+      <h1 class="text-3xl sm:text-4xl font-black tracking-[0.08em] text-slate-900 dark:text-white">
+        Bravo, {{ nickname() }} !
+      </h1>
+    </div>
 
     @if (res === null && isLoadingResults()) {
       <div class="my-6 flex flex-col items-center gap-3">
@@ -131,6 +140,11 @@
                   >
                     {{ entry.rank }}
                   </span>
+                  <quizz-participant-icon
+                    class="h-7 w-7 shrink-0"
+                    [avatarId]="entry.avatarId"
+                    [nickname]="entry.participantName"
+                  />
                   <span class="truncate text-slate-800 dark:text-slate-100">
                     {{ entry.participantName }}
                     @if (isMe) {

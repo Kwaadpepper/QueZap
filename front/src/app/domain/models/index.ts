@@ -1,6 +1,7 @@
 export * from './auth-tokens'
 export * from './authenticated-user'
 export * from './participant'
+export * from './participant-avatar'
 export * from './questions'
 export * from './quezap'
 export * from './session'

@@ -20,7 +20,8 @@ import { ExpiredError } from '@quezap/core/errors/expired-error'
 import { isFailure } from '@quezap/core/types'
 import {
   MixedQuestion,
-  Participant, ParticipantId, QuestionWithAnswers, Score, Session, SessionCode,
+  normalizeParticipantAvatarId,
+  Participant, ParticipantAvatarId, ParticipantId, QuestionWithAnswers, Score, Session, SessionCode,
   sessionHasStarted, sessionMayStart,
 } from '@quezap/domain/models'
 
@@ -42,6 +43,7 @@ interface ActiveSessionState {
     value: string | undefined
     remembered: boolean
   }> | undefined
+  _avatarId: ParticipantAvatarId | undefined
   _sessionIsLoaded: boolean
   _sessionIsRunning: boolean
   _participants: Participant[]
@@ -56,6 +58,7 @@ const initialState: ActiveSessionState = {
   _session: undefined,
   question: undefined,
   _nickname: undefined,
+  _avatarId: undefined,
   _sessionIsLoaded: false,
   _sessionIsRunning: false,
   _participants: [],
@@ -71,6 +74,7 @@ export const ActiveSessionStore = signalStore(
   withComputed((store, sessionPersistence = inject(ActiveSessionPersistence)) => ({
     session: computed(() => store._session?.()),
     nickname: computed(() => store._nickname?.()),
+    avatarId: computed(() => store._avatarId()),
     restorationComplete: computed(() => store._sessionIsLoaded()),
     participants: computed(() => store._participants()),
     sessionHasStarted: computed(() => {
@@ -164,6 +168,7 @@ export const ActiveSessionStore = signalStore(
             ...(isSwitchingSession
               ? {
                   _nickname: undefined,
+                  _avatarId: undefined,
                   _participants: [],
                   question: undefined,
                   lastReveal: undefined,
@@ -187,8 +192,13 @@ export const ActiveSessionStore = signalStore(
       )
     },
 
-    chooseNickname: (nickname: string, remember: boolean): Observable<void | ForbidenError | ValidationError> => {
-      return sessionApi.chooseNickname(nickname).pipe(
+    chooseNickname: (
+      nickname: string,
+      remember: boolean,
+      avatarId?: ParticipantAvatarId,
+    ): Observable<void | ForbidenError | ValidationError> => {
+      const normalizedAvatar = normalizeParticipantAvatarId(avatarId)
+      return sessionApi.chooseNickname(nickname, normalizedAvatar).pipe(
         concatMap((response) => {
           if (isFailure(response)) {
             patchState(store, { _nickname: undefined })
@@ -200,7 +210,10 @@ export const ActiveSessionStore = signalStore(
               return of(response.error)
             }
 
-            activeSessionPersistence.persistNickname(remember ? nickname : undefined)
+            activeSessionPersistence.persistProfile(
+              remember ? nickname : undefined,
+              remember ? normalizedAvatar : undefined,
+            )
 
             return throwError(() => response.error)
           }
@@ -208,22 +221,32 @@ export const ActiveSessionStore = signalStore(
           const canonicalName = (typeof response.result === 'string' && response.result.trim())
             ? response.result.trim()
             : nickname.trim()
+          const resolvedAvatar = normalizedAvatar ?? activeSessionPersistence.getParticipantAvatar() ?? undefined
           const normalizedKey = canonicalName.toLowerCase()
 
-          activeSessionPersistence.persistNickname(remember ? canonicalName : undefined)
+          activeSessionPersistence.persistProfile(
+            remember ? canonicalName : undefined,
+            remember ? resolvedAvatar : undefined,
+          )
 
           patchState(store, state => ({
             _nickname: signalState({
               value: canonicalName,
               remembered: remember,
             }),
+            _avatarId: resolvedAvatar,
             _participants: state._participants.some(p => p.nickname.trim().toLowerCase() === normalizedKey)
-              ? state._participants
+              ? state._participants.map(p =>
+                  p.nickname.trim().toLowerCase() === normalizedKey
+                    ? { ...p, avatarId: resolvedAvatar ?? p.avatarId ?? null }
+                    : p,
+                )
               : [
                   ...state._participants,
                   {
                     id: '018e3a2b-8888-7def-8123-000000000000' as ParticipantId,
                     nickname: canonicalName,
+                    avatarId: resolvedAvatar ?? null,
                     score: 0 as Score,
                   },
                 ],
@@ -239,19 +262,24 @@ export const ActiveSessionStore = signalStore(
         catchError((err) => {
           patchState(store, { _nickname: undefined })
 
-          activeSessionPersistence.persistNickname()
+          activeSessionPersistence.persistProfile()
 
           return throwError(() => err)
         }),
       )
     },
 
-    renameNickname: (nickname: string, remember: boolean): Observable<void | ForbidenError | ValidationError> => {
+    renameNickname: (
+      nickname: string,
+      remember: boolean,
+      avatarId?: ParticipantAvatarId,
+    ): Observable<void | ForbidenError | ValidationError> => {
       if (!sessionApi.renameNickname) {
         return of(new ForbidenError('Modification du pseudo non disponible.'))
       }
       const previousName = store._nickname?.()?.value()?.trim()
-      return sessionApi.renameNickname(nickname).pipe(
+      const normalizedAvatar = normalizeParticipantAvatarId(avatarId) ?? store._avatarId()
+      return sessionApi.renameNickname(nickname, normalizedAvatar).pipe(
         concatMap((response) => {
           if (isFailure(response)) {
             if (response.error instanceof ValidationError) {
@@ -267,7 +295,10 @@ export const ActiveSessionStore = signalStore(
           const previousKey = previousName?.toLowerCase()
           const nextKey = canonicalName.toLowerCase()
 
-          activeSessionPersistence.persistNickname(remember ? canonicalName : undefined)
+          activeSessionPersistence.persistProfile(
+            remember ? canonicalName : undefined,
+            remember ? normalizedAvatar : undefined,
+          )
 
           patchState(store, (state) => {
             const withoutPrevious = previousKey
@@ -281,13 +312,19 @@ export const ActiveSessionStore = signalStore(
                 value: canonicalName,
                 remembered: remember,
               }),
+              _avatarId: normalizedAvatar,
               _participants: alreadyPresent
-                ? withoutPrevious
+                ? withoutPrevious.map(p =>
+                    p.nickname.trim().toLowerCase() === nextKey
+                      ? { ...p, avatarId: normalizedAvatar ?? p.avatarId ?? null }
+                      : p,
+                  )
                 : [
                     ...withoutPrevious,
                     {
                       id: '018e3a2b-8888-7def-8123-000000000000' as ParticipantId,
                       nickname: canonicalName,
+                      avatarId: normalizedAvatar ?? null,
                       score: 0 as Score,
                     },
                   ],
@@ -506,7 +543,11 @@ export const ActiveSessionStore = signalStore(
       }
 
       const rememberedNickname = data.nickname?.trim()
+      const rememberedAvatar = normalizeParticipantAvatarId(data.avatarId)
       const activeNickname = rememberedNickname || activeSessionPersistence.getParticipantName(data.sessionId)?.trim()
+      const activeAvatar = rememberedAvatar
+        ?? activeSessionPersistence.getParticipantAvatar(data.sessionId)
+        ?? undefined
 
       patchState(store, { ...initialState })
 
@@ -522,7 +563,7 @@ export const ActiveSessionStore = signalStore(
               return of(void 0)
             }
             if (activeNickname) {
-              return store.chooseNickname(activeNickname, Boolean(rememberedNickname)).pipe(
+              return store.chooseNickname(activeNickname, Boolean(rememberedNickname), activeAvatar).pipe(
                 catchError(() => of(void 0)),
               )
             }

@@ -36,7 +36,18 @@ public class SessionReportApplicationService {
       int totalScore,
       int correctCount,
       int totalQuestions,
-      double accuracyRate) {}
+      double accuracyRate,
+      @Nullable String avatarId) {
+    public ParticipantReportView(
+        int rank,
+        String participantName,
+        int totalScore,
+        int correctCount,
+        int totalQuestions,
+        double accuracyRate) {
+      this(rank, participantName, totalScore, correctCount, totalQuestions, accuracyRate, null);
+    }
+  }
 
   public record AnswerStatView(
       int answerIndex, String label, boolean isCorrect, int count, double percentage) {}
@@ -240,7 +251,8 @@ public class SessionReportApplicationService {
               p.score(),
               correctCount,
               totalQuestions,
-              Math.round(accuracyRate * 10.0) / 10.0));
+              Math.round(accuracyRate * 10.0) / 10.0,
+              p.avatarId()));
     }
 
     final var averageScore =

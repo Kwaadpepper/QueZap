@@ -718,7 +718,25 @@ public class Session extends AggregateRoot<SessionId> {
     sessionParticipants.add(participant);
   }
 
+  public SessionParticipant updateLiveParticipantAvatar(
+      UUID participantId, @Nullable String avatarId) {
+    for (var i = 0; i < sessionParticipants.size(); i++) {
+      final var p = sessionParticipants.get(i);
+      if (p.id().equals(participantId)) {
+        final var updated = p.withAvatarId(avatarId);
+        sessionParticipants.set(i, updated);
+        return updated;
+      }
+    }
+    throw SessionDomainException.notFound("Participant not found");
+  }
+
   public SessionParticipant renameParticipant(@Nullable String participationToken, String newName) {
+    return renameParticipant(participationToken, newName, null);
+  }
+
+  public SessionParticipant renameParticipant(
+      @Nullable String participationToken, String newName, @Nullable String newAvatarId) {
     if (endedAt != null) {
       throw SessionDomainException.badRequest("Cette session est déjà terminée");
     }
@@ -756,7 +774,8 @@ public class Session extends AggregateRoot<SessionId> {
       }
     }
 
-    final var renamed = current.withName(newName);
+    final var effectiveAvatarId = newAvatarId != null ? newAvatarId : current.avatarId();
+    final var renamed = current.withProfile(newName, effectiveAvatarId);
     sessionParticipants.set(participantIndex, renamed);
     return renamed;
   }
@@ -896,7 +915,8 @@ public class Session extends AggregateRoot<SessionId> {
       }
 
       entries.add(
-          new SessionLeaderboardEntry(rank++, p.name(), p.score(), delta, streak, correctCount));
+          new SessionLeaderboardEntry(
+              rank++, p.name(), p.score(), delta, streak, correctCount, p.avatarId()));
     }
     return entries;
   }
@@ -962,7 +982,8 @@ public class Session extends AggregateRoot<SessionId> {
               stats.visibleScore(),
               0,
               stats.streak(),
-              stats.correctCount()));
+              stats.correctCount(),
+              stats.participant().avatarId()));
     }
     return entries;
   }

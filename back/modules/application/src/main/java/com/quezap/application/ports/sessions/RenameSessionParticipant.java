@@ -9,10 +9,23 @@ import com.quezap.lib.ddd.usecases.UsecaseOutput;
 import org.jspecify.annotations.Nullable;
 
 public interface RenameSessionParticipant {
-  record Input(UUID sessionId, @Nullable String participationToken, String newParticipantName)
-      implements UsecaseInput {}
+  record Input(
+      UUID sessionId,
+      @Nullable String participationToken,
+      String newParticipantName,
+      @Nullable String avatarId)
+      implements UsecaseInput {
+    public Input(UUID sessionId, @Nullable String participationToken, String newParticipantName) {
+      this(sessionId, participationToken, newParticipantName, null);
+    }
+  }
 
-  record Output(UUID sessionId, String participantName) implements UsecaseOutput {}
+  record Output(UUID sessionId, String participantName, @Nullable String avatarId)
+      implements UsecaseOutput {
+    public Output(UUID sessionId, String participantName) {
+      this(sessionId, participantName, null);
+    }
+  }
 
   interface RenameSessionParticipantUsecase extends UsecaseHandler<Input, Output> {}
 }

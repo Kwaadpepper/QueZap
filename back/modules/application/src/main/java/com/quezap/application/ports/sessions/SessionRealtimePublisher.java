@@ -10,7 +10,11 @@ import org.jspecify.annotations.Nullable;
 
 public interface SessionRealtimePublisher {
 
-  record ParticipantView(String name, Instant joinedAt) {}
+  record ParticipantView(String name, Instant joinedAt, @Nullable String avatarId) {
+    public ParticipantView(String name, Instant joinedAt) {
+      this(name, joinedAt, null);
+    }
+  }
 
   record SafeOptionView(int index, @Nullable String label, @Nullable String pictureUrl) {}
 

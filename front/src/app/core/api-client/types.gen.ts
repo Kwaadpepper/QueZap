@@ -133,12 +133,14 @@ export type AnswerSubmittedDto = {
 export type JoinSessionRequest = {
     code: string;
     participantName: string;
+    avatarId?: string;
 };
 
 export type JoinSessionResponseDto = {
     sessionId?: string;
     participationToken?: string;
     participantName?: string;
+    avatarId?: string;
 };
 
 export type CreateQuezapRequest = {
@@ -246,11 +248,13 @@ export type RenameThemeRequest = {
 
 export type RenameParticipantRequest = {
     participantName: string;
+    avatarId?: string;
 };
 
 export type RenameParticipantResponseDto = {
     sessionId?: string;
     participantName?: string;
+    avatarId?: string;
 };
 
 export type PaginationDto = {
@@ -331,6 +335,7 @@ export type PageOfDtoSessionDetailDto = {
 export type ParticipantDto = {
     name?: string;
     joinedAt?: string;
+    avatarId?: string;
 };
 
 export type SessionDetailDto = {
@@ -359,6 +364,7 @@ export type LeaderboardEntryDto = {
     score?: number;
     delta?: number;
     streak?: number;
+    avatarId?: string;
 };
 
 export type LeaderboardResponseDto = {
@@ -392,6 +398,7 @@ export type SessionParticipantReportDto = {
     correctCount?: number;
     totalQuestions?: number;
     accuracyRate?: number;
+    avatarId?: string;
 };
 
 export type SessionReportDto = {

@@ -330,6 +330,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
       final var existing = existingById.get(p.id());
       if (existing != null) {
         existing.setName(p.name());
+        existing.setAvatarId(p.avatarId());
         existing.setScore(p.score());
         existing.setIsKicked(p.isKicked());
         existing.setTotalResponseTimeMs(p.totalResponseTimeMs());
@@ -345,6 +346,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
                 p.participationToken(),
                 p.isKicked(),
                 p.joinedAt());
+        created.setAvatarId(p.avatarId());
         created.setTotalResponseTimeMs(p.totalResponseTimeMs());
         created.setLastAnsweredSlideIndex(p.lastAnsweredSlideIndex());
         created.setLastSlideResponseTimeMs(p.lastSlideResponseTimeMs());
@@ -485,7 +487,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
         p.getJoinedAt(),
         p.getTotalResponseTimeMs(),
         p.getLastAnsweredSlideIndex(),
-        p.getLastSlideResponseTimeMs());
+        p.getLastSlideResponseTimeMs(),
+        p.getAvatarId());
   }
 
   private static SessionAnswerRecord toAnswerDomain(SessionAnswerJpaEntity a) {
