@@ -628,6 +628,10 @@ export const zKickParticipantPath = z.object({
     name: z.string()
 });
 
+export const zKickParticipantQuery = z.object({
+    banNickname: z.boolean().optional().default(false)
+});
+
 /**
  * No Content
  */

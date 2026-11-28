@@ -182,3 +182,69 @@
 .player-card-anim {
   animation: pop-in 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
+
+.kick-ban-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 0.75rem;
+  min-block-size: 44px;
+}
+
+.kick-ban-checkbox {
+  --checkbox-size: 1.25em;
+  --checkbox-icon-size: 0.75em;
+  --icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+
+  display: inline-grid;
+  flex-shrink: 0;
+  border: 2px solid #f87171;
+  border-radius: 0.375rem;
+  margin: 0;
+  appearance: none;
+  aspect-ratio: 1;
+  background-color: transparent;
+  cursor: pointer;
+  inline-size: var(--checkbox-size);
+  place-content: center;
+}
+
+.kick-ban-checkbox::before {
+  aspect-ratio: 1;
+  background-color: #fff;
+  content: '';
+  inline-size: var(--checkbox-icon-size);
+  mask: var(--icon-check) no-repeat center / contain;
+  scale: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kick-ban-checkbox::before {
+    transition: scale 150ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .kick-ban-checkbox::before {
+    background-color: CanvasText;
+  }
+}
+
+.kick-ban-checkbox:checked {
+  border-color: #ef4444;
+  background-color: #dc2626;
+}
+
+.kick-ban-checkbox:checked::before {
+  scale: 1;
+}
+
+.kick-ban-checkbox:focus-visible {
+  outline: 2px solid #fca5a5;
+  outline-offset: 2px;
+}
+
+.kick-ban-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

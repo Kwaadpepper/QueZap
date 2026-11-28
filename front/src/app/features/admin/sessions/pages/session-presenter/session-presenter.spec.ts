@@ -295,8 +295,31 @@ describe('SessionPresenter', () => {
 
     component['requestKick']('BadPlayer')
     component['confirmKick']()
-    expect(mockSessionService.kickParticipant).toHaveBeenCalledWith(expect.any(String), 'BadPlayer')
+    expect(mockSessionService.kickParticipant).toHaveBeenCalledWith(expect.any(String), 'BadPlayer', false)
     expect(component['playerToKick']()).toBeNull()
+    expect(component['banNicknameOnKick']()).toBe(false)
+  })
+
+  it('should permanently ban nickname when the ban option is checked on kick', () => {
+    mockSessionService.kickParticipant.mockClear()
+    mockMessageService.add.mockClear()
+
+    component['requestKick']('Troll42')
+    expect(component['banNicknameOnKick']()).toBe(false)
+
+    component['onBanNicknameChange']({ target: { checked: true } } as unknown as Event)
+    expect(component['banNicknameOnKick']()).toBe(true)
+
+    component['confirmKick']()
+    expect(mockSessionService.kickParticipant).toHaveBeenCalledWith(expect.any(String), 'Troll42', true)
+    expect(component['playerToKick']()).toBeNull()
+    expect(component['banNicknameOnKick']()).toBe(false)
+    expect(mockMessageService.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'info',
+        summary: 'Pseudo banni définitivement',
+      }),
+    )
   })
 
   it('should allow returning to REVEAL view from LEADERBOARD view', () => {

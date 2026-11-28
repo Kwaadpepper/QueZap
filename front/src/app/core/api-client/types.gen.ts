@@ -752,7 +752,9 @@ export type KickParticipantData = {
         id: string;
         name: string;
     };
-    query?: never;
+    query?: {
+        banNickname?: boolean;
+    };
     url: '/apiv1/sessions/{id}/participants/{name}/kick';
 };
 

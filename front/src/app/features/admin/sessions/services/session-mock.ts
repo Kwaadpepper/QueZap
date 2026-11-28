@@ -153,7 +153,7 @@ export class SessionMockService implements SessionService {
     })
   }
 
-  kickParticipant(_sessionId: string, _name: string): ServiceOutput<void> {
+  kickParticipant(_sessionId: string, _name: string, _banNickname = false): ServiceOutput<void> {
     return of({ kind: 'success' as const, result: undefined })
   }
 

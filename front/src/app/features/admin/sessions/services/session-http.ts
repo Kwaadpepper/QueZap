@@ -339,9 +339,12 @@ export class SessionHttpService implements SessionService {
     )
   }
 
-  kickParticipant(sessionId: string, name: string): ServiceOutput<void> {
+  kickParticipant(sessionId: string, name: string, banNickname = false): ServiceOutput<void> {
     return from(
-      sdkKickParticipant({ path: { id: sessionId, name } }),
+      sdkKickParticipant({
+        path: { id: sessionId, name },
+        ...(banNickname ? { query: { banNickname: true } } : {}),
+      }),
     ).pipe(
       map(({ error }) => {
         if (error) {

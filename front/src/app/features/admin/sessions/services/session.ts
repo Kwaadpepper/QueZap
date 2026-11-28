@@ -30,7 +30,7 @@ export interface SessionService {
   getScores(id: string): ServiceOutput<LeaderboardResponseDto>
   getSessionReport(id: string): ServiceOutput<SessionReportDto>
   exportCsv(id: string): ServiceOutput<Blob>
-  kickParticipant(sessionId: string, name: string): ServiceOutput<void>
+  kickParticipant(sessionId: string, name: string, banNickname?: boolean): ServiceOutput<void>
   pauseSession(id: string, paused: boolean, showJoinCode?: boolean): ServiceOutput<SessionPauseResponseDto>
   updateSettings(id: string, settings: SessionSettingsRequestDto): ServiceOutput<SessionSettingsResponseDto>
 }

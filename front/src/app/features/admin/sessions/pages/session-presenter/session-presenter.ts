@@ -1161,29 +1161,49 @@ export class SessionPresenter implements OnInit, OnDestroy {
   }
 
   protected readonly playerToKick = signal<string | null>(null)
+  protected readonly banNicknameOnKick = signal(false)
 
   protected requestKick(name: string): void {
+    this.banNicknameOnKick.set(false)
     this.playerToKick.set(name)
   }
 
   protected cancelKick(): void {
     this.playerToKick.set(null)
+    this.banNicknameOnKick.set(false)
+  }
+
+  protected onBanNicknameChange(event: Event): void {
+    const target = event.target as HTMLInputElement | null
+    this.banNicknameOnKick.set(Boolean(target?.checked))
   }
 
   protected confirmKick(): void {
     const name = this.playerToKick()
+    const banNickname = this.banNicknameOnKick()
     if (name) {
-      this.kick(name)
+      this.kick(name, banNickname)
       this.playerToKick.set(null)
+      this.banNicknameOnKick.set(false)
     }
   }
 
-  protected kick(name: string): void {
-    this.sessionService.kickParticipant(this.sessionId(), name)
+  protected kick(name: string, banNickname = false): void {
+    this.sessionService.kickParticipant(this.sessionId(), name, banNickname)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((output) => {
         if (isFailure(output)) {
           this.handleCommandFailure(output.error, 'Impossible d’exclure le participant')
+          return
+        }
+
+        if (banNickname) {
+          this.messageService?.add({
+            severity: 'info',
+            summary: 'Pseudo banni définitivement',
+            detail: `« ${name} » et ses variantes ne pourront plus être utilisés.`,
+            life: 4000,
+          })
         }
       })
   }
