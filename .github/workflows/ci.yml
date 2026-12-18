@@ -36,6 +36,9 @@ jobs:
         with:
           gradle-home-cache-cleanup: true
 
+      - name: Install WebP tools (cwebp)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends webp
+
       - name: Verify backend quality, tests, and AOT
         run: ./gradlew spotlessCheck checkstyleMain checkstyleTest test :quezap-api:processAot :quezap-api:compileAotTestJava -Pnullaway=true
 
