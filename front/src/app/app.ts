@@ -12,11 +12,11 @@ import {
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { DividerModule } from '@openng/optimus-ui/divider'
 import { DrawerModule } from '@openng/optimus-ui/drawer'
-import { ImageModule } from '@openng/optimus-ui/image'
 import { Toast } from '@openng/optimus-ui/toast'
 
 import { Config } from '@quezap/core/services/config/config'
 import { LoadingStatus } from '@quezap/core/services/loading/loading-status'
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 
 import { LayoutSettings } from './core/services/layout/layout-settings'
 import { LogoutButton } from './features/auth/components/logout-button/logout-button'
@@ -33,7 +33,7 @@ import { AuthenticatedUserStore } from './shared/stores/authenticated-user'
   imports: [
     RouterOutlet,
     RouterModule,
-    ImageModule,
+    BrandLogo,
     Debugbar,
     LoadingBar,
     Toast,

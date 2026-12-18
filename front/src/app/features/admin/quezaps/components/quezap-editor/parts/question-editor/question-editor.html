@@ -30,7 +30,7 @@
       } @else if (question().picture) {
         <div class="relative inline-block max-w-full">
           <img
-            alt="Question Image"
+            alt="Image de la question"
             class="max-h-[30dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-64"
             [src]="question().picture"
           />
@@ -156,13 +156,13 @@
             <div class="flex flex-col gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-800/50">
               @if (quezapBackgroundPicture()) {
                 <img
-                  alt="Fond hérité du QueZap"
+                  alt="Image de fond héritée du quiz"
                   class="h-14 w-full rounded-lg object-cover opacity-75"
                   [src]="quezapBackgroundPicture()"
                 />
               }
               <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
-                Hérite du fond du QueZap
+                Hérite de l'image de fond du quiz
               </p>
               <p-fileupload
                 mode="basic"

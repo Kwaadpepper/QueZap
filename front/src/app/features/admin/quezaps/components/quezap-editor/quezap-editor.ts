@@ -26,6 +26,7 @@ import { PictureUploadService } from '@quezap/core/services/picture-upload/pictu
 import { isSuccess } from '@quezap/core/types'
 import { QuestionType, QuestionTypeFrom, QuezapId, QuezapWithQuestionsAndAnswers } from '@quezap/domain/models'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { SESSION_SERVICE } from '../../../sessions/services/session'
 import { QuezapEditorStore } from '../../stores'
@@ -53,6 +54,7 @@ export type QuezapEditorInput
     TextareaModule,
     ToggleSwitchModule,
     IconFacade,
+    UiIcon,
   ],
   providers: [
     ConfirmationService,
@@ -222,7 +224,7 @@ export class QuezapEditor {
           this.message.add({
             severity: 'error',
             summary: 'Erreur d’upload',
-            detail: output.error.message || 'Impossible de téléverser le fond du QueZap',
+            detail: output.error.message || 'Impossible de téléverser l\'image de fond du quiz',
           })
         }
       },

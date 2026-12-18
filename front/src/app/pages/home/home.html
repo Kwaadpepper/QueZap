@@ -1,21 +1,22 @@
 <div
-  class="animated-background from-brand-yellow-default flex flex-col items-center justify-center bg-linear-to-tl via-30% to-sky-400 px-4 py-4 text-center sm:py-8 md:py-10 dark:from-yellow-900 dark:to-sky-900"
+  class="studio-hero border-surface-200/70 dark:border-surface-800/80 relative overflow-hidden border-b bg-linear-to-br from-indigo-50 via-surface-0 to-amber-50/60 px-4 py-8 text-center sm:py-12 md:py-14 dark:from-indigo-950/90 dark:via-surface-950 dark:to-surface-900"
 >
-  <img
-    ngSrc="/images/quezap-full.svg"
-    width="320"
-    height="250"
-    class="max-h-[20dvh] w-auto max-w-full min-w-20 sm:max-h-64 sm:max-w-100"
-    priority
-    [alt]="appName()"
-  />
-  <h1 class="sr-only">{{ appName() }}</h1>
-  <h2 class="text-green-outlined my-1.5 text-2xl font-semibold sm:my-2 md:text-3xl">
-    L'application de quiz en live
-  </h2>
-  <p class="max-w-3xl text-sm text-slate-800 md:text-base dark:text-slate-100">
-    Créez une partie, affichez le QR code et laissez vos participant·e·s rejoindre en un instant.
-  </p>
+  <div class="relative z-10 mx-auto flex max-w-3xl flex-col items-center justify-center gap-3">
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-100/80 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-800 dark:border-indigo-700/60 dark:bg-indigo-950/80 dark:text-indigo-200"
+    >
+      <quizz-ui-icon name="zap" size="xs" />
+      <span>Quiz interactifs en temps réel</span>
+    </span>
+    <quizz-brand-logo variant="hero" size="xl" />
+    <h1 class="sr-only">{{ appName() }}</h1>
+    <h2 class="font-body my-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl md:text-3xl dark:text-slate-50">
+      L'animation de quiz pensée pour la classe
+    </h2>
+    <p class="mb-0 max-w-2xl text-sm text-slate-600 md:text-base dark:text-slate-300">
+      Créez une partie, affichez le QR code ou le code PIN à 6 chiffres et laissez vos élèves rejoindre en un instant, sans créer de compte.
+    </p>
+  </div>
 </div>
 
 <p-divider />
@@ -46,7 +47,7 @@
       <ul class="mb-6 list-none space-y-2.5 pl-0 text-sm text-slate-700 dark:text-slate-200">
         <li class="flex items-start gap-2.5">
           <i class="pi pi-list-check mt-0.5 text-indigo-700 dark:text-indigo-300" aria-hidden="true"></i>
-          <span>QCM, Vrai/Faux et questions Cash avec images</span>
+          <span>QCM, Vrai / Faux, Deux options et Cash avec images</span>
         </li>
         <li class="flex items-start gap-2.5">
           <i class="pi pi-desktop mt-0.5 text-indigo-700 dark:text-indigo-300" aria-hidden="true"></i>
@@ -130,7 +131,7 @@
         Préparez votre session
       </h3>
       <p class="mb-0 text-sm text-slate-700 dark:text-slate-300">
-        Créez une session avec différents types de questions (QCM, Vrai/Faux, Cash) et des images.
+        Créez un quiz avec QCM, Vrai / Faux, Deux options ou questions Cash illustrées par vos images.
       </p>
     </li>
 
@@ -144,10 +145,10 @@
         2
       </span>
       <h3 class="mb-0 text-lg font-bold text-slate-900 dark:text-slate-100">
-        Partagez le code ou QR code
+        Partagez le code PIN ou le QR code
       </h3>
       <p class="mb-0 text-sm text-slate-700 dark:text-slate-300">
-        Le public participant scanne le QR code ou saisit le code pour rejoindre sans créer de compte.
+        Vos participants scannent le QR code ou saisissent le code PIN à 6 chiffres pour rejoindre sans créer de compte.
       </p>
     </li>
 

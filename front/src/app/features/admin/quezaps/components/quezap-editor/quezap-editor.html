@@ -1,5 +1,5 @@
 <div class="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-  <nav class="bg-surface-200 dark:bg-surface-800 border-surface-300/70 dark:border-surface-700/70 sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b px-2 py-1.5 drop-shadow-sm sm:px-3 sm:py-2">
+  <nav class="bg-surface-0/95 dark:bg-surface-900/95 border-surface-200 dark:border-surface-700/80 sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b px-2 py-1.5 shadow-xs backdrop-blur-md sm:px-3 sm:py-2">
     <p-button
       class="shrink-0 sm:hidden"
       icon="pi pi-arrow-left"
@@ -41,15 +41,15 @@
         } @else if (backgroundPicture()) {
           <div class="flex items-center gap-1 rounded-lg border border-surface-300 bg-surface-100 p-0.5 pr-1 dark:border-surface-600 dark:bg-surface-700">
             <img
-              alt="Fond du QueZap"
+              alt="Image de fond du quiz"
               class="h-8 w-12 rounded-md object-cover"
               [src]="backgroundPicture()"
             />
             <button
               type="button"
               class="flex size-7 cursor-pointer items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-500/10 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
-              title="Supprimer le fond du QueZap"
-              aria-label="Supprimer le fond du QueZap"
+              title="Supprimer l'image de fond du quiz"
+              aria-label="Supprimer l'image de fond du quiz"
               (click)="removeBackgroundPicture()"
             >
               <i class="pi pi-times text-xs"></i>
@@ -114,7 +114,7 @@
         </p-button>
         @if (isDirty()) {
           <span
-            class="pointer-events-none absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-amber-500 ring-2 ring-surface-200 dark:ring-surface-800"
+            class="pointer-events-none absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-amber-500 ring-2 ring-surface-0 dark:ring-surface-900"
             data-testid="dirty-indicator"
             aria-hidden="true"
           ></span>
@@ -134,7 +134,7 @@
           @if (launchingSession()) {
             <quizz-icon name="cog" animation="spin" pButtonIcon />
           } @else {
-            <span class="text-sm" pButtonIcon>🚀</span>
+            <quizz-ui-icon name="rocket" size="sm" pButtonIcon />
           }
         </p-button>
       }
@@ -193,7 +193,7 @@
         <!-- Background image (accessible on mobile, tablet & desktop) -->
         <div class="flex flex-col gap-2">
           <span class="text-xs font-bold tracking-wider text-slate-600 uppercase dark:text-slate-300">
-            Fond par défaut du QueZap
+            Image de fond par défaut du quiz
           </span>
           @if (isUploadingBackground()) {
             <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100/80 p-4 dark:border-slate-700 dark:bg-slate-800/80">
@@ -204,15 +204,15 @@
             <div class="flex flex-col gap-2">
               <div class="relative overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
                 <img
-                  alt="Aperçu du fond du QueZap"
+                  alt="Aperçu de l'image de fond du quiz"
                   class="h-32 w-full object-cover"
                   [src]="backgroundPicture()"
                 />
                 <button
                   type="button"
                   class="absolute top-2 right-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-md hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
-                  title="Supprimer le fond du QueZap"
-                  aria-label="Supprimer le fond du QueZap"
+                  title="Supprimer l'image de fond du quiz"
+                  aria-label="Supprimer l'image de fond du quiz"
                   (click)="removeBackgroundPicture()"
                 >
                   <i class="pi pi-times text-xs"></i>
@@ -272,7 +272,7 @@
               @if (isPublic()) {
                 Visible et duplicable par les autres enseignants de la plateforme pour réutilisation.
               } @else {
-                Uniquement visible dans votre bibliothèque personnelle. Seuls vous pouvez le lancer ou le modifier.
+                Visible dans votre bibliothèque personnelle. Accessible uniquement depuis votre compte pour le modifier ou le lancer.
               }
             </p>
           </div>

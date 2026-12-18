@@ -14,7 +14,9 @@ import { TableModule } from '@openng/optimus-ui/table'
 import { SessionReportDto } from '@quezap/core/api-client'
 import { formatSessionCode } from '@quezap/domain/models'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { PodiumBadge } from '@quezap/shared/components/podium-badge/podium-badge'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { SESSION_SERVICE } from '../../services/session'
 
@@ -41,6 +43,8 @@ const QUESTION_TYPE_LABELS: Record<string, string> = {
     TableModule,
     Spinner,
     ParticipantIcon,
+    PodiumBadge,
+    UiIcon,
   ],
 })
 export class SessionReport implements OnInit {

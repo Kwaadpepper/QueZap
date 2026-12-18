@@ -49,7 +49,7 @@ describe('Home', () => {
 
     it('should have the corrected spelling for public participant', () => {
       const ol = fixture.debugElement.query(By.css('ol'))
-      expect(ol.nativeElement.textContent).toContain('ou saisit le code pour rejoindre')
+      expect(ol.nativeElement.textContent).toContain('saisissent le code PIN à 6 chiffres pour rejoindre')
       expect(ol.nativeElement.textContent).not.toContain('ou saisis le code')
     })
 

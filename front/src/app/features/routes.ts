@@ -33,7 +33,7 @@ export const routes: Routes = [
   },
   {
     path: 'quizz',
-    title: 'Quizz',
+    title: 'Quiz',
     providers: [
       ActiveSessionStore,
       TimerStore,

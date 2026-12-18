@@ -2,6 +2,7 @@ import { NgClass } from '@angular/common'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 
 import { getNewAnswerWithResponse, QuestionType } from '@quezap/domain/models'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { QuezapEditorStore } from '../../../../../../stores'
 
@@ -11,7 +12,7 @@ import { AnswerComponent, AnswerInput } from './parts'
   selector: 'quizz-answer-editor',
   templateUrl: './answer-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, AnswerComponent],
+  imports: [NgClass, AnswerComponent, UiIcon],
 })
 export class AnswerEditor {
   private readonly editorStore = inject(QuezapEditorStore)

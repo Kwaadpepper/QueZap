@@ -136,10 +136,10 @@ describe('SessionCreate', () => {
   })
 
   it('should show progression mode helper text for both modes', () => {
-    expect(fixture.nativeElement.textContent).toContain('vous contrôlez chaque étape')
+    expect(fixture.nativeElement.textContent).toContain('vous contrôlez l\'affichage des réponses')
     component.updateProgressionMode('AUTOMATIC')
     fixture.detectChanges()
-    expect(fixture.nativeElement.textContent).toContain('enchaînement chronométré après le temps d\'explication')
+    expect(fixture.nativeElement.textContent).toContain('les questions s\'enchaînent automatiquement')
   })
 
   it('should display helper link to create a quiz when no quiz exists', () => {

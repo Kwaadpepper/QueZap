@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy, Component, computed, effect, inject, signal,
 } from '@angular/core'
 
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
+
 import { QuezapEditorStore } from '../../../../../../stores'
 
 export interface PointOption {
@@ -15,7 +17,7 @@ let uniqueId = 0
 
 @Component({
   selector: 'quizz-points-selector',
-  imports: [NgClass],
+  imports: [NgClass, UiIcon],
   templateUrl: './points-selector.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

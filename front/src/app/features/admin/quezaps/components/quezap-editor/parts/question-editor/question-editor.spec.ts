@@ -41,7 +41,7 @@ describe('QuestionEditor', () => {
     })
     fixture.detectChanges()
 
-    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Question Image"]')
+    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Image de la question"]')
     expect(img).toBeTruthy()
     expect(img?.getAttribute('src')).toBe('/quezap-public-images/pictures/questions/test.png')
 
@@ -53,7 +53,7 @@ describe('QuestionEditor', () => {
     fixture.detectChanges()
 
     expect(store.selectedQuestion().picture).toBeUndefined()
-    expect(fixture.nativeElement.querySelector('img[alt="Question Image"]')).toBeNull()
+    expect(fixture.nativeElement.querySelector('img[alt="Image de la question"]')).toBeNull()
   })
 
   it('should upload picture via PictureUploadService and update store', () => {
@@ -118,7 +118,7 @@ describe('QuestionEditor', () => {
   })
 
   it('should show inherited background mention and allow uploading/removing question background', () => {
-    expect(fixture.nativeElement.textContent).toContain('Hérite du fond du QueZap')
+    expect(fixture.nativeElement.textContent).toContain('Hérite de l\'image de fond du quiz')
 
     const uploadService = TestBed.inject(PictureUploadService)
     const bgUrl = '/quezap-public-images/pictures/questions/q-bg.webp' as PictureUrl
@@ -146,7 +146,7 @@ describe('QuestionEditor', () => {
     fixture.detectChanges()
 
     expect(store.selectedQuestion().backgroundPicture).toBeUndefined()
-    expect(fixture.nativeElement.textContent).toContain('Hérite du fond du QueZap')
+    expect(fixture.nativeElement.textContent).toContain('Hérite de l\'image de fond du quiz')
   })
 
   it('should render WYSIWYG effective background image with veil on canvas and prioritize question background', () => {

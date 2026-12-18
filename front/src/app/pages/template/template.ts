@@ -13,7 +13,6 @@ import { CheckboxModule } from '@openng/optimus-ui/checkbox'
 import { DialogModule } from '@openng/optimus-ui/dialog'
 import { DividerModule } from '@openng/optimus-ui/divider'
 import { FieldsetModule } from '@openng/optimus-ui/fieldset'
-import { ImageModule } from '@openng/optimus-ui/image'
 import { InputNumberModule } from '@openng/optimus-ui/inputnumber'
 import { InputTextModule } from '@openng/optimus-ui/inputtext'
 import { MessageModule } from '@openng/optimus-ui/message'
@@ -28,16 +27,19 @@ import { TagModule } from '@openng/optimus-ui/tag'
 import { ToastModule } from '@openng/optimus-ui/toast'
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch'
 
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
+import { PodiumBadge, PodiumBadgeVariant } from '@quezap/shared/components/podium-badge/podium-badge'
+import { UiIcon, UiIconName } from '@quezap/shared/components/ui-icon/ui-icon'
 
-interface City {
+interface QuestionFormatOption {
   name: string
   code: string
 }
 
-interface Plant {
+interface QuizTopic {
   name: string
-  family: string
+  category: string
   difficulty: string
 }
 
@@ -55,7 +57,6 @@ interface Plant {
     DividerModule,
     FieldsetModule,
     FormsModule,
-    ImageModule,
     InputNumberModule,
     InputTextModule,
     JsonPipe,
@@ -71,63 +72,111 @@ interface Plant {
     ToastModule,
     ToggleSwitchModule,
     IconFacade,
+    BrandLogo,
+    UiIcon,
+    PodiumBadge,
   ],
   providers: [MessageService],
   templateUrl: './template.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Template {
-  protected readonly title = signal('quezap')
+  protected readonly title = signal('QueZap — Classroom Studio')
 
   protected readonly colorShades: number[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 
   protected readonly fullColorNames: string[] = [
-    'primary', // Couleur principale (selon le thème PrimeNG)
-    'surface', // Couleur de surface (selon le thème PrimeNG)
-    'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan',
-    'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose',
-    'slate', 'gray', 'zinc', 'neutral', 'stone',
+    'primary',
+    'surface',
+    'indigo',
+    'amber',
+    'emerald',
+    'rose',
+    'sky',
+    'violet',
+    'slate',
   ]
 
-  protected readonly cities: City[] = [
-    { name: 'New York', code: 'NY' },
-    { name: 'Rome', code: 'RM' },
-    { name: 'London', code: 'LDN' },
-    { name: 'Istanbul', code: 'IST' },
-    { name: 'Paris', code: 'PRS' },
+  protected readonly uiIcons: UiIconName[] = [
+    'zap',
+    'graduation-cap',
+    'hand-wave',
+    'clipboard-list',
+    'gamepad',
+    'rocket',
+    'palette',
+    'trophy',
+    'timer',
+    'hourglass',
+    'pause-circle',
+    'pencil-spark',
+    'sparkles',
+    'flame',
+    'bar-chart',
+    'users',
+    'dice',
+    'lock',
+    'check-circle',
+    'x-circle',
+    'x-mark',
+    'alert-triangle',
+    'info-circle',
+    'ban',
+    'eye',
+    'star',
+    'fast-forward',
+    'party',
+    'drum',
+    'handshake',
+    'award',
+    'layers',
   ]
 
-  protected readonly plants: Plant[] = [
-    { name: 'Rose', family: 'Rosaceae', difficulty: 'Facile' },
-    { name: 'Orchidée', family: 'Orchidaceae', difficulty: 'Difficile' },
-    { name: 'Cactus', family: 'Cactaceae', difficulty: 'Facile' },
-    { name: 'Fougère', family: 'Polypodiaceae', difficulty: 'Moyen' },
-    { name: 'Bambou', family: 'Poaceae', difficulty: 'Moyen' },
+  protected readonly podiumVariants: { variant: PodiumBadgeVariant, label: string }[] = [
+    { variant: 'crown', label: 'Couronne' },
+    { variant: 'gold', label: 'Médaille or' },
+    { variant: 'silver', label: 'Médaille argent' },
+    { variant: 'bronze', label: 'Médaille bronze' },
+    { variant: 'trophy-crest', label: 'Trophée' },
+    { variant: 'celebration', label: 'Célébration' },
+    { variant: 'look-board', label: 'Regarde le tableau' },
+    { variant: 'pause-stage', label: 'Pause' },
   ]
 
-  protected readonly selectedCities = signal<City[]>([])
-  protected readonly filteredPlants = signal<Plant[]>([])
+  protected readonly questionFormats: QuestionFormatOption[] = [
+    { name: 'QCM (choix multiple)', code: 'QUIZZ' },
+    { name: 'Vrai / Faux', code: 'BOOLEAN' },
+    { name: 'Deux options', code: 'BINARY' },
+    { name: 'Cash (saisie libre)', code: 'CASH' },
+  ]
+
+  protected readonly quizTopics: QuizTopic[] = [
+    { name: 'Révolution française', category: 'Histoire', difficulty: 'Moyen' },
+    { name: 'Système solaire', category: 'Sciences', difficulty: 'Facile' },
+    { name: 'Capitales européennes', category: 'Géographie', difficulty: 'Facile' },
+    { name: 'Algorithmique et logique', category: 'Numérique', difficulty: 'Difficile' },
+    { name: 'Littérature classique', category: 'Français', difficulty: 'Moyen' },
+  ]
+
+  protected readonly selectedTopics = signal<QuizTopic[]>([])
+  protected readonly filteredTopics = signal<QuizTopic[]>([])
   protected readonly checked = false
   protected readonly selectedDifficulty = 'Facile'
   protected readonly switchValue = false
   protected readonly rating = 3
   protected readonly sliderValue = 50
-  protected readonly numberValue = 42
+  protected readonly numberValue = 30
   protected readonly textareaValue = ''
   protected readonly visible = signal(false)
 
   private readonly messageService = inject(MessageService)
 
-  doSomething() {
-    console.log('Button clicked!')
-  }
-
   showToast(severity: 'success' | 'info' | 'warn' | 'error') {
     const messages = {
-      success: { summary: 'Succès', detail: 'Opération réussie !' },
-      info: { summary: 'Information', detail: 'Voici une information importante.' },
-      warn: { summary: 'Attention', detail: 'Soyez vigilant avec cette action.' },
-      error: { summary: 'Erreur', detail: 'Une erreur est survenue.' },
+      success: { summary: 'Succès', detail: 'Le quiz a bien été enregistré.' },
+      info: { summary: 'Information', detail: 'La session est prête à être projetée.' },
+      warn: { summary: 'Attention', detail: 'Il reste 10 secondes avant la fin du minuteur.' },
+      error: { summary: 'Erreur', detail: 'Une erreur est survenue lors de l\'envoi.' },
     }
 
     this.messageService.add({
@@ -141,11 +190,11 @@ export class Template {
     this.visible.set(true)
   }
 
-  searchPlants(event: { query: string }) {
-    this.filteredPlants.set(
-      this.plants.filter(plant =>
-        plant.name.toLowerCase().includes(event.query.toLowerCase())
-        || plant.family.toLowerCase().includes(event.query.toLowerCase()),
+  searchTopics(event: { query: string }) {
+    this.filteredTopics.set(
+      this.quizTopics.filter(topic =>
+        topic.name.toLowerCase().includes(event.query.toLowerCase())
+        || topic.category.toLowerCase().includes(event.query.toLowerCase()),
       ),
     )
   }
@@ -154,10 +203,6 @@ export class Template {
     return `${baseName}-${shade}`
   }
 
-  /**
-   * Retourne un objet de style pour le binding [style] d'Angular,
-   * utilisant une variable CSS pour la couleur de fond du bloc.
-   */
   getCardBackgroundStyles(baseName: string, shade: number): Record<string, string> {
     const cssVarName = `--p-${baseName}-${shade}`
     return { 'background-color': `var(${cssVarName})` }

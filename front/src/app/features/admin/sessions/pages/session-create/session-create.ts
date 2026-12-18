@@ -65,7 +65,7 @@ export class SessionCreate {
   readonly sessionForm = form(this.model, (path) => {
     validateStandardSchema(path, zod.object({
       name: zod.string().min(1, 'Le nom est requis'),
-      quezapId: zod.string().min(1, 'Le Quezap est requis'),
+      quezapId: zod.string().min(1, 'Le quiz est requis'),
     }))
   })
 

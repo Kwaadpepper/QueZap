@@ -4,10 +4,12 @@
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="max-w-2xl space-y-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-          <span>🎓 Espace Pédagogique QueZap</span>
+          <quizz-ui-icon name="graduation-cap" size="sm" />
+          <span>Espace pédagogique QueZap</span>
         </div>
-        <h1 class="font-body normal-case tracking-tight text-2xl sm:text-3xl font-black text-white leading-tight mb-0">
-          Bonjour @if (currentUser()?.pseudo) { {{ currentUser()?.pseudo }} } @else { Enseignant } 👋
+        <h1 class="font-body normal-case tracking-tight text-2xl sm:text-3xl font-black text-white leading-tight mb-0 flex items-center gap-2">
+          <span>Bonjour @if (currentUser()?.pseudo) { {{ currentUser()?.pseudo }} } @else { Enseignant }</span>
+          <quizz-ui-icon name="hand-wave" size="lg" class="text-amber-300" />
         </h1>
         <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
           Concevez vos quiz interactifs, animez vos sessions en temps réel et suivez la progression de vos élèves.
@@ -98,7 +100,10 @@
       <div>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>📋 Mes Quiz</span>
+            <span class="inline-flex size-7 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
+              <quizz-ui-icon name="clipboard-list" size="sm" />
+            </span>
+            <span>Mes Quiz</span>
           </h2>
           <a routerLink="/admin/quezaps" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Voir tout</a>
         </div>
@@ -168,7 +173,10 @@
       <div>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>🕹️ Dernières Sessions</span>
+            <span class="inline-flex size-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">
+              <quizz-ui-icon name="gamepad" size="sm" />
+            </span>
+            <span>Dernières sessions</span>
           </h2>
           <a routerLink="/admin/sessions" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Voir tout</a>
         </div>
@@ -243,7 +251,8 @@
   <!-- Secondary Quick Action Hub -->
   <div>
     <h2 class="text-base font-extrabold text-slate-800 dark:text-white mb-3 flex items-center gap-2">
-      <span>⚡ Actions Rapides</span>
+      <quizz-ui-icon name="zap" size="sm" class="text-amber-500" />
+      <span>Actions rapides</span>
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <!-- Create Quiz Card -->
@@ -266,11 +275,11 @@
         class="group flex items-center gap-4 p-4 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
       >
         <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover:scale-105 transition-transform">
-          <span class="text-xl">🚀</span>
+          <quizz-ui-icon name="rocket" size="md" />
         </div>
         <div class="min-w-0">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Démarrer une Session</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Code PIN et projection en direct.</p>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Démarrer une session</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Code PIN à 6 chiffres et projection en direct.</p>
         </div>
       </a>
 
@@ -280,7 +289,7 @@
         class="group flex items-center gap-4 p-4 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
       >
         <div class="w-11 h-11 shrink-0 rounded-xl bg-purple-100 dark:bg-purple-950/80 flex items-center justify-center text-purple-700 dark:text-purple-400 group-hover:scale-105 transition-transform">
-          <span class="text-xl">🎨</span>
+          <quizz-ui-icon name="palette" size="md" />
         </div>
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Thèmes &amp; Matières</h3>

@@ -3,7 +3,7 @@ import {
   Component, computed, DestroyRef, ErrorHandler, inject, OnInit, signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, RouterLink } from '@angular/router'
 
 import { MessageModule } from '@openng/optimus-ui/message'
 import { ProgressSpinner } from '@openng/optimus-ui/progressspinner'
@@ -22,6 +22,7 @@ import { AUTHENTICATION_SERVICE } from '../../services'
 @Component({
   selector: 'quizz-reset-password',
   imports: [
+    RouterLink,
     ResetPasswordForm,
     MessageModule,
     ProgressSpinner,

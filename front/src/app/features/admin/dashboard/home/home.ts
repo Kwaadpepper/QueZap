@@ -16,6 +16,7 @@ import {
   sessionHasEnded,
   sessionHasStarted,
 } from '@quezap/domain/models'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user'
 
 import { QUEZAP_SERVICE } from '../../quezaps/services/quezap'
@@ -29,6 +30,7 @@ import { THEME_SERVICE } from '../../themes/services/theme'
     ButtonModule,
     CardModule,
     ChipModule,
+    UiIcon,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',

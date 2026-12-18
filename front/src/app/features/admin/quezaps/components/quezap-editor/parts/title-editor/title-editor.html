@@ -15,7 +15,7 @@
         @if (editedTitle().length > 0) {
           <span>{{ editedTitle() }}</span>
         } @else {
-          <span class="opacity-80">Titre du QueZap (cliquez pour éditer)...</span>
+          <span class="opacity-80">Titre du quiz (cliquez pour éditer)…</span>
         }
       </span>
     </ng-template>
@@ -28,7 +28,7 @@
           fluid
           variant="filled"
           class="bg-surface-0! dark:bg-surface-700/50! line-clamp-1! rounded-sm! border-transparent! py-1.5! text-sm! sm:py-2! sm:text-base!"
-          placeholder="Titre du QueZap (cliquez pour éditer)..."
+          placeholder="Titre du quiz (cliquez pour éditer)…"
           [pAutoFocus]="true"
           (blur)="inplaceRef.deactivate($event)"
           (keypress)="$event.key === 'Enter' ? inplaceRef.deactivate($event) : ''"

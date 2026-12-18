@@ -80,13 +80,13 @@
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
-          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Score Moyen</span>
+          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Score moyen</span>
           <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">{{ roundedAverageScore() }}</div>
           <span class="text-xs text-slate-500 dark:text-slate-400">points par élève</span>
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
-          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Taux de Réussite</span>
+          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Taux de réussite</span>
           <div class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1">{{ rep.averageAccuracyRate ?? 0 }}%</div>
           <span class="text-xs text-slate-500 dark:text-slate-400">bonnes réponses globales</span>
         </div>
@@ -95,8 +95,9 @@
 
     <!-- Leaderboard Table Section -->
     <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-      <h2 id="leaderboard-heading" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-6 flex flex-wrap items-center gap-3">
-        <span>🏆 Classement des Élèves</span>
+      <h2 id="leaderboard-heading" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-6 flex flex-wrap items-center gap-2.5">
+        <quizz-ui-icon name="trophy" size="md" class="text-amber-500" />
+        <span>Classement des élèves</span>
         <span class="text-sm font-normal text-slate-500 dark:text-slate-400">({{ (rep.participants?.length) ?? 0 }} participants)</span>
       </h2>
 
@@ -115,29 +116,34 @@
                 <th scope="col" class="py-3 px-4">Rang</th>
                 <th scope="col" class="py-3 px-4">Élève</th>
                 <th scope="col" class="py-3 px-4">Score</th>
-                <th scope="col" class="py-3 px-4">Bonnes Réponses</th>
-                <th scope="col" class="py-3 px-4 text-right">Taux de Réussite</th>
+                <th scope="col" class="py-3 px-4">Bonnes réponses</th>
+                <th scope="col" class="py-3 px-4 text-right">Taux de réussite</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-surface-100 dark:divide-surface-800">
               @for (p of rep.participants ?? []; track p.participantName) {
                 <tr class="hover:bg-slate-50 dark:hover:bg-surface-800/50 transition">
                   <td class="py-3.5 px-4">
-                    <span
-                      class="inline-flex items-center justify-center w-8 h-8 rounded-lg font-black text-xs"
-                      [class.bg-amber-400]="p.rank === 1"
-                      [class.text-slate-950]="p.rank === 1"
-                      [class.bg-slate-300]="p.rank === 2"
-                      [class.text-slate-900]="p.rank === 2"
-                      [class.bg-amber-600]="p.rank === 3"
-                      [class.text-white]="p.rank === 3"
-                      [class.bg-slate-100]="(p.rank ?? 0) > 3"
-                      [class.dark:bg-slate-800]="(p.rank ?? 0) > 3"
-                      [class.text-slate-600]="(p.rank ?? 0) > 3"
-                      [class.dark:text-slate-400]="(p.rank ?? 0) > 3"
-                    >
-                      #{{ p.rank ?? 0 }}
-                    </span>
+                    @if (p.rank === 1) {
+                      <span class="inline-flex items-center">
+                        <quizz-podium-badge variant="gold" size="sm" />
+                        <span class="sr-only">#1</span>
+                      </span>
+                    } @else if (p.rank === 2) {
+                      <span class="inline-flex items-center">
+                        <quizz-podium-badge variant="silver" size="sm" />
+                        <span class="sr-only">#2</span>
+                      </span>
+                    } @else if (p.rank === 3) {
+                      <span class="inline-flex items-center">
+                        <quizz-podium-badge variant="bronze" size="sm" />
+                        <span class="sr-only">#3</span>
+                      </span>
+                    } @else {
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg font-black text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        #{{ p.rank ?? 0 }}
+                      </span>
+                    }
                   </td>
                   <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white text-base">
                     <div class="flex items-center gap-3">
@@ -177,8 +183,9 @@
     <!-- Questions Performance Breakdown -->
     <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-6 sm:p-8 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-          📊 Analyse Question par Question
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+          <quizz-ui-icon name="bar-chart" size="md" class="text-indigo-600 dark:text-indigo-400" />
+          <span>Analyse question par question</span>
         </h2>
 
         <div class="flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Filtrer les questions">

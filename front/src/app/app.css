@@ -3,10 +3,10 @@
 /* stylelint-enable */
 
 .website-header {
-  @apply bg-surface-100/80 dark:bg-surface-900/80;
-  @apply backdrop-blur-md backdrop-grayscale-200;
+  @apply bg-surface-0/85 dark:bg-surface-900/85;
+  @apply border-b border-surface-200/80 dark:border-surface-700/70;
+  @apply backdrop-blur-md;
   @apply sticky top-0 z-20;
-  @apply drop-shadow-lg drop-shadow-primary-900/50;
   @apply transition-all duration-300;
 
   padding-block-start: max(0.75rem, env(safe-area-inset-top));
@@ -30,7 +30,7 @@
 }
 
 .admin-header {
-  @apply bg-stone-200 dark:bg-stone-800 shadow-md;
+  @apply bg-surface-0/90 dark:bg-surface-900/90 border-b border-surface-200 dark:border-surface-700/80 shadow-xs;
 }
 
 .website-footer {

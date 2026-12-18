@@ -125,14 +125,14 @@ describe('QuezapEditor', () => {
 
     expect(uploadSpy).toHaveBeenCalledWith(mockFile, 'BACKGROUND')
     expect(store.quezap().backgroundPicture).toBe(bgUrl)
-    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Fond du QueZap"]')
+    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Image de fond du quiz"]')
     expect(img?.getAttribute('src')).toBe(bgUrl)
 
     component['removeBackgroundPicture']()
     fixture.detectChanges()
 
     expect(store.quezap().backgroundPicture).toBeUndefined()
-    expect(fixture.nativeElement.querySelector('img[alt="Fond du QueZap"]')).toBeNull()
+    expect(fixture.nativeElement.querySelector('img[alt="Image de fond du quiz"]')).toBeNull()
   })
 
   it('should save on Ctrl+S / Cmd+S only when valid and not persisting', () => {

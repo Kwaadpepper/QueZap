@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms'
 import { Select, SelectChangeEvent } from '@openng/optimus-ui/select'
 
 import { Question } from '@quezap/domain/models'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 import { MinutesPipe } from '@quezap/shared/pipes/minutes'
 
 import { QuezapEditorStore } from '../../../../../../stores'
@@ -23,7 +24,7 @@ interface QuestionLimitOption {
 
 @Component({
   selector: 'quizz-limit-selector',
-  imports: [NgClass, Select, FormsModule],
+  imports: [NgClass, Select, FormsModule, UiIcon],
   templateUrl: './limit-selector.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

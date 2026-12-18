@@ -2,16 +2,18 @@
 @reference "#tailwind.css";
 /* stylelint-enable */
 
-.text-green-outlined {
-  @apply text-green-800;
+.studio-hero::before {
+  position: absolute;
+  background-image: radial-gradient(circle at 20% 20%, rgb(99 102 241 / 12%), transparent 45%),
+    radial-gradient(circle at 82% 75%, rgb(245 158 11 / 10%), transparent 40%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+}
 
-  text-shadow: -2px -2px 0 rgb(255 255 255 / 50%), 2px -2px 0 rgb(255 255 255 / 50%),
-    -2px 2px 0 rgb(255 255 255 / 50%), 2px 2px 0 rgb(255 255 255 / 50%);
-
-  @media (prefers-color-scheme: dark) {
-    @apply text-green-300;
-
-    text-shadow: -2px -2px 0 rgb(0 0 0 / 50%), 2px -2px 0 rgb(0 0 0 / 50%),
-      -2px 2px 0 rgb(0 0 0 / 50%), 2px 2px 0 rgb(0 0 0 / 50%);
+@media (prefers-color-scheme: dark) {
+  .studio-hero::before {
+    background-image: radial-gradient(circle at 20% 20%, rgb(99 102 241 / 22%), transparent 45%),
+      radial-gradient(circle at 82% 75%, rgb(245 158 11 / 12%), transparent 40%);
   }
 }

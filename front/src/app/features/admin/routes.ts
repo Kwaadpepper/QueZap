@@ -20,7 +20,7 @@ export const routes: Routes = [
   },
   {
     path: 'quezaps',
-    title: 'Quezaps',
+    title: 'Quiz',
     providers: [
       QuezapPageStore,
     ],

@@ -119,7 +119,7 @@ export class QuezapHttpService implements QuezapService {
         if (error || !data) {
           return {
             kind: 'failure' as const,
-            error: new NotFoundError('Quezap introuvable'),
+            error: new NotFoundError('Quiz introuvable'),
           }
         }
 
@@ -185,7 +185,7 @@ export class QuezapHttpService implements QuezapService {
         of({
           kind: 'failure' as const,
           error: new NotFoundError(
-            error instanceof Error ? error.message : 'Quezap introuvable',
+            error instanceof Error ? error.message : 'Quiz introuvable',
           ),
         }),
       ),
@@ -221,7 +221,7 @@ export class QuezapHttpService implements QuezapService {
           if (error) {
             return {
               kind: 'failure' as const,
-              error: new ValidationError({}, 'Erreur lors de la mise à jour du Quezap'),
+              error: new ValidationError({}, 'Erreur lors de la mise à jour du quiz'),
             }
           }
 
@@ -235,7 +235,7 @@ export class QuezapHttpService implements QuezapService {
             kind: 'failure' as const,
             error: new ValidationError(
               {},
-              error instanceof Error ? error.message : 'Erreur lors de la mise à jour du Quezap',
+              error instanceof Error ? error.message : 'Erreur lors de la mise à jour du quiz',
             ),
           }),
         ),
@@ -260,7 +260,7 @@ export class QuezapHttpService implements QuezapService {
         if (error || !data?.id) {
           return {
             kind: 'failure' as const,
-            error: new ValidationError({}, 'Erreur lors de la sauvegarde du Quezap'),
+            error: new ValidationError({}, 'Erreur lors de la sauvegarde du quiz'),
           }
         }
 
@@ -274,7 +274,7 @@ export class QuezapHttpService implements QuezapService {
           kind: 'failure' as const,
           error: new ValidationError(
             {},
-            error instanceof Error ? error.message : 'Erreur lors de la sauvegarde du Quezap',
+            error instanceof Error ? error.message : 'Erreur lors de la sauvegarde du quiz',
           ),
         }),
       ),
@@ -320,7 +320,7 @@ export class QuezapHttpService implements QuezapService {
         if (error || !data?.id) {
           return {
             kind: 'failure' as const,
-            error: new ValidationError({}, 'Erreur lors de la duplication du Quezap'),
+            error: new ValidationError({}, 'Erreur lors de la duplication du quiz'),
           }
         }
 
@@ -334,7 +334,7 @@ export class QuezapHttpService implements QuezapService {
           kind: 'failure' as const,
           error: new ValidationError(
             {},
-            error instanceof Error ? error.message : 'Erreur lors de la duplication du Quezap',
+            error instanceof Error ? error.message : 'Erreur lors de la duplication du quiz',
           ),
         }),
       ),
@@ -349,7 +349,7 @@ export class QuezapHttpService implements QuezapService {
         if (error) {
           return {
             kind: 'failure' as const,
-            error: new ValidationError({}, 'Erreur lors de la suppression du Quezap'),
+            error: new ValidationError({}, 'Erreur lors de la suppression du quiz'),
           }
         }
 
@@ -363,7 +363,7 @@ export class QuezapHttpService implements QuezapService {
           kind: 'failure' as const,
           error: new ValidationError(
             {},
-            error instanceof Error ? error.message : 'Erreur lors de la suppression du Quezap',
+            error instanceof Error ? error.message : 'Erreur lors de la suppression du quiz',
           ),
         }),
       ),

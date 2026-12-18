@@ -1,14 +1,13 @@
 import { Component, computed, inject } from '@angular/core'
 import { RouterModule } from '@angular/router'
 
-import { Image } from '@openng/optimus-ui/image'
-
 import { Config } from '@quezap/core/services/config/config'
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 
 @Component({
   selector: 'quizz-footer',
   imports: [
-    Image,
+    BrandLogo,
     RouterModule,
   ],
   templateUrl: './footer.html',

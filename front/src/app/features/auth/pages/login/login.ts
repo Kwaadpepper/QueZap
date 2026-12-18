@@ -16,6 +16,7 @@ import * as zod from 'zod/v4'
 import { HandledFrontError, UnauthorizedError, ValidationError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
 import { RegisterModal } from '@quezap/features/admin/account/components/register-modal/register-modal'
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { FieldError } from '@quezap/shared/directives/field-error'
 import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user'
@@ -32,6 +33,7 @@ import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user
     FormField,
     FieldError,
     RegisterModal,
+    BrandLogo,
   ],
   templateUrl: './login.html',
   styleUrl: './login.css',

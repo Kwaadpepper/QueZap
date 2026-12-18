@@ -105,7 +105,7 @@ export class QuezapCard {
         this.messageService.add({
           severity: 'success',
           summary: 'Succès',
-          detail: 'Quezap dupliqué avec succès',
+          detail: 'Quiz dupliqué avec succès',
         })
         if (this.quezapPage.pageInfo().page === 1) {
           this.quezapPage.reload()
@@ -118,7 +118,7 @@ export class QuezapCard {
         this.messageService.add({
           severity: 'error',
           summary: 'Erreur',
-          detail: 'Échec de la duplication du Quezap',
+          detail: 'Échec de la duplication du quiz',
         })
       }
     })
