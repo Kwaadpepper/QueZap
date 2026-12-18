@@ -34,6 +34,7 @@ export type InlineQuestionRequest = {
     label: string;
     type?: string;
     pictureFilename?: string;
+    backgroundPictureFilename?: string;
     themeId?: string;
     themeName?: string;
     answers?: Array<InlineAnswerRequest>;
@@ -52,6 +53,7 @@ export type UpdateQuezapRequest = {
     title: string;
     description?: string;
     isPublic: boolean;
+    backgroundPictureFilename?: string;
     slides?: Array<QuezapSlideRequest>;
 };
 
@@ -86,6 +88,8 @@ export type ThemeIdDto = {
 export type CreateSessionRequest = {
     name: string;
     quezapId?: string;
+    progressionMode?: string;
+    explanationDurationSeconds?: number;
 };
 
 export type SessionCreatedDto = {
@@ -147,6 +151,7 @@ export type CreateQuezapRequest = {
     title: string;
     description?: string;
     isPublic?: boolean;
+    backgroundPictureFilename?: string;
     slides?: Array<QuezapSlideRequest>;
     questions?: Array<QuezapSlideRequest>;
     effectiveSlides?: Array<QuezapSlideRequest>;
@@ -385,6 +390,7 @@ export type QuestionReportDto = {
     questionOrder?: number;
     questionLabel?: string;
     questionType?: string;
+    pictureUrl?: string;
     totalAnswers?: number;
     correctAnswers?: number;
     successRate?: number;
@@ -452,6 +458,7 @@ export type QuestionDetailDto = {
     type?: string;
     label?: string;
     pictureUrl?: string;
+    backgroundPictureUrl?: string;
     theme?: ThemeDetailDto;
     answers?: Array<AnswerDetailDto>;
 };
@@ -461,6 +468,7 @@ export type QuezapDetailDto = {
     title?: string;
     description?: string;
     isPublic?: boolean;
+    backgroundPictureUrl?: string;
     author?: UserSummaryDto;
     slides?: Array<QuezapSlideDetailDto>;
     createdAt?: string;
@@ -1011,7 +1019,9 @@ export type UploadData = {
         file: Blob | File;
     };
     path?: never;
-    query?: never;
+    query?: {
+        usage?: 'QUESTION' | 'ANSWER' | 'BACKGROUND';
+    };
     url: '/apiv1/pictures/upload';
 };
 

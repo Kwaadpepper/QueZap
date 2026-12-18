@@ -32,6 +32,7 @@ export const zInlineQuestionRequest = z.object({
     label: z.string().min(1),
     type: z.string().optional(),
     pictureFilename: z.string().optional(),
+    backgroundPictureFilename: z.string().optional(),
     themeId: z.uuid().optional(),
     themeName: z.string().optional(),
     answers: z.array(zInlineAnswerRequest).optional()
@@ -50,6 +51,7 @@ export const zUpdateQuezapRequest = z.object({
     title: z.string().min(0).max(100),
     description: z.string().min(0).max(2000).optional(),
     isPublic: z.boolean(),
+    backgroundPictureFilename: z.string().min(0).max(255).optional(),
     slides: z.array(zQuezapSlideRequest).min(0).max(100).optional()
 });
 
@@ -83,7 +85,9 @@ export const zThemeIdDto = z.object({
 
 export const zCreateSessionRequest = z.object({
     name: z.string().min(0).max(100),
-    quezapId: z.uuid().optional()
+    quezapId: z.uuid().optional(),
+    progressionMode: z.string().optional(),
+    explanationDurationSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
 export const zSessionCreatedDto = z.object({
@@ -145,6 +149,7 @@ export const zCreateQuezapRequest = z.object({
     title: z.string().min(0).max(100),
     description: z.string().min(0).max(2000).optional(),
     isPublic: z.boolean().optional(),
+    backgroundPictureFilename: z.string().min(0).max(255).optional(),
     slides: z.array(zQuezapSlideRequest).min(0).max(100).optional(),
     questions: z.array(zQuezapSlideRequest).min(0).max(100).optional(),
     effectiveSlides: z.array(zQuezapSlideRequest).optional()
@@ -383,6 +388,7 @@ export const zQuestionReportDto = z.object({
     questionOrder: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     questionLabel: z.string().optional(),
     questionType: z.string().optional(),
+    pictureUrl: z.string().optional(),
     totalAnswers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     correctAnswers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     successRate: z.number().optional(),
@@ -455,6 +461,7 @@ export const zQuestionDetailDto = z.object({
     type: z.string().optional(),
     label: z.string().optional(),
     pictureUrl: z.string().optional(),
+    backgroundPictureUrl: z.string().optional(),
     theme: zThemeDetailDto.optional(),
     answers: z.array(zAnswerDetailDto).optional()
 });
@@ -471,6 +478,7 @@ export const zQuezapDetailDto = z.object({
     title: z.string().optional(),
     description: z.string().optional(),
     isPublic: z.boolean().optional(),
+    backgroundPictureUrl: z.string().optional(),
     author: zUserSummaryDto.optional(),
     slides: z.array(zQuezapSlideDetailDto).optional(),
     createdAt: z.iso.datetime().optional(),
@@ -765,6 +773,14 @@ export const zAddAffirmationResponse = zQuestionIdDto;
 
 export const zUploadBody = z.object({
     file: z.string()
+});
+
+export const zUploadQuery = z.object({
+    usage: z.enum([
+        'QUESTION',
+        'ANSWER',
+        'BACKGROUND'
+    ]).optional().default('QUESTION')
 });
 
 /**
