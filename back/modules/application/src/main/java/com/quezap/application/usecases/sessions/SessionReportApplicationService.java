@@ -16,6 +16,7 @@ import com.quezap.domain.models.entities.Session;
 import com.quezap.domain.models.valueobjects.sessions.SessionAnswerRecord;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionLeaderboardEntry;
+import com.quezap.domain.ports.services.StagedPictureManager;
 import com.quezap.domain.services.TextNormalizer;
 
 import org.jspecify.annotations.Nullable;
@@ -56,6 +57,7 @@ public class SessionReportApplicationService {
       int slideIndex,
       String questionLabel,
       String questionType,
+      @Nullable String pictureUrl,
       int totalAnswers,
       int correctAnswers,
       double successRate,
@@ -278,6 +280,7 @@ public class SessionReportApplicationService {
               slideIndex,
               slide.label() != null ? slide.label() : "",
               slide.normalizedType(),
+              StagedPictureManager.normalizePublicUrl(slide.pictureFilename()),
               slideTotalAnswers,
               slideCorrectAnswers,
               Math.round(successRate * 10.0) / 10.0,

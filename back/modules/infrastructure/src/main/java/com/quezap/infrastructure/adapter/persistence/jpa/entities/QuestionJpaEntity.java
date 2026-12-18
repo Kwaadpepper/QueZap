@@ -42,6 +42,9 @@ public class QuestionJpaEntity {
   @Column(name = "picture_filename", length = 255)
   private @Nullable String pictureFilename;
 
+  @Column(name = "background_picture_filename", length = 255)
+  private @Nullable String backgroundPictureFilename;
+
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "theme_id", nullable = false)
   private ThemeJpaEntity theme;
@@ -128,6 +131,14 @@ public class QuestionJpaEntity {
 
   public void setPictureFilename(@Nullable String pictureFilename) {
     this.pictureFilename = pictureFilename;
+  }
+
+  public @Nullable String getBackgroundPictureFilename() {
+    return backgroundPictureFilename;
+  }
+
+  public void setBackgroundPictureFilename(@Nullable String backgroundPictureFilename) {
+    this.backgroundPictureFilename = backgroundPictureFilename;
   }
 
   public ThemeJpaEntity getTheme() {

@@ -30,6 +30,7 @@ public interface QuezapDataPort {
       String title,
       @Nullable String description,
       boolean isPublic,
+      @Nullable String backgroundPictureFilename,
       List<SlideInput> slides);
 
   QuezapSaved update(
@@ -37,6 +38,7 @@ public interface QuezapDataPort {
       @Nullable String title,
       @Nullable String description,
       @Nullable Boolean isPublic,
+      @Nullable String backgroundPictureFilename,
       @Nullable List<SlideInput> slides);
 
   void delete(UUID quezapId);
@@ -77,6 +79,7 @@ public interface QuezapDataPort {
       String type,
       String label,
       @Nullable String pictureFilename,
+      @Nullable String backgroundPictureFilename,
       ThemeSummary theme,
       List<AnswerDetails> answers) {}
 
@@ -88,6 +91,7 @@ public interface QuezapDataPort {
       String title,
       @Nullable String description,
       boolean isPublic,
+      @Nullable String backgroundPictureFilename,
       UserSummary author,
       List<QuezapSlideDetails> slides,
       Instant createdAt,
@@ -116,9 +120,21 @@ public interface QuezapDataPort {
       String label,
       @Nullable String type,
       @Nullable String pictureFilename,
+      @Nullable String backgroundPictureFilename,
       @Nullable UUID themeId,
       @Nullable String themeName,
-      @Nullable List<AnswerInput> answers) {}
+      @Nullable List<AnswerInput> answers) {
+    public InlineQuestionInput(
+        @Nullable UUID id,
+        String label,
+        @Nullable String type,
+        @Nullable String pictureFilename,
+        @Nullable UUID themeId,
+        @Nullable String themeName,
+        @Nullable List<AnswerInput> answers) {
+      this(id, label, type, pictureFilename, null, themeId, themeName, answers);
+    }
+  }
 
   record SlideInput(
       @Nullable UUID questionId,

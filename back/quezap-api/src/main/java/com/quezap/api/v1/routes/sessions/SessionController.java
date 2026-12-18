@@ -126,7 +126,12 @@ public class SessionController {
     final var authorId = requireAuthenticatedUserId();
     final var out =
         commandGateway.create(
-            new CreateSession.Input(authorId, request.name(), request.quezapId()));
+            new CreateSession.Input(
+                authorId,
+                request.name(),
+                request.quezapId(),
+                request.progressionMode(),
+                request.explanationDurationSeconds()));
     return new SessionCreatedDto(out.id(), out.number(), out.code());
   }
 

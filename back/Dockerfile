@@ -23,6 +23,11 @@ FROM eclipse-temurin:25-jdk
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends webp \
+    && rm -rf /var/lib/apt/lists/* \
+    && cwebp -version
+
 RUN addgroup --system spring && adduser --system --ingroup spring spring
 USER spring:spring
 

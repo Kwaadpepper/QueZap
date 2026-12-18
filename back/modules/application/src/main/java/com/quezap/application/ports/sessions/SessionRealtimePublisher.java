@@ -23,7 +23,17 @@ public interface SessionRealtimePublisher {
       String type,
       String label,
       @Nullable String pictureUrl,
-      List<SafeOptionView> answers) {}
+      @Nullable String backgroundPictureUrl,
+      List<SafeOptionView> answers) {
+    public SafeQuestionView(
+        UUID id,
+        String type,
+        String label,
+        @Nullable String pictureUrl,
+        List<SafeOptionView> answers) {
+      this(id, type, label, pictureUrl, null, answers);
+    }
+  }
 
   record QuestionStartEvent(
       int slideIndex,

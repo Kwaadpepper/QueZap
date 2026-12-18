@@ -1,5 +1,6 @@
 package com.quezap.infrastructure.adapter.persistence.jpa.repositories;
 
+import java.util.Collection;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -28,6 +29,8 @@ public interface QuezapJpaRepository extends JpaRepository<QuezapJpaEntity, UUID
 
   Page<QuezapJpaEntity> findByTitleContainingIgnoreCaseAndAuthorId(
       String title, UUID authorId, Pageable pageable);
+
+  boolean existsByBackgroundPictureFilenameIn(Collection<String> backgroundPictureFilenames);
 
   @Modifying(flushAutomatically = true)
   @Query("UPDATE SessionJpaEntity s SET s.quezap = null WHERE s.quezap.id = :quezapId")

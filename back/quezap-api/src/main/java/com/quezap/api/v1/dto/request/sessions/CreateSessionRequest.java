@@ -8,7 +8,13 @@ import org.jspecify.annotations.Nullable;
 
 public record CreateSessionRequest(
     @NotBlank(message = MSG_REQUIRED) @Size(max = 100, message = MSG_MAX_LENGTH) String name,
-    @Nullable UUID quezapId) {
+    @Nullable UUID quezapId,
+    @Nullable String progressionMode,
+    @Nullable Integer explanationDurationSeconds) {
   private static final String MSG_REQUIRED = "Session name is required";
   private static final String MSG_MAX_LENGTH = "Session name cannot exceed 100 characters";
+
+  public CreateSessionRequest(String name, @Nullable UUID quezapId) {
+    this(name, quezapId, null, null);
+  }
 }

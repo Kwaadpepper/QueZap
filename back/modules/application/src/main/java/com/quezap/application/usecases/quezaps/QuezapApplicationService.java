@@ -58,16 +58,31 @@ public class QuezapApplicationService {
       @Nullable String description,
       boolean isPublic,
       List<SlideInput> slides) {
+    return create(principal, title, description, isPublic, null, slides);
+  }
+
+  public UUID create(
+      @Nullable String principal,
+      String title,
+      @Nullable String description,
+      boolean isPublic,
+      @Nullable String backgroundPictureFilename,
+      List<SlideInput> slides) {
     final var author = requireCurrentUser(principal);
     if (slides.isEmpty()) {
       throw new QuezapBadRequestException("Questions list cannot be empty");
     }
 
     final var inlinePictureUrls = new LinkedHashSet<String>();
+    final var resolvedQuezapBg = resolveValidPictureUrl(backgroundPictureFilename);
+    if (resolvedQuezapBg != null) {
+      inlinePictureUrls.add(resolvedQuezapBg);
+    }
     final var validatedSlides = validateAndNormalizeSlides(slides, inlinePictureUrls, author.id());
 
     final var saved =
-        quezapDataPort.create(author.id(), title, description, isPublic, validatedSlides);
+        quezapDataPort.create(
+            author.id(), title, description, isPublic, resolvedQuezapBg, validatedSlides);
     claimNewlyAttachedPictures(inlinePictureUrls, Set.of(), author.id());
     return saved.id();
   }
@@ -127,6 +142,7 @@ public class QuezapApplicationService {
               q.type(),
               q.label(),
               toPublicUrl(q.pictureFilename()),
+              toPublicUrl(q.backgroundPictureFilename()),
               q.theme(),
               mappedAnswers);
       mappedSlides.add(
@@ -139,6 +155,7 @@ public class QuezapApplicationService {
         quezap.title(),
         quezap.description(),
         quezap.isPublic(),
+        toPublicUrl(quezap.backgroundPictureFilename()),
         quezap.author(),
         mappedSlides,
         quezap.createdAt(),
@@ -162,6 +179,17 @@ public class QuezapApplicationService {
       @Nullable String description,
       @Nullable Boolean isPublic,
       @Nullable List<SlideInput> slides) {
+    update(principal, id, title, description, isPublic, null, slides);
+  }
+
+  public void update(
+      @Nullable String principal,
+      UUID id,
+      @Nullable String title,
+      @Nullable String description,
+      @Nullable Boolean isPublic,
+      @Nullable String backgroundPictureFilename,
+      @Nullable List<SlideInput> slides) {
     final var existing =
         quezapDataPort
             .findById(id)
@@ -170,12 +198,17 @@ public class QuezapApplicationService {
     final var previousUrls = collectPictureUrls(existing);
 
     final var inlinePictureUrls = new LinkedHashSet<String>();
+    final var resolvedQuezapBg = resolveValidPictureUrl(backgroundPictureFilename);
+    if (resolvedQuezapBg != null) {
+      inlinePictureUrls.add(resolvedQuezapBg);
+    }
     final @Nullable List<SlideInput> validatedSlides =
         slides != null
             ? validateAndNormalizeSlides(slides, inlinePictureUrls, currentUser.id())
             : null;
 
-    final var saved = quezapDataPort.update(id, title, description, isPublic, validatedSlides);
+    final var saved =
+        quezapDataPort.update(id, title, description, isPublic, resolvedQuezapBg, validatedSlides);
     final var currentUrls = saved.pictureUrls();
 
     claimNewlyAttachedPictures(inlinePictureUrls, previousUrls, currentUser.id());
@@ -262,6 +295,10 @@ public class QuezapApplicationService {
       if (resolvedQuestionPic != null) {
         collectedInlinePictureUrls.add(resolvedQuestionPic);
       }
+      final var resolvedQuestionBg = resolveValidPictureUrl(q.backgroundPictureFilename());
+      if (resolvedQuestionBg != null) {
+        collectedInlinePictureUrls.add(resolvedQuestionBg);
+      }
 
       final var normalizedAnswers = new ArrayList<AnswerInput>(answers.size());
       for (final var ans : answers) {
@@ -280,6 +317,7 @@ public class QuezapApplicationService {
               q.label(),
               q.type(),
               resolvedQuestionPic,
+              resolvedQuestionBg,
               q.themeId(),
               q.themeName(),
               normalizedAnswers);
@@ -379,10 +417,17 @@ public class QuezapApplicationService {
 
   private Set<String> collectPictureUrls(QuezapDetails quezap) {
     final var urls = new HashSet<String>();
+    if (quezap.backgroundPictureFilename() != null
+        && !quezap.backgroundPictureFilename().isBlank()) {
+      urls.add(quezap.backgroundPictureFilename().trim());
+    }
     for (final var slide : quezap.slides()) {
       final var q = slide.question();
       if (q.pictureFilename() != null && !q.pictureFilename().isBlank()) {
         urls.add(q.pictureFilename().trim());
+      }
+      if (q.backgroundPictureFilename() != null && !q.backgroundPictureFilename().isBlank()) {
+        urls.add(q.backgroundPictureFilename().trim());
       }
       for (final var a : q.answers()) {
         if (a.pictureFilename() != null && !a.pictureFilename().isBlank()) {

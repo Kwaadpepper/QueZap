@@ -60,7 +60,9 @@ public final class CreateSessionHandler implements CreateSessionUsecase {
             quezap.id(),
             quezap.title(),
             TimelinePoint.at(Instant.now()),
-            quezap.slides());
+            quezap.slides(),
+            input.progressionMode(),
+            input.explanationDurationSeconds());
 
     sessionStore.saveSession(session);
     return new Output(sessionId, sessionNumber, String.valueOf(sessionNumber));

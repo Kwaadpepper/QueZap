@@ -40,6 +40,7 @@ import com.quezap.lib.pagination.PageOf;
 import com.quezap.lib.pagination.Pagination;
 
 import jakarta.persistence.EntityManager;
+import org.jspecify.annotations.Nullable;
 
 @Repository
 public class SessionStoreJpaAdapter implements SessionStorePort {
@@ -445,6 +446,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
   }
 
   private List<SessionSlideSpec> toSlideSpecs(QuezapJpaEntity quezap) {
+    final var quezapBackground = blankToNull(quezap.getBackgroundPictureFilename());
     final var sortedQuestions =
         quezap.getQuestions().stream()
             .sorted(Comparator.comparing(QuezapQuestionJpaEntity::getQuestionOrder))
@@ -452,6 +454,9 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
     final var specs = new ArrayList<SessionSlideSpec>(sortedQuestions.size());
     for (final var qq : sortedQuestions) {
       final var q = qq.getQuestion();
+      final var questionBackground = blankToNull(q.getBackgroundPictureFilename());
+      final var effectiveBackground =
+          questionBackground != null ? questionBackground : quezapBackground;
       final var sortedAnswers =
           q.getAnswers().stream()
               .sorted(Comparator.comparing(AnswerJpaEntity::getAnswerOrder))
@@ -470,11 +475,16 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
               q.getType(),
               q.getLabel(),
               q.getPictureFilename(),
+              effectiveBackground,
               qq.getTimerSeconds(),
               qq.getPoints(),
               options));
     }
     return specs;
+  }
+
+  private static @Nullable String blankToNull(@Nullable String value) {
+    return (value == null || value.isBlank()) ? null : value.trim();
   }
 
   private static SessionParticipant toParticipantDomain(SessionParticipantJpaEntity p) {

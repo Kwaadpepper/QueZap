@@ -1,5 +1,6 @@
 package com.quezap.api.v1.routes.pictures;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.UUID;
 
@@ -15,10 +16,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.quezap.api.v1.dto.response.pictures.PictureUploadResponseDto;
+import com.quezap.api.v1.services.ImageOptimizationService;
+import com.quezap.api.v1.services.ImageOptimizationService.ImageOptimizationException;
 import com.quezap.api.v1.services.PictureMetadataValidatorService;
 import com.quezap.domain.models.valueobjects.identifiers.UserId;
 import com.quezap.domain.models.valueobjects.pictures.PictureType;
 import com.quezap.domain.models.valueobjects.pictures.PictureUploadData;
+import com.quezap.domain.models.valueobjects.pictures.PictureUsage;
 import com.quezap.domain.ports.repositories.UserRepository;
 import com.quezap.domain.ports.services.QuestionPictureManager;
 import com.quezap.domain.ports.services.StagedPictureManager;
@@ -36,22 +40,31 @@ public class PictureUploadController {
   private final QuestionPictureManager questionPictureManager;
   private final StagedPictureManager stagedPictureManager;
   private final PictureMetadataValidatorService validatorService;
+  private final ImageOptimizationService imageOptimizationService;
   private final UserRepository userRepository;
 
   public PictureUploadController(
       QuestionPictureManager questionPictureManager,
       StagedPictureManager stagedPictureManager,
       PictureMetadataValidatorService validatorService,
+      ImageOptimizationService imageOptimizationService,
       UserRepository userRepository) {
     this.questionPictureManager = questionPictureManager;
     this.stagedPictureManager = stagedPictureManager;
     this.validatorService = validatorService;
+    this.imageOptimizationService = imageOptimizationService;
     this.userRepository = userRepository;
+  }
+
+  public PictureUploadResponseDto upload(MultipartFile file) {
+    return upload(file, PictureUsage.QUESTION);
   }
 
   @PostMapping(value = "upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
-  public PictureUploadResponseDto upload(@RequestParam("file") MultipartFile file) {
+  public PictureUploadResponseDto upload(
+      @RequestParam("file") MultipartFile file,
+      @RequestParam(name = "usage", defaultValue = "QUESTION") PictureUsage usage) {
     if (file.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
     }
@@ -67,10 +80,24 @@ public class PictureUploadController {
     }
 
     final var mimeType = validatorService.validateAndGetMimeType(file);
-    final var pictureType = PictureType.fromMimeType(mimeType);
+    final var inputPictureType = PictureType.fromMimeType(mimeType);
+    final var effectiveUsage = usage != null ? usage : PictureUsage.QUESTION;
 
-    try (final var inputStream = file.getInputStream()) {
-      final var uploadData = new PictureUploadData(inputStream, file.getSize(), pictureType);
+    final ImageOptimizationService.OptimizedImage optimized;
+    try {
+      optimized =
+          imageOptimizationService.optimize(file.getBytes(), inputPictureType, effectiveUsage);
+    } catch (IOException e) {
+      throw new ResponseStatusException(
+          HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read uploaded file", e);
+    } catch (ImageOptimizationException e) {
+      throw new ResponseStatusException(
+          HttpStatus.INTERNAL_SERVER_ERROR, "Failed to optimize uploaded image", e);
+    }
+
+    try (final var inputStream = new ByteArrayInputStream(optimized.bytes())) {
+      final var uploadData =
+          new PictureUploadData(inputStream, optimized.bytes().length, optimized.type());
       final var stored = questionPictureManager.store(uploadData);
       final var pictureUrl = stagedPictureManager.toPublicUrl(stored.objectKey());
       if (pictureUrl == null) {

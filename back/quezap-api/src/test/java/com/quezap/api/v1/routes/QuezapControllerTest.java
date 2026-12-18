@@ -1110,4 +1110,112 @@ class QuezapControllerTest {
         .isInstanceOf(ResponseStatusException.class)
         .hasFieldOrPropertyWithValue("statusCode", HttpStatus.BAD_REQUEST);
   }
+
+  @Test
+  void shouldPersistAndClaimQuezapAndQuestionBackgroundPictures() {
+    final var stagedPictureManager = mock(StagedPictureManager.class);
+    final var controller = buildController(stagedPictureManager, null);
+    final var theme = new ThemeJpaEntity(UUID.randomUUID(), "Science", Instant.now());
+
+    final var quezapBgUrl =
+        "/quezap-public-images/pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var questionBgUrl =
+        "/quezap-public-images/pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    when(stagedPictureManager.resolveValidPublicPictureUrl(quezapBgUrl)).thenReturn(quezapBgUrl);
+    when(stagedPictureManager.resolveValidPublicPictureUrl(questionBgUrl))
+        .thenReturn(questionBgUrl);
+    when(stagedPictureManager.toPublicUrl(quezapBgUrl)).thenReturn(quezapBgUrl);
+    when(stagedPictureManager.toPublicUrl(questionBgUrl)).thenReturn(questionBgUrl);
+
+    when(themeJpaRepository.findByName("Science")).thenReturn(Optional.of(theme));
+    when(questionJpaRepository.save(any(QuestionJpaEntity.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+    final var savedQuezaps = new java.util.ArrayList<QuezapJpaEntity>();
+    when(quezapJpaRepository.save(any(QuezapJpaEntity.class)))
+        .thenAnswer(
+            inv -> {
+              final var entity = inv.getArgument(0, QuezapJpaEntity.class);
+              savedQuezaps.add(entity);
+              return entity;
+            });
+
+    final var inlineQuestion =
+        new InlineQuestionRequest(
+            null,
+            "Question with custom background",
+            "QUIZZ",
+            null,
+            questionBgUrl,
+            null,
+            "Science",
+            List.of(
+                new InlineAnswerRequest(null, "A", true, null, 1),
+                new InlineAnswerRequest(null, "B", false, null, 2)));
+    final var slide = new QuezapSlideRequest(null, 20, 20, 1000, inlineQuestion);
+    final var request =
+        new CreateQuezapRequest(
+            "Themed Quiz", "With backgrounds", true, quezapBgUrl, List.of(slide), null);
+
+    final var created = controller.create(request);
+    assertThat(created.id()).isNotNull();
+    assertThat(savedQuezaps).hasSize(1);
+    final var persisted = savedQuezaps.get(0);
+    assertThat(persisted.getBackgroundPictureFilename()).isEqualTo(quezapBgUrl);
+    final var persistedQuestion = persisted.getQuestions().iterator().next().getQuestion();
+    assertThat(persistedQuestion.getBackgroundPictureFilename()).isEqualTo(questionBgUrl);
+
+    @SuppressWarnings("unchecked")
+    final ArgumentCaptor<Collection<String>> claimedCaptor =
+        ArgumentCaptor.forClass(Collection.class);
+    verify(stagedPictureManager)
+        .claimPictures(claimedCaptor.capture(), org.mockito.ArgumentMatchers.eq(authorId));
+    assertThat(claimedCaptor.getValue()).containsExactlyInAnyOrder(quezapBgUrl, questionBgUrl);
+
+    when(quezapJpaRepository.findById(persisted.getId())).thenReturn(Optional.of(persisted));
+    final var detail = controller.getById(persisted.getId());
+    assertThat(detail.backgroundPictureUrl()).isEqualTo(quezapBgUrl);
+    assertThat(detail.slides().get(0).question().backgroundPictureUrl()).isEqualTo(questionBgUrl);
+  }
+
+  @Test
+  void shouldKeepSharedBackgroundInS3WhenReferencedElsewhereAndDeleteWhenUnreferenced() {
+    final var pictureManager = mock(QuestionPictureManager.class);
+    final var controller = buildController(null, pictureManager);
+    final var theme = new ThemeJpaEntity(UUID.randomUUID(), "Science", Instant.now());
+
+    final var quezapId = UuidV7.randomUuid();
+    final var sharedBgKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var sharedBgUrl = "/quezap-public-images/" + sharedBgKey;
+    final var exclusiveBgKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var exclusiveBgUrl = "/quezap-public-images/" + exclusiveBgKey;
+
+    final var question =
+        new QuestionJpaEntity(
+            UuidV7.randomUuid(), "QUIZZ", "Q", null, theme, authorId, Instant.now(), Instant.now());
+    question.setBackgroundPictureFilename(exclusiveBgUrl);
+    question.addAnswer(new AnswerJpaEntity(UuidV7.randomUuid(), question, "A", null, true, 1));
+
+    final var quezap =
+        new QuezapJpaEntity(quezapId, "Quiz", "Desc", author, true, Instant.now(), Instant.now());
+    quezap.setBackgroundPictureFilename(sharedBgUrl);
+    quezap.addQuestion(
+        new QuezapQuestionJpaEntity(UUID.randomUUID(), quezap, question, 20, 1000, 1));
+
+    when(quezapJpaRepository.findById(quezapId)).thenReturn(Optional.of(quezap));
+    when(quezapJpaRepository.existsByBackgroundPictureFilenameIn(anyCollection()))
+        .thenAnswer(
+            inv -> {
+              final Collection<String> candidates = inv.getArgument(0);
+              return candidates.contains(sharedBgKey);
+            });
+    when(questionJpaRepository.existsByPictureFilenameIn(anyCollection())).thenReturn(false);
+    when(questionJpaRepository.existsByBackgroundPictureFilenameIn(anyCollection()))
+        .thenReturn(false);
+    when(questionJpaRepository.existsAnswerByPictureFilenameIn(anyCollection())).thenReturn(false);
+
+    controller.delete(quezapId);
+
+    verify(pictureManager, never()).removeByObjectKey(sharedBgKey);
+    verify(pictureManager).removeByObjectKey(exclusiveBgKey);
+  }
 }

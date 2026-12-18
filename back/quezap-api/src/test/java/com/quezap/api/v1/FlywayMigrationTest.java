@@ -42,7 +42,7 @@ class FlywayMigrationTest {
   @Test
   void shouldApplyInitialSchemaAndPassHibernateValidation() {
     final var applied = flyway.info().applied();
-    assertThat(applied).hasSizeGreaterThanOrEqualTo(4);
+    assertThat(applied).hasSizeGreaterThanOrEqualTo(5);
     assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(applied[0].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
@@ -51,6 +51,8 @@ class FlywayMigrationTest {
     assertThat(applied[2].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[3].getVersion().getVersion()).isEqualTo("4");
     assertThat(applied[3].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(applied[4].getVersion().getVersion()).isEqualTo("5");
+    assertThat(applied[4].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
 
     for (final var table : EXPECTED_TABLES) {
@@ -64,6 +66,8 @@ class FlywayMigrationTest {
     final var dbName = "pre_flyway_prod_" + UUID.randomUUID().toString().replace("-", "");
     final var jdbcUrl = "jdbc:h2:mem:" + dbName + ";DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
     final var existingThemeId = UUID.randomUUID();
+    final var existingQuestionId = UUID.randomUUID();
+    final var existingQuezapId = UUID.randomUUID();
     final var existingQuezapQuestionZeroId = UUID.randomUUID();
     final var existingQuezapQuestionDoubleId = UUID.randomUUID();
     final var existingSessionId = UUID.randomUUID();
@@ -83,6 +87,37 @@ class FlywayMigrationTest {
           "INSERT INTO themes (id, name, created_at) VALUES ('"
               + existingThemeId
               + "', 'Existing Prod Theme', CURRENT_TIMESTAMP)");
+      stmt.execute(
+          "CREATE TABLE questions ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "type VARCHAR(20) NOT NULL, "
+              + "label VARCHAR(255) NOT NULL, "
+              + "picture_filename VARCHAR(255), "
+              + "theme_id UUID NOT NULL, "
+              + "author_id UUID, "
+              + "created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL, "
+              + "updated_at TIMESTAMP(6) WITH TIME ZONE NOT NULL)");
+      stmt.execute(
+          "INSERT INTO questions (id, type, label, theme_id, created_at, updated_at) VALUES ('"
+              + existingQuestionId
+              + "', 'QUIZZ', 'Existing Prod Question', '"
+              + existingThemeId
+              + "', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+      stmt.execute(
+          "CREATE TABLE quezaps ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "title VARCHAR(100) NOT NULL, "
+              + "description TEXT, "
+              + "author_id UUID NOT NULL, "
+              + "is_public BOOLEAN NOT NULL DEFAULT FALSE, "
+              + "created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL, "
+              + "updated_at TIMESTAMP(6) WITH TIME ZONE NOT NULL)");
+      stmt.execute(
+          "INSERT INTO quezaps (id, title, author_id, is_public, created_at, updated_at) VALUES ('"
+              + existingQuezapId
+              + "', 'Existing Prod Quezap', '"
+              + UUID.randomUUID()
+              + "', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
       stmt.execute(
           "CREATE TABLE quezap_questions ("
               + "id UUID NOT NULL PRIMARY KEY, "
@@ -154,13 +189,13 @@ class FlywayMigrationTest {
             .load();
 
     // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql,
-    // then executes V2, V3 and V4 cleanly.
+    // then executes V2, V3, V4 and V5 cleanly.
     final var firstResult = prodFlyway.migrate();
     assertThat(firstResult.success).isTrue();
-    assertThat(firstResult.migrationsExecuted).isEqualTo(3);
+    assertThat(firstResult.migrationsExecuted).isEqualTo(4);
 
     final var appliedAfterBaseline = prodFlyway.info().applied();
-    assertThat(appliedAfterBaseline).hasSize(4);
+    assertThat(appliedAfterBaseline).hasSize(5);
     assertThat(appliedAfterBaseline[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(appliedAfterBaseline[0].getState()).isEqualTo(MigrationState.BASELINE);
     assertThat(appliedAfterBaseline[1].getVersion().getVersion()).isEqualTo("2");
@@ -169,6 +204,8 @@ class FlywayMigrationTest {
     assertThat(appliedAfterBaseline[2].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(appliedAfterBaseline[3].getVersion().getVersion()).isEqualTo("4");
     assertThat(appliedAfterBaseline[3].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(appliedAfterBaseline[4].getVersion().getVersion()).isEqualTo("5");
+    assertThat(appliedAfterBaseline[4].getState()).isEqualTo(MigrationState.SUCCESS);
 
     // Existing production data must remain intact, 0-point slides normalized to 1000,
     // and sessions.pause_show_join_code added with default FALSE.
@@ -209,6 +246,24 @@ class FlywayMigrationTest {
         assertThat(rs.next()).isTrue();
         assertThat(rs.getString("name")).isEqualTo("LegacyStudent");
         assertThat(rs.getString("avatar_id")).isNull();
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT title, background_picture_filename FROM quezaps WHERE id = '"
+                  + existingQuezapId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getString("title")).isEqualTo("Existing Prod Quezap");
+        assertThat(rs.getString("background_picture_filename")).isNull();
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT label, background_picture_filename FROM questions WHERE id = '"
+                  + existingQuestionId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getString("label")).isEqualTo("Existing Prod Question");
+        assertThat(rs.getString("background_picture_filename")).isNull();
       }
     }
 

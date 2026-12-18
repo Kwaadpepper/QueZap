@@ -318,12 +318,31 @@ public class Session extends AggregateRoot<SessionId> {
       @Nullable String quezapTitle,
       TimelinePoint createdAt,
       List<SessionSlideSpec> slideSpecs) {
+    return createLive(
+        id, rawName, number, author, quezapId, quezapTitle, createdAt, slideSpecs, null, null);
+  }
+
+  @SuppressWarnings("java:S107")
+  public static Session createLive(
+      SessionId id,
+      String rawName,
+      SessionNumber number,
+      UserId author,
+      UUID quezapId,
+      @Nullable String quezapTitle,
+      TimelinePoint createdAt,
+      List<SessionSlideSpec> slideSpecs,
+      @Nullable String progressionModeRaw,
+      @Nullable Integer explanationDurationSeconds) {
     if (rawName.isBlank() || rawName.length() > 100) {
       throw SessionDomainException.badRequest("Session name must be between 1 and 100 characters");
     }
     if (slideSpecs.isEmpty()) {
       throw SessionDomainException.badRequest("Session must contain at least one question");
     }
+    final var effectiveMode = parseProgressionMode(progressionModeRaw);
+    final var effectiveExplanationDuration =
+        validateExplanationDuration(explanationDurationSeconds);
     return new Session(
         id,
         rawName.trim(),
@@ -332,10 +351,10 @@ public class Session extends AggregateRoot<SessionId> {
         author,
         quezapId,
         quezapTitle,
-        ProgressionMode.MANUAL,
+        effectiveMode,
         false,
         false,
-        DEFAULT_EXPLANATION_DURATION_SECONDS,
+        effectiveExplanationDuration,
         false,
         null,
         null,
@@ -346,6 +365,28 @@ public class Session extends AggregateRoot<SessionId> {
         slideSpecs,
         List.of(),
         List.of());
+  }
+
+  private static ProgressionMode parseProgressionMode(@Nullable String progressionModeRaw) {
+    if (progressionModeRaw == null || progressionModeRaw.isBlank()) {
+      return ProgressionMode.MANUAL;
+    }
+    try {
+      return ProgressionMode.valueOf(progressionModeRaw.trim().toUpperCase(Locale.ROOT));
+    } catch (IllegalArgumentException _) {
+      throw SessionDomainException.badRequest("Invalid progression mode: " + progressionModeRaw);
+    }
+  }
+
+  private static int validateExplanationDuration(@Nullable Integer explanationDurationSeconds) {
+    if (explanationDurationSeconds == null) {
+      return DEFAULT_EXPLANATION_DURATION_SECONDS;
+    }
+    if (explanationDurationSeconds < 5 || explanationDurationSeconds > 120) {
+      throw SessionDomainException.badRequest(
+          "Explanation duration must be between 5 and 120 seconds");
+    }
+    return explanationDurationSeconds;
   }
 
   @SuppressWarnings("java:S107")

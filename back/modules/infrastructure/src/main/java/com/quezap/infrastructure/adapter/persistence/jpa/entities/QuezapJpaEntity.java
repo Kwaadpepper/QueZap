@@ -46,6 +46,9 @@ public class QuezapJpaEntity {
   @Column(name = "is_public", nullable = false)
   private Boolean isPublic = false;
 
+  @Column(name = "background_picture_filename", length = 255)
+  private @Nullable String backgroundPictureFilename;
+
   @OneToMany(
       mappedBy = "quezap",
       cascade = CascadeType.ALL,
@@ -120,6 +123,14 @@ public class QuezapJpaEntity {
 
   public void setIsPublic(Boolean isPublic) {
     this.isPublic = isPublic;
+  }
+
+  public @Nullable String getBackgroundPictureFilename() {
+    return backgroundPictureFilename;
+  }
+
+  public void setBackgroundPictureFilename(@Nullable String backgroundPictureFilename) {
+    this.backgroundPictureFilename = backgroundPictureFilename;
   }
 
   public Set<QuezapQuestionJpaEntity> getQuestions() {

@@ -11,6 +11,8 @@ import java.util.Optional;
 import com.quezap.application.ports.sessions.CreateSession.Input;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.application.ports.sessions.SessionStorePort.SessionQuezapSnapshot;
+import com.quezap.domain.models.entities.Session;
+import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideSpec;
@@ -19,6 +21,7 @@ import com.quezap.lib.utils.UuidV7;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 class CreateSessionHandlerTest {
@@ -77,6 +80,61 @@ class CreateSessionHandlerTest {
         .isInstanceOf(SessionDomainException.class)
         .extracting("category")
         .isEqualTo(SessionDomainException.ErrorCategory.CONFLICT);
+  }
+
+  @Test
+  void shouldDefaultToManualModeAnd15SecondsExplanationDuration() {
+    final var authorId = UuidV7.randomUuid();
+    final var quezapId = UuidV7.randomUuid();
+    when(sessionStore.findQuezapById(quezapId))
+        .thenReturn(Optional.of(sampleQuezap(authorId, quezapId)));
+    when(sessionStore.existsSessionByNumber(anyLong())).thenReturn(false);
+
+    handler.handle(new Input(authorId, "Default Mode Session", quezapId), noOpUow());
+
+    final var captor = ArgumentCaptor.forClass(Session.class);
+    Mockito.verify(sessionStore).saveSession(captor.capture());
+    assertThat(captor.getValue().getProgressionMode()).isEqualTo(ProgressionMode.MANUAL);
+    assertThat(captor.getValue().getExplanationDurationSeconds()).isEqualTo(15);
+  }
+
+  @Test
+  void shouldCreateSessionWithOptionalAutomaticProgressionModeAndExplanationDuration() {
+    final var authorId = UuidV7.randomUuid();
+    final var quezapId = UuidV7.randomUuid();
+    when(sessionStore.findQuezapById(quezapId))
+        .thenReturn(Optional.of(sampleQuezap(authorId, quezapId)));
+    when(sessionStore.existsSessionByNumber(anyLong())).thenReturn(false);
+
+    handler.handle(new Input(authorId, "Auto Mode Session", quezapId, "AUTOMATIC", 25), noOpUow());
+
+    final var captor = ArgumentCaptor.forClass(Session.class);
+    Mockito.verify(sessionStore).saveSession(captor.capture());
+    assertThat(captor.getValue().getProgressionMode()).isEqualTo(ProgressionMode.AUTOMATIC);
+    assertThat(captor.getValue().getExplanationDurationSeconds()).isEqualTo(25);
+  }
+
+  @Test
+  void shouldRejectInvalidProgressionModeOrOutOfRangeExplanationDuration() {
+    final var authorId = UuidV7.randomUuid();
+    final var quezapId = UuidV7.randomUuid();
+    when(sessionStore.findQuezapById(quezapId))
+        .thenReturn(Optional.of(sampleQuezap(authorId, quezapId)));
+    when(sessionStore.existsSessionByNumber(anyLong())).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> handler.handle(new Input(authorId, "Bad Mode", quezapId, "TURBO", 15), noOpUow()))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST);
+
+    assertThatThrownBy(
+            () ->
+                handler.handle(
+                    new Input(authorId, "Too Short", quezapId, "AUTOMATIC", 2), noOpUow()))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST);
   }
 
   private static UnitOfWorkEvents noOpUow() {

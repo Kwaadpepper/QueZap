@@ -13,6 +13,7 @@ public record QuezapDetailDto(
     String title,
     @Nullable String description,
     Boolean isPublic,
+    @Nullable String backgroundPictureUrl,
     UserSummaryDto author,
     List<QuezapSlideDetailDto> slides,
     Instant createdAt,

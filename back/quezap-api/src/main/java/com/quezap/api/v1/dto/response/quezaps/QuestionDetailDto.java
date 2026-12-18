@@ -10,5 +10,6 @@ public record QuestionDetailDto(
     String type,
     String label,
     @Nullable String pictureUrl,
+    @Nullable String backgroundPictureUrl,
     ThemeDetailDto theme,
     List<AnswerDetailDto> answers) {}

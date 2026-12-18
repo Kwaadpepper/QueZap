@@ -72,7 +72,12 @@ public class QuezapController {
         execute(
             () ->
                 quezapService.create(
-                    principal, request.title(), request.description(), isPublic, slides));
+                    principal,
+                    request.title(),
+                    request.description(),
+                    isPublic,
+                    request.backgroundPictureFilename(),
+                    slides));
     return new QuezapIdDto(id);
   }
 
@@ -138,7 +143,13 @@ public class QuezapController {
     executeVoid(
         () ->
             quezapService.update(
-                principal, id, request.title(), request.description(), request.isPublic(), slides));
+                principal,
+                id,
+                request.title(),
+                request.description(),
+                request.isPublic(),
+                request.backgroundPictureFilename(),
+                slides));
   }
 
   @DeleteMapping("{id}")
@@ -198,6 +209,7 @@ public class QuezapController {
             inlineReq.label(),
             inlineReq.type(),
             inlineReq.pictureFilename(),
+            inlineReq.backgroundPictureFilename(),
             inlineReq.themeId(),
             inlineReq.themeName(),
             answers);
@@ -221,7 +233,13 @@ public class QuezapController {
                           .toList();
                   final var questionDto =
                       new QuestionDetailDto(
-                          q.id(), q.type(), q.label(), q.pictureFilename(), themeDto, answerDtos);
+                          q.id(),
+                          q.type(),
+                          q.label(),
+                          q.pictureFilename(),
+                          q.backgroundPictureFilename(),
+                          themeDto,
+                          answerDtos);
                   return new QuezapSlideDetailDto(
                       s.questionOrder(), s.timerSeconds(), s.points(), questionDto);
                 })
@@ -232,6 +250,7 @@ public class QuezapController {
         details.title(),
         details.description(),
         details.isPublic(),
+        details.backgroundPictureFilename(),
         authorDto,
         slideDtos,
         details.createdAt(),

@@ -12,12 +12,25 @@ public record SessionSlideSpec(
     @Nullable String type,
     @Nullable String label,
     @Nullable String pictureFilename,
+    @Nullable String backgroundPictureFilename,
     @Nullable Integer timerSeconds,
     @Nullable Integer points,
     List<SessionSlideOption> options) {
 
   public SessionSlideSpec {
     options = List.copyOf(options);
+  }
+
+  public SessionSlideSpec(
+      int slideOrder,
+      UUID questionId,
+      @Nullable String type,
+      @Nullable String label,
+      @Nullable String pictureFilename,
+      @Nullable Integer timerSeconds,
+      @Nullable Integer points,
+      List<SessionSlideOption> options) {
+    this(slideOrder, questionId, type, label, pictureFilename, null, timerSeconds, points, options);
   }
 
   public int effectiveTimerSeconds() {

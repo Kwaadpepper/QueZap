@@ -19,6 +19,8 @@ import com.quezap.domain.models.valueobjects.identifiers.SessionId;
 import com.quezap.domain.models.valueobjects.identifiers.UserId;
 import com.quezap.domain.models.valueobjects.sessions.SessionAnswerRecord;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
+import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
+import com.quezap.domain.models.valueobjects.sessions.SessionSlideSpec;
 import com.quezap.lib.ddd.valueobjects.TimelinePoint;
 import com.quezap.lib.utils.UuidV7;
 
@@ -233,5 +235,60 @@ class SessionReportServiceTest {
     assertThat(afterEnd.leaderboard().get(0).score()).isEqualTo(950);
     assertThat(afterEnd.leaderboard().get(0).delta()).isEqualTo(950);
     assertThat(afterEnd.leaderboard().get(0).streak()).isEqualTo(1);
+  }
+
+  @Test
+  void shouldIncludeNormalizedQuestionPictureUrlInSessionReport() {
+    final var t0 = Instant.parse("2026-11-18T10:00:00Z");
+    final var picUuid = UuidV7.randomUuid();
+    final var rawKey = "pictures/questions/" + picUuid + ".webp";
+    final var slideWithPicture =
+        new SessionSlideSpec(
+            1,
+            UuidV7.randomUuid(),
+            "QUIZZ",
+            "Identify this landmark",
+            rawKey,
+            30,
+            1000,
+            List.of(new SessionSlideOption(0, "Eiffel Tower", null, true)));
+    final var slideWithoutPicture =
+        new SessionSlideSpec(
+            2,
+            UuidV7.randomUuid(),
+            "QUIZZ",
+            "No picture question",
+            null,
+            30,
+            1000,
+            List.of(new SessionSlideOption(0, "Yes", null, true)));
+    final var session =
+        Session.hydrateLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Visual Report Test",
+            new SessionNumber(555555L),
+            2,
+            new UserId(UuidV7.randomUuid()),
+            null,
+            null,
+            ProgressionMode.MANUAL,
+            false,
+            15,
+            false,
+            TimelinePoint.at(t0),
+            TimelinePoint.at(t0),
+            null,
+            TimelinePoint.at(t0.plusSeconds(60)),
+            2,
+            TimelinePoint.at(t0),
+            List.of(slideWithPicture, slideWithoutPicture),
+            List.of(),
+            List.of());
+
+    final var report = sessionReportService.buildSessionReport(session);
+
+    assertThat(report.questions()).hasSize(2);
+    assertThat(report.questions().get(0).pictureUrl()).isEqualTo("/quezap-public-images/" + rawKey);
+    assertThat(report.questions().get(1).pictureUrl()).isNull();
   }
 }

@@ -251,6 +251,39 @@ class SessionControllerTest {
   }
 
   @Test
+  void shouldCreateSessionWithAutomaticProgressionModeAndBroadcastBackgroundPictureUrl() {
+    final var quezapId = UuidV7.randomUuid();
+    final var bgUrl = "/quezap-public-images/pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var slide =
+        new SessionSlideSpec(
+            1,
+            UuidV7.randomUuid(),
+            "QUIZZ",
+            "Capital of France?",
+            null,
+            bgUrl,
+            20,
+            1000,
+            List.of(
+                new SessionSlideOption(0, "Paris", null, true),
+                new SessionSlideOption(1, "Lyon", null, false)));
+    sessionStore.registerQuezap(
+        new SessionQuezapSnapshot(quezapId, "Geo Finals", authorId, true, List.of(slide)));
+
+    final var created =
+        sessionController.create(new CreateSessionRequest("Geo Finals", quezapId, "AUTOMATIC", 20));
+    final var stored = sessionStore.findSessionById(created.id()).orElseThrow();
+    assertThat(stored.getProgressionMode()).isEqualTo(ProgressionMode.AUTOMATIC);
+    assertThat(stored.getExplanationDurationSeconds()).isEqualTo(20);
+
+    sessionController.start(created.id());
+    final var captor = ArgumentCaptor.forClass(QuestionStartPayload.class);
+    verify(sessionSseService)
+        .broadcast(eq(created.id()), eq("QUESTION_START"), eq(created.number()), captor.capture());
+    assertThat(captor.getValue().question().backgroundPictureUrl()).isEqualTo(bgUrl);
+  }
+
+  @Test
   void shouldJoinSessionAndBroadcastLobbyState() {
     final var sessionId = UuidV7.randomUuid();
     createStoredSession(

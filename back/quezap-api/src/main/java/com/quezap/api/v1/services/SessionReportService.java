@@ -111,6 +111,7 @@ public class SessionReportService {
                         q.slideIndex(),
                         q.questionLabel(),
                         q.questionType(),
+                        q.pictureUrl(),
                         q.totalAnswers(),
                         q.correctAnswers(),
                         q.successRate(),

@@ -21,6 +21,8 @@ public interface QuestionJpaRepository extends JpaRepository<QuestionJpaEntity, 
 
   boolean existsByPictureFilenameIn(Collection<String> pictureFilenames);
 
+  boolean existsByBackgroundPictureFilenameIn(Collection<String> backgroundPictureFilenames);
+
   @Query(
       "SELECT CASE WHEN COUNT(a) > 0 THEN true ELSE false END "
           + "FROM AnswerJpaEntity a WHERE a.pictureFilename IN :pictureFilenames")
