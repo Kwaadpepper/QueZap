@@ -120,7 +120,11 @@ interface SseEnvelope {
   styleUrls: ['./session-presenter.css'],
   imports: [NgClass, RouterLink, QRCodeComponent, QuestionIcon, Image, ParticipantIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'onEscapeKey()' },
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown)': 'onDocumentKeydown($event)',
+    '(document:fullscreenchange)': 'onFullscreenChange()',
+  },
 })
 export class SessionPresenter implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute)
@@ -149,7 +153,40 @@ export class SessionPresenter implements OnInit, OnDestroy {
     globalSuccessRate: number
   } | null>(null)
 
+  protected readonly shortcutsOpen = signal<boolean>(false)
+  protected readonly isFullscreen = signal<boolean>(false)
+  protected readonly sseReconnecting = signal<boolean>(false)
+
   protected readonly top5Entries = computed(() => this.leaderboard().slice(0, 5))
+
+  protected readonly isCenteredTextQuestion = computed<boolean>(() => {
+    const q = this.currentQuestion()
+    return !q.pictureUrl && q.type !== 'CASH'
+  })
+
+  protected readonly shouldHighlightReveal = computed<boolean>(() => {
+    if (this.stage() !== 'QUESTION') {
+      return false
+    }
+    const total = this.participants().length
+    return this.timer() === 0 || (total > 0 && this.answersReceived() >= total)
+  })
+
+  protected readonly cashRevealStats = computed<{ count: number, total: number, percentage: number } | null>(() => {
+    const q = this.currentQuestion()
+    if (q.type !== 'CASH') {
+      return null
+    }
+    const firstAnswer = q.answers[0]
+    if (!firstAnswer || firstAnswer.percentage === undefined) {
+      return null
+    }
+    return {
+      count: firstAnswer.count ?? 0,
+      total: this.participants().length,
+      percentage: firstAnswer.percentage ?? 0,
+    }
+  })
 
   protected readonly lobbyCardDensity = computed<'xl' | 'lg' | 'md'>(() => {
     const count = this.participants().length
@@ -430,9 +467,169 @@ export class SessionPresenter implements OnInit, OnDestroy {
     this.optionsOpen.update(v => !v)
   }
 
+  protected toggleShortcuts(): void {
+    this.shortcutsOpen.update(v => !v)
+  }
+
+  protected onBackdropClick(event: MouseEvent, modal: 'shortcuts' | 'qr' | 'kick'): void {
+    if (event.target !== event.currentTarget) {
+      return
+    }
+    this.closeBackdropModal(modal)
+  }
+
+  protected onBackdropKeydown(event: KeyboardEvent, modal: 'shortcuts' | 'qr' | 'kick'): void {
+    if (event.key !== 'Enter' || event.target !== event.currentTarget) {
+      return
+    }
+    this.closeBackdropModal(modal)
+  }
+
+  private closeBackdropModal(modal: 'shortcuts' | 'qr' | 'kick'): void {
+    if (modal === 'shortcuts') {
+      this.shortcutsOpen.set(false)
+    }
+    else if (modal === 'qr') {
+      this.qrZoomed.set(false)
+    }
+    else {
+      this.cancelKick()
+    }
+  }
+
+  protected openShortcutsFromMenu(): void {
+    this.optionsOpen.set(false)
+    this.shortcutsOpen.set(true)
+  }
+
+  protected onFullscreenChange(): void {
+    this.isFullscreen.set(typeof document !== 'undefined' && Boolean(document.fullscreenElement))
+  }
+
   protected onEscapeKey(): void {
-    if (this.optionsOpen()) {
+    if (this.playerToKick() !== null) {
+      this.cancelKick()
+    }
+    else if (this.shortcutsOpen()) {
+      this.shortcutsOpen.set(false)
+    }
+    else if (this.qrZoomed()) {
+      this.qrZoomed.set(false)
+    }
+    else if (this.showJoinOverlay()) {
+      this.closeJoinOverlay(this.pausedByJoinOverlay())
+    }
+    else if (this.optionsOpen()) {
       this.optionsOpen.set(false)
+    }
+  }
+
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      if (
+        this.playerToKick() !== null
+        || this.shortcutsOpen()
+        || this.qrZoomed()
+        || this.showJoinOverlay()
+        || this.optionsOpen()
+      ) {
+        event.preventDefault()
+        this.onEscapeKey()
+      }
+      return
+    }
+
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) {
+      return
+    }
+
+    const target = event.target as HTMLElement | null
+    const tag = target?.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+      return
+    }
+
+    if (this.playerToKick() !== null) {
+      return
+    }
+
+    if (event.key === '?') {
+      event.preventDefault()
+      if (!this.shortcutsOpen()) {
+        this.optionsOpen.set(false)
+      }
+      this.toggleShortcuts()
+      return
+    }
+
+    if (this.shortcutsOpen()) {
+      return
+    }
+
+    const currentStage = this.stage()
+    const keyLower = event.key.toLowerCase()
+
+    if (event.key === ' ' || event.key === 'ArrowRight' || event.key === 'PageDown') {
+      if (event.key === ' ' && (tag === 'BUTTON' || tag === 'A')) {
+        return
+      }
+      if (currentStage === 'QUESTION' && !this.isPaused() && !this.showJoinOverlay()) {
+        event.preventDefault()
+        this.revealAnswers()
+      }
+      else if ((currentStage === 'REVEAL' || currentStage === 'LEADERBOARD') && !this.showJoinOverlay()) {
+        event.preventDefault()
+        this.nextStep()
+      }
+      else if (currentStage === 'PODIUM' && this.podiumStep() < 3) {
+        event.preventDefault()
+        this.skipPodiumAnimation()
+      }
+      return
+    }
+
+    if (keyLower === 'p') {
+      if (currentStage === 'QUESTION' || currentStage === 'REVEAL' || currentStage === 'LEADERBOARD') {
+        event.preventDefault()
+        this.togglePause()
+      }
+      return
+    }
+
+    if (keyLower === 'q') {
+      if (currentStage === 'LOBBY') {
+        event.preventDefault()
+        this.toggleQrZoom()
+      }
+      else if (currentStage === 'QUESTION' || currentStage === 'REVEAL' || currentStage === 'LEADERBOARD') {
+        event.preventDefault()
+        if (this.showJoinOverlay()) {
+          this.closeJoinOverlay(this.pausedByJoinOverlay())
+        }
+        else {
+          this.openJoinOverlay()
+        }
+      }
+      return
+    }
+
+    if (keyLower === 'c' || keyLower === 'l') {
+      if (!this.showJoinOverlay() && this.intermediateLeaderboard().length > 0) {
+        if (currentStage === 'REVEAL') {
+          event.preventDefault()
+          this.showIntermediateLeaderboard()
+        }
+        else if (currentStage === 'LEADERBOARD') {
+          event.preventDefault()
+          this.stage.set('REVEAL')
+        }
+      }
+      return
+    }
+
+    if (keyLower === 'f') {
+      event.preventDefault()
+      this.toggleFullscreen()
     }
   }
 
@@ -478,6 +675,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.layout.asWebsite.set(false)
     this.layout.inContainer.set(false)
+    this.isFullscreen.set(typeof document !== 'undefined' && Boolean(document.fullscreenElement))
 
     const id = this.route.snapshot.paramMap.get('id') || '018e3a2b-8888-7def-8123-abcdef888888'
     this.sessionId.set(id)
@@ -883,6 +1081,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
   private isConnectingSse = false
 
   private scheduleSseReconnect(id: string): void {
+    this.sseReconnecting.set(true)
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout)
     }
@@ -933,6 +1132,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
             ? output.error
             : new ServiceError('Ticket SSE manquant')
           if (err instanceof UnauthorizedError || err instanceof ForbidenError) {
+            this.sseReconnecting.set(false)
             this.handleCommandFailure(err, 'Impossible de se connecter au flux en direct')
             return
           }
@@ -965,10 +1165,14 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
     this.eventSource.onopen = () => {
       this.reconnectAttempts = 0
+      this.sseReconnecting.set(false)
     }
 
     this.eventSource.onerror = (err) => {
       console.warn('SSE connection error, scheduling reconnect...', err)
+      if (this.eventSource?.readyState !== EventSource.OPEN) {
+        this.sseReconnecting.set(true)
+      }
       if (this.eventSource?.readyState === EventSource.CLOSED) {
         this.eventSource.close()
         this.eventSource = null
@@ -1245,14 +1449,30 @@ export class SessionPresenter implements OnInit, OnDestroy {
         }
       }
       this.leaderboard.set(cleanLeaderboard)
-      if (!this.classMetrics() && cleanLeaderboard.length > 0) {
-        const totalScore = cleanLeaderboard.reduce((acc, cur) => acc + (cur.score || 0), 0)
+      const existingMetrics = this.classMetrics()
+      if (!existingMetrics && cleanLeaderboard.length > 0) {
+        const totalScore = cleanLeaderboard.reduce((acc, cur) => acc + (cur.score ?? 0), 0)
         const avg = Math.round(totalScore / cleanLeaderboard.length)
         this.classMetrics.set({
           totalParticipants: cleanLeaderboard.length,
           averageScore: avg,
           globalSuccessRate: 0,
         })
+      }
+      const needsReport = !existingMetrics || existingMetrics.globalSuccessRate == null
+      if (needsReport) {
+        this.sessionService.getSessionReport(this.sessionId())
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((reportOutput) => {
+            if (isSuccess(reportOutput)) {
+              const report = reportOutput.result
+              this.classMetrics.set({
+                totalParticipants: report.totalParticipants ?? cleanLeaderboard.length,
+                averageScore: Math.round(report.averageScore ?? 0),
+                globalSuccessRate: report.averageAccuracyRate ?? 0,
+              })
+            }
+          })
       }
     })
   }
@@ -1434,6 +1654,10 @@ export class SessionPresenter implements OnInit, OnDestroy {
       QuestionIconType.Diamond,
       QuestionIconType.Cross,
       QuestionIconType.Hexagon,
+      QuestionIconType.Triangle,
+      QuestionIconType.Square,
+      QuestionIconType.Star,
+      QuestionIconType.Pentagon,
     ]
     return forms[index % forms.length]
   }
@@ -1450,7 +1674,16 @@ export class SessionPresenter implements OnInit, OnDestroy {
     if (isBool) {
       return index === 0 ? 'choice-green' : 'choice-red'
     }
-    const colors = ['choice-red', 'choice-blue', 'choice-yellow', 'choice-green']
+    const colors = [
+      'choice-red',
+      'choice-blue',
+      'choice-yellow',
+      'choice-green',
+      'choice-purple',
+      'choice-cyan',
+      'choice-pink',
+      'choice-teal',
+    ]
     return colors[index % colors.length]
   }
 }

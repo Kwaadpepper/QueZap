@@ -1,4 +1,4 @@
-<div class="presenter-container h-screen max-h-screen overflow-hidden flex flex-col p-3 md:p-5 relative select-none">
+<div class="presenter-container h-screen max-h-screen overflow-hidden flex flex-col p-3 md:p-4 relative select-none">
   @if (activeBackgroundImageStyle(); as bgStyle) {
     <div
       class="pointer-events-none absolute inset-0 z-0 bg-cover bg-center transition-opacity duration-500"
@@ -15,28 +15,49 @@
     {{ liveAnnouncement() }}
   </div>
   <!-- Top bar -->
-  <header class="flex justify-between items-center gap-3 pb-2.5 border-b border-slate-700/50 relative z-40 shrink-0">
-    <div class="flex items-center gap-3 min-w-0">
-      <span class="text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300 shrink-0">QUEZAP</span>
-      <span class="px-4 py-1.5 bg-slate-800/90 border border-slate-700 rounded-full text-sm font-bold text-slate-200 shadow-md truncate max-w-52 lg:max-w-sm">
+  <header class="flex justify-between items-center gap-2 lg:gap-3 pb-2.5 border-b border-slate-700/50 relative z-40 shrink-0">
+    <div class="flex items-center gap-2 lg:gap-3 min-w-0">
+      @if (stage() === 'LOBBY') {
+        <a
+          routerLink="/admin/sessions"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 min-h-9 rounded-xl border border-slate-700/80 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold whitespace-nowrap transition shadow-sm no-underline shrink-0"
+          aria-label="Retour aux sessions"
+          title="Retour aux sessions">
+          <i class="pi pi-arrow-left text-xs"></i>
+          <span class="hidden sm:inline">Sessions</span>
+        </a>
+      }
+      <span class="text-2xl lg:text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300 shrink-0">QUEZAP</span>
+      <span class="px-3 py-1 bg-slate-800/90 border border-slate-700 rounded-full text-xs lg:text-sm font-bold text-slate-200 shadow-md truncate max-w-40 xl:max-w-48 2xl:max-w-sm">
         {{ sessionName() }}
       </span>
     </div>
 
-    <div class="flex items-center justify-end gap-2 md:gap-2.5 shrink-0">
-      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-2xl shadow-md whitespace-nowrap">
-        <span class="relative flex h-3 w-3">
+    <div class="flex items-center justify-end gap-1.5 lg:gap-2 shrink-0">
+      @if (sseReconnecting()) {
+        <div
+          class="flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-2xl border border-amber-400/60 bg-amber-950/85 text-amber-200 text-xs font-extrabold whitespace-nowrap shadow-md"
+          role="status"
+          aria-live="polite"
+        >
+          <i class="pi pi-spin pi-spinner text-amber-300 text-xs"></i>
+          <span>Reconnexion…</span>
+        </div>
+      }
+
+      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-2xl shadow-md whitespace-nowrap">
+        <span class="relative flex h-2.5 w-2.5">
           <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
         </span>
-        <span class="text-xl font-black text-white">{{ participants().length }}</span>
+        <span class="text-lg lg:text-xl font-black text-white">{{ participants().length }}</span>
         <span class="text-slate-400 text-xs font-semibold">{{ participants().length === 1 ? 'joueur' : 'joueurs' }}</span>
       </div>
 
       <!-- Indicateur Mode Auto visible dès le LOBBY -->
       @if (stage() !== 'PODIUM' && progressionMode() === 'AUTOMATIC') {
         <div
-          class="flex items-center gap-1.5 px-3 py-1.5 min-h-10 rounded-2xl border border-indigo-400/60 bg-indigo-950/85 text-indigo-200 text-xs font-extrabold whitespace-nowrap shadow-md"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 min-h-10 rounded-2xl border border-indigo-400/60 bg-indigo-950/85 text-indigo-200 text-xs font-extrabold whitespace-nowrap shadow-md"
           title="Progression automatique active"
         >
           <i class="pi pi-bolt text-amber-300"></i>
@@ -49,8 +70,8 @@
         <!-- Bouton Réafficher Code / QR (met en pause) -->
         <button
           type="button"
-          class="flex items-center gap-1.5 px-3.5 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
-          title="Réafficher le code PIN et le QR code en mettant la session en pause"
+          class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
+          title="Réafficher le code PIN et le QR code en mettant la session en pause (Q)"
           [class.bg-indigo-600]="showJoinOverlay()"
           [class.text-white]="showJoinOverlay()"
           [class.border-indigo-400]="showJoinOverlay()"
@@ -60,12 +81,14 @@
           (click)="openJoinOverlay()">
           <i class="pi pi-qrcode"></i>
           <span>Code / QR</span>
+          <kbd class="kbd-hint hidden xl:inline-flex">Q</kbd>
         </button>
 
         <!-- Bouton Pause / Reprendre -->
         <button
           type="button"
-          class="flex items-center gap-1.5 px-3.5 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
+          class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
+          [title]="isPaused() ? 'Reprendre la session (P)' : 'Mettre en pause (P)'"
           [class.bg-amber-500]="isPaused()"
           [class.text-slate-950]="isPaused()"
           [class.border-amber-400]="isPaused()"
@@ -75,7 +98,8 @@
           [class.text-amber-400]="!isPaused()"
           (click)="togglePause()">
           <i class="pi" [class.pi-play]="isPaused()" [class.pi-pause]="!isPaused()"></i>
-          <span>{{ isPaused() ? '▶️ Reprendre' : '⏸️ Mettre en pause' }}</span>
+          <span>{{ isPaused() ? 'Reprendre' : 'Mettre en pause' }}</span>
+          <kbd class="kbd-hint hidden xl:inline-flex">P</kbd>
         </button>
       }
 
@@ -87,13 +111,13 @@
         >
           <button
             type="button"
-            class="flex items-center gap-1.5 px-3 py-2 min-h-10 rounded-2xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap shadow-md cursor-pointer active:scale-95"
+            class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 rounded-2xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap shadow-md cursor-pointer active:scale-95"
             aria-haspopup="true"
             aria-label="Options de session"
             [attr.aria-expanded]="optionsOpen()"
             (click)="toggleOptionsMenu()">
             <i class="pi pi-cog"></i>
-            <span class="hidden xl:inline">Options</span>
+            <span class="hidden 2xl:inline">Options</span>
           </button>
           @if (optionsOpen()) {
             <div class="absolute right-0 top-full mt-2 z-50 flex flex-col items-stretch gap-2 p-3 rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl backdrop-blur-xl min-w-64">
@@ -164,6 +188,18 @@
                 <i class="pi" [class.pi-check-circle]="autoReveal() || progressionMode() === 'AUTOMATIC'" [class.pi-circle]="!autoReveal() && progressionMode() !== 'AUTOMATIC'"></i>
                 <span>Auto-révélation (0s)</span>
               </button>
+
+              <!-- Raccourcis clavier -->
+              <button
+                type="button"
+                class="flex items-center justify-between gap-2 w-full px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
+                (click)="openShortcutsFromMenu()">
+                <span class="flex items-center gap-2">
+                  <i class="pi pi-question-circle text-indigo-300"></i>
+                  <span>Raccourcis clavier</span>
+                </span>
+                <kbd class="kbd-hint inline-flex">?</kbd>
+              </button>
             </div>
           }
         </div>
@@ -171,12 +207,90 @@
 
       <button
         type="button"
-        class="px-3.5 py-2 min-h-10 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs md:text-sm font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
+        class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
+        [title]="isFullscreen() ? 'Quitter le plein écran (F)' : 'Passer en plein écran (F)'"
         (click)="toggleFullscreen()">
-        <i class="pi pi-expand mr-1.5"></i>Plein écran
+        <i class="pi" [class.pi-compress]="isFullscreen()" [class.pi-expand]="!isFullscreen()"></i>
+        <span>{{ isFullscreen() ? 'Quitter' : 'Plein écran' }}</span>
+        <kbd class="kbd-hint hidden xl:inline-flex">F</kbd>
       </button>
     </div>
   </header>
+
+  <!-- SHORTCUTS CHEAT-SHEET MODAL -->
+  @if (shortcutsOpen()) {
+    <div
+      class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+      tabindex="0"
+      role="button"
+      aria-label="Fermer l’aide des raccourcis clavier"
+      (keydown)="onBackdropKeydown($event, 'shortcuts')"
+      (click)="onBackdropClick($event, 'shortcuts')">
+      <div
+        class="bg-slate-900 border border-indigo-500/50 p-6 rounded-3xl shadow-2xl max-w-xl w-full animate-scale-in cursor-default"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shortcuts-modal-title">
+        <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center">
+              <i class="pi pi-bolt text-base"></i>
+            </span>
+            <h3 id="shortcuts-modal-title" class="text-xl font-black text-white">Raccourcis clavier</h3>
+          </div>
+          <button
+            type="button"
+            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+            (click)="toggleShortcuts()">
+            <span>Fermer</span>
+            <kbd class="kbd-hint inline-flex">Échap</kbd>
+          </button>
+        </div>
+
+        <ul class="space-y-2.5 text-sm">
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Révéler, passer à la suite ou terminer le podium</span>
+            <span class="flex items-center gap-1 shrink-0">
+              <kbd class="kbd-hint inline-flex">Espace</kbd>
+              <kbd class="kbd-hint inline-flex">→</kbd>
+              <kbd class="kbd-hint inline-flex">Pg↓</kbd>
+            </span>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Mettre en pause / Reprendre la session</span>
+            <kbd class="kbd-hint inline-flex shrink-0">P</kbd>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Zoom QR (salon) ou Code &amp; QR (en jeu)</span>
+            <kbd class="kbd-hint inline-flex shrink-0">Q</kbd>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Basculer Réponses ↔ Classement intermédiaire</span>
+            <span class="flex items-center gap-1 shrink-0">
+              <kbd class="kbd-hint inline-flex">C</kbd>
+              <kbd class="kbd-hint inline-flex">L</kbd>
+            </span>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Plein écran / Quitter le plein écran</span>
+            <kbd class="kbd-hint inline-flex shrink-0">F</kbd>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Afficher ou masquer cette aide</span>
+            <kbd class="kbd-hint inline-flex shrink-0">?</kbd>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Fermer la fenêtre ou le menu actif</span>
+            <kbd class="kbd-hint inline-flex shrink-0">Échap</kbd>
+          </li>
+        </ul>
+
+        <p class="text-xs text-slate-400 mt-4 text-center">
+          Par sécurité, la touche <strong class="text-slate-200">Espace</strong> ne démarre pas la partie depuis le salon d’attente.
+        </p>
+      </div>
+    </div>
+  }
 
   <!-- OVERLAY TRANSITION AUTOMATIQUE 2S (PAUSABLE) -->
   @if (isTransitioningNext()) {
@@ -219,8 +333,7 @@
       tabindex="0"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="join-overlay-title"
-      (keydown.escape)="closeJoinOverlay(pausedByJoinOverlay())">
+      aria-labelledby="join-overlay-title">
       <div class="w-full max-w-4xl flex flex-col items-center text-center gap-5 animate-scale-in">
         <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-amber-500 text-slate-950 font-black text-sm md:text-base uppercase tracking-wider shadow-xl">
           <span>⏸️ Session en pause — Rejoindre la partie</span>
@@ -325,15 +438,12 @@
           tabindex="0"
           role="button"
           aria-label="Fermer le zoom du QR code"
-          (keydown.escape)="toggleQrZoom()"
-          (click)="toggleQrZoom()">
+          (keydown)="onBackdropKeydown($event, 'qr')"
+          (click)="onBackdropClick($event, 'qr')">
           <div
             class="bg-white p-8 rounded-3xl shadow-2xl flex flex-col items-center max-w-lg border-4 border-indigo-500 animate-scale-in"
-            tabindex="0"
             role="dialog"
-            aria-modal="true"
-            (keydown)="$event.stopPropagation()"
-            (click)="$event.stopPropagation()">
+            aria-modal="true">
             <qrcode [qrdata]="joinUrl()" [width]="320" [errorCorrectionLevel]="'Q'"></qrcode>
             <p class="text-slate-900 font-black text-2xl mt-4 text-center">Scannez pour rejoindre la partie</p>
             <p class="text-indigo-600 font-mono font-bold text-lg mt-1 text-center select-all">{{ joinUrl() }}</p>
@@ -355,21 +465,21 @@
           </h3>
         </div>
 
-        <div class="flex flex-wrap content-start justify-center gap-3 md:gap-4 p-4 md:p-5 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
+        <div class="flex flex-wrap content-start justify-center gap-2.5 md:gap-3 p-3 md:p-4 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
           @for (p of participants(); track p.name) {
             <div
               class="player-card-anim flex items-center bg-slate-800/90 rounded-2xl border border-slate-700/80 font-extrabold shadow-lg transition-transform hover:scale-105 group"
               [ngClass]="{
-                'gap-3.5 px-5 py-3 text-2xl lg:text-3xl': lobbyCardDensity() === 'xl',
-                'gap-3 px-4 py-2.5 text-xl lg:text-2xl': lobbyCardDensity() === 'lg',
-                'gap-2.5 px-3.5 py-2 text-lg lg:text-xl': lobbyCardDensity() === 'md',
+                'gap-3 px-4 py-2 text-xl lg:text-2xl': lobbyCardDensity() === 'xl',
+                'gap-2.5 px-3.5 py-2 text-lg lg:text-xl': lobbyCardDensity() === 'lg',
+                'gap-2 px-3 py-1.5 text-base lg:text-lg': lobbyCardDensity() === 'md',
               }">
               <quizz-participant-icon
                 class="shrink-0 rounded-full ring-2 ring-slate-600/80 shadow-inner"
                 [ngClass]="{
-                  'h-12 w-12 lg:h-14 lg:w-14': lobbyCardDensity() === 'xl',
-                  'h-10 w-10 lg:h-12 lg:w-12': lobbyCardDensity() === 'lg',
-                  'h-9 w-9': lobbyCardDensity() === 'md',
+                  'h-10 w-10 lg:h-11 lg:w-11': lobbyCardDensity() === 'xl',
+                  'h-9 w-9 lg:h-10 lg:w-10': lobbyCardDensity() === 'lg',
+                  'h-8 w-8': lobbyCardDensity() === 'md',
                 }"
                 [avatarId]="p.avatarId"
                 [nickname]="p.name"
@@ -400,16 +510,13 @@
           tabindex="0"
           role="button"
           aria-label="Fermer la boîte de confirmation"
-          (keydown.escape)="cancelKick()"
-          (click)="cancelKick()">
+          (keydown)="onBackdropKeydown($event, 'kick')"
+          (click)="onBackdropClick($event, 'kick')">
           <div
             class="bg-slate-900 border-2 border-red-500/60 p-6 sm:p-8 rounded-3xl shadow-2xl max-w-md w-full text-center animate-scale-in"
-            tabindex="0"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="kick-modal-title"
-            (keydown)="$event.stopPropagation()"
-            (click)="$event.stopPropagation()">
+            aria-labelledby="kick-modal-title">
             <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center text-3xl">
               ⚠️
             </div>
@@ -472,6 +579,10 @@
             <span>Démarrer le Quizz</span>
             <i class="pi pi-arrow-right text-lg"></i>
           </button>
+        } @else {
+          <p class="text-sm font-medium text-slate-400 italic">
+            En attente d'au moins 1 participant pour démarrer…
+          </p>
         }
       </div>
     </main>
@@ -497,9 +608,11 @@
           <span class="text-xl md:text-2xl font-black text-indigo-300">Question {{ currentQuestionIndex() + 1 }} / {{ totalQuestions() }}</span>
         </div>
 
-        <h2 class="text-2xl md:text-4xl font-black text-white leading-tight max-w-4xl mx-auto text-center tracking-tight drop-shadow-lg line-clamp-2 px-2 flex-1">
-          {{ currentQuestion().title }}
-        </h2>
+        @if (!isCenteredTextQuestion()) {
+          <h2 class="text-2xl md:text-4xl font-black text-white leading-tight max-w-4xl mx-auto text-center tracking-tight drop-shadow-lg line-clamp-2 px-2 flex-1">
+            {{ currentQuestion().title }}
+          </h2>
+        }
 
         <!-- Compact Giant Timer -->
         <div class="flex items-center gap-2 shrink-0">
@@ -517,6 +630,13 @@
 
       <!-- Scène centrale dynamique flex-1 min-h-0 -->
       <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 overflow-hidden my-auto w-full relative p-1">
+        @if (isCenteredTextQuestion()) {
+          <div class="w-full max-w-5xl px-6 py-7 md:px-12 md:py-10 rounded-3xl border border-indigo-400/35 bg-slate-900/65 backdrop-blur-md shadow-2xl flex items-center justify-center my-auto">
+            <h2 class="text-3xl md:text-5xl font-black text-white leading-tight text-center tracking-tight drop-shadow-lg [text-wrap:balance]">
+              {{ currentQuestion().title }}
+            </h2>
+          </div>
+        }
         @if (currentQuestion().pictureUrl) {
           <div class="flex-1 min-h-0 w-full flex items-center justify-center" style="container-type: size;">
             <p-image
@@ -540,13 +660,13 @@
           </div>
         }
         @if (currentQuestion().type === 'CASH') {
-          <div class="shrink-0 flex flex-col items-center justify-center gap-2 p-4 md:p-5 bg-slate-900/80 border-2 border-amber-500/50 rounded-3xl backdrop-blur-md shadow-2xl max-w-xl text-center animate-fade-in">
+          <div class="shrink-0 flex flex-col items-center justify-center gap-2.5 p-5 md:p-6 bg-slate-900/80 border-2 border-amber-500/50 rounded-3xl backdrop-blur-md shadow-2xl max-w-xl text-center animate-fade-in">
             <div class="text-4xl animate-bounce">✍️</div>
             <h3 class="text-2xl md:text-3xl font-black text-amber-400">Mode Cash — Saisie Libre</h3>
             <p class="text-slate-200 text-base md:text-lg font-medium">Saisissez votre réponse sur votre smartphone !</p>
-            <div class="flex items-center gap-2 mt-1 px-4 py-1.5 bg-slate-800/90 rounded-xl border border-slate-700">
-              <i class="pi pi-users text-emerald-400 text-lg"></i>
-              <span class="text-white font-bold">{{ answersReceived() }} / {{ participants().length }} réponses reçues</span>
+            <div class="flex items-center gap-2 mt-1 px-4 py-1.5 bg-slate-800/90 rounded-xl border border-amber-500/30 text-sm">
+              <i class="pi pi-info-circle text-amber-300 text-base"></i>
+              <span class="text-slate-200 font-semibold">Majuscules, accents et petites fautes tolérés</span>
             </div>
           </div>
         }
@@ -556,7 +676,10 @@
       @if (currentQuestion().type !== 'CASH') {
         <div class="choice-grid max-w-6xl mx-auto w-full shrink-0 my-2">
           @for (ans of currentQuestion().answers; track ans.id; let i = $index) {
-            <div class="choice-card text-white shadow-xl" [ngClass]="getChoiceColorClass(i)">
+            <div
+              class="choice-card text-white shadow-xl"
+              [ngClass]="getChoiceColorClass(i)"
+              [class.choice-card-lg]="isCenteredTextQuestion() && currentQuestion().answers.length <= 4">
               <span class="h-12 min-w-16 px-2 gap-1.5 rounded-xl bg-black/25 flex items-center justify-center mr-3 shrink-0 shadow-inner">
                 <span class="text-base md:text-lg font-black text-white/80">{{ i + 1 }}</span>
                 <quizz-question-icon class="w-5 h-5 md:w-6 md:h-6 shrink-0" [form]="getChoiceForm(i)" [checked]="true" />
@@ -588,10 +711,19 @@
         </div>
 
         <button
-          class="px-6 py-2.5 md:px-8 md:py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-base md:text-lg rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
+          type="button"
+          class="px-6 py-2.5 md:px-8 md:py-3 text-white font-extrabold text-base md:text-lg rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
+          [class.bg-indigo-600]="!shouldHighlightReveal()"
+          [class.hover:bg-indigo-500]="!shouldHighlightReveal()"
+          [class.bg-emerald-600]="shouldHighlightReveal()"
+          [class.hover:bg-emerald-500]="shouldHighlightReveal()"
+          [class.ring-4]="shouldHighlightReveal()"
+          [class.ring-emerald-400/75]="shouldHighlightReveal()"
+          [class.motion-safe:animate-pulse]="shouldHighlightReveal()"
           (click)="revealAnswers()">
           <span>Révéler les réponses</span>
           <i class="pi pi-eye text-base"></i>
+          <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
         </button>
       </div>
 
@@ -649,8 +781,25 @@
             <div class="text-3xl md:text-5xl font-black text-white font-mono bg-emerald-950/80 px-8 py-4 rounded-2xl border border-emerald-500 shadow-inner text-center">
               {{ currentQuestion().answers[0]?.label || 'Réponse validée' }}
             </div>
+            @if (cashRevealStats(); as stats) {
+              <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-sm md:text-base font-extrabold shadow-md"
+                [class.bg-emerald-950/80]="stats.percentage > 0"
+                [class.border-emerald-500/60]="stats.percentage > 0"
+                [class.text-emerald-300]="stats.percentage > 0"
+                [class.bg-slate-800/90]="stats.percentage === 0"
+                [class.border-slate-700]="stats.percentage === 0"
+                [class.text-slate-300]="stats.percentage === 0">
+                <i class="pi pi-users text-base"></i>
+                @if (stats.total > 0) {
+                  <span>{{ stats.count }} / {{ stats.total }} élèves ont trouvé ({{ stats.percentage }}%)</span>
+                } @else {
+                  <span>{{ stats.count }} élève(s) ont trouvé ({{ stats.percentage }}%)</span>
+                }
+              </div>
+            }
             @if (currentQuestion().answers.length > 1) {
-              <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
                 <span class="text-sm font-bold text-slate-400">Synonymes / Variantes acceptées :</span>
                 @for (ans of currentQuestion().answers.slice(1); track ans.id) {
                   <span class="px-3 py-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-xl text-sm font-semibold">
@@ -668,7 +817,7 @@
                 class="choice-card text-white shadow-xl flex-col items-stretch! justify-center overflow-hidden relative"
                 [ngClass]="getChoiceColorClass(i)"
                 [class.choice-revealed-correct]="ans.isCorrect"
-                [class.opacity-40]="!ans.isCorrect"
+                [class.opacity-60]="!ans.isCorrect"
                 [class.scale-98]="!ans.isCorrect">
 
                 <!-- Vote stat background progress fill -->
@@ -725,13 +874,15 @@
         }
       </div>
 
-      <div class="flex justify-between items-center pt-2 pb-1 border-t border-slate-800/80 shrink-0">
+      <div class="flex justify-between items-center gap-3 pt-2 pb-1 border-t border-slate-800/80 shrink-0">
         @if (intermediateLeaderboard().length > 0) {
           <button
-            class="px-6 py-2.5 md:px-8 md:py-3 bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-base md:text-xl rounded-2xl shadow-lg transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
+            type="button"
+            class="px-5 py-2.5 md:px-6 md:py-3 bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-base md:text-lg rounded-2xl shadow-lg transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
             (click)="showIntermediateLeaderboard()">
             <i class="pi pi-chart-bar text-lg"></i>
-            <span>📊 Classement</span>
+            <span>Classement</span>
+            <kbd class="kbd-hint hidden xl:inline-flex">C</kbd>
           </button>
         }
 
@@ -751,10 +902,12 @@
         }
 
         <button
-          class="px-8 py-3.5 md:px-10 md:py-4 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-xl md:text-2xl rounded-2xl shadow-[0_0_35px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-3"
+          type="button"
+          class="ml-auto px-7 py-3 md:px-8 md:py-3.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-lg md:text-xl rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5"
           (click)="nextStep()">
           <span>{{ isLastQuestion() ? '🏆 Afficher le Podium Final' : 'Question suivante' }}</span>
-          <i class="pi pi-arrow-right text-xl md:text-2xl"></i>
+          <i class="pi pi-arrow-right text-lg md:text-xl"></i>
+          <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
         </button>
       </div>
     </main>
@@ -762,28 +915,28 @@
 
   <!-- INTERMEDIATE LEADERBOARD SCREEN -->
   @if (stage() === 'LEADERBOARD') {
-    <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-5xl mx-auto w-full relative z-20 overflow-hidden">
-      <div class="text-center">
-        <span class="inline-block px-5 py-1.5 bg-amber-950/70 border border-amber-500/60 text-amber-300 font-black text-lg rounded-full mb-3 shadow-md">
+    <main class="flex-1 min-h-0 flex flex-col justify-between py-1.5 max-w-5xl mx-auto w-full relative z-20 overflow-hidden">
+      <div class="text-center shrink-0 pb-1">
+        <span class="inline-block px-4 py-1 bg-amber-950/70 border border-amber-500/60 text-amber-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
           🏆 CLASSEMENT INTERMÉDIAIRE
         </span>
-        <h2 class="text-3xl md:text-5xl font-black text-white mb-2">Top 5 de la Classe</h2>
-        <p class="text-slate-400 text-lg">Question {{ currentQuestionIndex() + 1 }} sur {{ totalQuestions() }}</p>
+        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight">Top 5 de la Classe</h2>
+        <p class="text-slate-400 text-sm md:text-base">Question {{ currentQuestionIndex() + 1 }} sur {{ totalQuestions() }}</p>
       </div>
 
       <!-- Top 5 Leaderboard List -->
-      <div class="my-6 space-y-3 max-w-3xl mx-auto w-full">
+      <div class="flex-1 min-h-0 flex flex-col justify-center gap-2 py-2 overflow-y-auto max-w-3xl mx-auto w-full">
         @for (entry of intermediateLeaderboard().slice(0, 5); track entry.participantName; let i = $index) {
           <div
-            class="player-card-anim flex items-center justify-between p-4 px-6 rounded-2xl border transition-all shadow-xl backdrop-blur-md"
+            class="player-card-anim shrink-0 flex items-center justify-between py-2.5 px-5 rounded-2xl border transition-all shadow-xl backdrop-blur-md"
             [class.bg-gradient-to-r]="i === 0"
             [class.from-amber-500/20]="i === 0"
             [class.to-amber-900/40]="i === 0"
             [class.border-amber-400/80]="i === 0"
             [class.bg-slate-800/80]="i > 0"
             [class.border-slate-700/80]="i > 0">
-            <div class="flex items-center gap-4">
-              <span class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-2xl shadow-inner"
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow-inner shrink-0"
                 [class.bg-amber-400]="i === 0"
                 [class.text-slate-950]="i === 0"
                 [class.bg-slate-300]="i === 1"
@@ -795,47 +948,48 @@
                 {{ i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + entry.rank)) }}
               </span>
               <quizz-participant-icon
-                class="h-12 w-12 shrink-0 rounded-full ring-2 ring-white/20 shadow-md"
+                class="h-10 w-10 shrink-0 rounded-full ring-2 ring-white/20 shadow-md"
                 [avatarId]="entry.avatarId"
                 [nickname]="entry.participantName"
               />
-              <div>
-                <span class="text-2xl font-black text-white block">{{ entry.participantName }}</span>
+              <div class="min-w-0">
+                <span class="text-xl font-black text-white leading-tight block truncate">{{ entry.participantName }}</span>
                 @if (entry.streak > 1) {
-                  <span class="text-xs font-bold text-amber-400 flex items-center gap-1">
+                  <span class="text-xs font-bold text-amber-400 flex items-center gap-1 leading-tight">
                     🔥 Série de {{ entry.streak }} bonnes réponses
                   </span>
                 }
               </div>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 shrink-0 ml-3">
               @if (entry.delta > 0) {
-                <span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-sm">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-xs">
                   +{{ entry.delta }} pts
                 </span>
               }
-              <span class="text-3xl font-black text-white font-mono">{{ entry.score }} pts</span>
+              <span class="text-2xl font-black text-white font-mono whitespace-nowrap">{{ entry.score }} pts</span>
             </div>
           </div>
         } @empty {
-          <div class="text-center py-12 text-slate-400 italic">
+          <div class="text-center py-8 text-slate-400 italic">
             Aucun score enregistré pour l'instant.
           </div>
         }
       </div>
 
-      <div class="flex justify-between items-center pt-6 border-t border-slate-800/80">
+      <div class="shrink-0 pt-2 pb-1 border-t border-slate-800/80 flex justify-between items-center gap-3">
         <button
           type="button"
-          class="px-6 py-3.5 bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-lg rounded-2xl border border-slate-700 shadow-md transition cursor-pointer flex items-center gap-2"
+          class="px-5 py-2.5 bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-base md:text-lg rounded-2xl border border-slate-700 shadow-md transition cursor-pointer flex items-center gap-2"
           (click)="stage.set('REVEAL')">
-          <i class="pi pi-arrow-left text-lg"></i>
+          <i class="pi pi-arrow-left text-base"></i>
           <span>Revoir les réponses</span>
+          <kbd class="kbd-hint hidden xl:inline-flex">C</kbd>
         </button>
 
         @if (progressionMode() === 'AUTOMATIC') {
-          <div class="flex items-center gap-3 px-6 py-3 rounded-2xl border shadow-md transition-all"
+          <div class="flex items-center gap-2 px-4 py-2 rounded-2xl border shadow-md transition-all text-sm md:text-base"
                [class.bg-amber-950/80]="isPaused()"
                [class.border-amber-400/80]="isPaused()"
                [class.text-amber-300]="isPaused()"
@@ -843,17 +997,19 @@
                [class.border-indigo-500/50]="!isPaused()"
                [class.text-indigo-200]="!isPaused()">
             <i class="pi" [class.pi-pause]="isPaused()" [class.pi-spin]="!isPaused()" [class.pi-spinner]="!isPaused()"></i>
-            <span class="font-bold text-lg">
-              {{ isPaused() ? 'Compte à rebours en pause' : 'Suite automatique dans ' + explanationTimer() + 's' }}
+            <span class="font-bold">
+              {{ isPaused() ? 'Compte à rebours en pause' : 'Suite dans ' + explanationTimer() + 's' }}
             </span>
           </div>
         }
 
         <button
-          class="px-10 py-5 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-2xl rounded-2xl shadow-[0_0_35px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-3"
+          type="button"
+          class="px-7 py-2.5 md:py-3 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-lg md:text-xl rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5"
           (click)="nextStep()">
           <span>{{ isLastQuestion() ? '🏆 Afficher le Podium Final' : 'Question suivante' }}</span>
-          <i class="pi pi-arrow-right text-2xl"></i>
+          <i class="pi pi-arrow-right text-lg md:text-xl"></i>
+          <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
         </button>
       </div>
     </main>
@@ -883,9 +1039,10 @@
           @if (leaderboard().length >= 2) {
             <button
               type="button"
-              class="px-4 py-1.5 bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 shadow-md transition cursor-pointer text-sm"
+              class="px-4 py-1.5 bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 shadow-md transition cursor-pointer text-sm inline-flex items-center gap-2"
               (click)="skipPodiumAnimation()">
               <span>Passer l'animation ⏩</span>
+              <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
             </button>
           }
         </div>
@@ -903,22 +1060,22 @@
             @if (leaderboard().length >= 2) {
               @if (podiumStep() >= 2) {
                 <quizz-participant-icon
-                  class="mx-auto my-1.5 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-3 ring-slate-200/80 shadow-lg"
+                  class="mx-auto my-1 block h-12 w-12 md:h-14 md:w-14 rounded-full ring-3 ring-slate-900/25 shadow-lg"
                   [avatarId]="leaderboard()[1].avatarId"
                   [nickname]="leaderboard()[1].name"
                 />
-                <p class="podium-name font-black text-white leading-none">{{ leaderboard()[1].name }}</p>
-                <p class="text-slate-200 font-extrabold text-lg mt-1">{{ leaderboard()[1].score }} pts</p>
+                <p class="podium-name font-black text-slate-900 leading-none">{{ leaderboard()[1].name }}</p>
+                <p class="text-slate-800 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[1].score }} pts</p>
               } @else {
-                <p class="text-3xl font-black text-slate-400">???</p>
-                <p class="text-slate-500 font-extrabold text-sm mt-1">2ème place</p>
+                <p class="text-3xl font-black text-slate-700">???</p>
+                <p class="text-slate-800 font-extrabold text-sm mt-1">2ème place</p>
               }
             } @else {
               <p class="text-xl font-bold text-slate-400/80">Place disponible</p>
               <p class="text-slate-500 font-medium text-xs mt-1">2ème place</p>
             }
           </div>
-          <div class="podium-rank font-black" [class.text-slate-800]="leaderboard().length >= 2" [class.text-slate-500]="leaderboard().length < 2">2</div>
+          <div class="podium-rank font-black" [class.text-slate-900]="leaderboard().length >= 2" [class.text-slate-500]="leaderboard().length < 2">2</div>
         </div>
 
         <!-- 1st place (Gold / Or) -->
@@ -931,12 +1088,12 @@
             @if (leaderboard().length >= 1) {
               @if (podiumStep() >= 3) {
                 <quizz-participant-icon
-                  class="mx-auto my-1.5 block h-16 w-16 md:h-20 md:w-20 rounded-full ring-4 ring-amber-950/30 shadow-xl"
+                  class="mx-auto my-1 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-4 ring-amber-950/30 shadow-xl"
                   [avatarId]="leaderboard()[0].avatarId"
                   [nickname]="leaderboard()[0].name"
                 />
                 <p class="podium-name podium-name-first font-black text-slate-950 leading-none">{{ leaderboard()[0].name }}</p>
-                <p class="text-amber-950 font-black text-2xl mt-1">{{ leaderboard()[0].score }} pts</p>
+                <p class="text-amber-950 font-black text-xl md:text-2xl mt-0.5">{{ leaderboard()[0].score }} pts</p>
               } @else {
                 <p class="text-4xl font-black text-amber-950/60">???</p>
                 <p class="text-amber-950/70 font-extrabold text-sm mt-1">Vainqueur</p>
@@ -959,12 +1116,12 @@
             @if (leaderboard().length >= 3) {
               @if (podiumStep() >= 1) {
                 <quizz-participant-icon
-                  class="mx-auto my-1.5 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-3 ring-amber-200/70 shadow-lg"
+                  class="mx-auto my-1 block h-12 w-12 md:h-14 md:w-14 rounded-full ring-3 ring-amber-200/70 shadow-lg"
                   [avatarId]="leaderboard()[2].avatarId"
                   [nickname]="leaderboard()[2].name"
                 />
                 <p class="podium-name font-black text-white leading-none">{{ leaderboard()[2].name }}</p>
-                <p class="text-amber-200 font-extrabold text-lg mt-1">{{ leaderboard()[2].score }} pts</p>
+                <p class="text-amber-200 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[2].score }} pts</p>
               } @else {
                 <p class="text-3xl font-black text-slate-400">???</p>
                 <p class="text-amber-200/50 font-extrabold text-sm mt-1">3ème place</p>
@@ -1012,23 +1169,23 @@
 
       <!-- Collective Group Metrics (Class Average & Cohesion) -->
       @if (podiumStep() >= 3) {
-        <div class="w-full max-w-3xl my-1 bg-slate-900/90 rounded-2xl p-3 md:p-4 border border-slate-800 shadow-2xl backdrop-blur-xl shrink-0">
-          <div class="grid grid-cols-3 gap-3 text-center">
-            <div class="p-2 md:p-2.5 bg-slate-800/80 rounded-xl border border-slate-700/60">
+        <div class="w-full max-w-3xl my-0.5 bg-slate-900/90 rounded-2xl p-2.5 md:p-3 border border-slate-800 shadow-2xl backdrop-blur-xl shrink-0">
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700/60">
               <p class="text-[11px] uppercase font-extrabold text-slate-400 tracking-wider">Participants</p>
               <p class="text-xl md:text-2xl font-black text-white mt-0.5">{{ classMetrics()?.totalParticipants ?? participants().length }}</p>
             </div>
-            <div class="p-2 md:p-2.5 bg-indigo-950/70 rounded-xl border border-indigo-500/40">
+            <div class="p-2 bg-indigo-950/70 rounded-xl border border-indigo-500/40">
               <p class="text-[11px] uppercase font-extrabold text-indigo-300 tracking-wider">Moyenne Classe</p>
               <p class="text-xl md:text-2xl font-black text-indigo-200 mt-0.5">{{ classMetrics()?.averageScore ?? 0 }} pts</p>
             </div>
-            <div class="p-2 md:p-2.5 bg-emerald-950/70 rounded-xl border border-emerald-500/40">
+            <div class="p-2 bg-emerald-950/70 rounded-xl border border-emerald-500/40">
               <p class="text-[11px] uppercase font-extrabold text-emerald-300 tracking-wider">Réussite Globale</p>
               <p class="text-xl md:text-2xl font-black text-emerald-200 mt-0.5">{{ classMetrics()?.globalSuccessRate ?? 0 }}%</p>
             </div>
           </div>
 
-          <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg transition active:scale-95 cursor-pointer flex items-center gap-2 text-sm"

@@ -31,6 +31,12 @@ describe('SessionPresenter', () => {
       of({ kind: 'success', result: { ticket: 'sset_test', expiresInSeconds: 60 } }),
     ),
     getScores: jest.fn().mockReturnValue(of({ kind: 'success', result: { leaderboard: [] } })),
+    getSessionReport: jest.fn().mockReturnValue(
+      of({
+        kind: 'success',
+        result: { totalParticipants: 0, averageScore: 0, averageAccuracyRate: 0 },
+      }),
+    ),
     startSession: jest.fn().mockReturnValue(of({ kind: 'success', result: undefined })),
     nextQuestion: jest.fn().mockReturnValue(of({ kind: 'success', result: undefined })),
     revealAnswers: jest.fn().mockReturnValue(of({ kind: 'success', result: undefined })),
@@ -48,6 +54,13 @@ describe('SessionPresenter', () => {
       of({
         kind: 'success',
         result: { id: 'test-session-id', code: 'ABCDEF', name: 'Test Session', status: 'WAITING' },
+      }),
+    )
+    mockSessionService.getScores.mockReturnValue(of({ kind: 'success', result: { leaderboard: [] } }))
+    mockSessionService.getSessionReport.mockReturnValue(
+      of({
+        kind: 'success',
+        result: { totalParticipants: 0, averageScore: 0, averageAccuracyRate: 0 },
       }),
     )
     mockSessionService.startSession.mockReturnValue(of({ kind: 'success', result: undefined }))
@@ -808,5 +821,400 @@ describe('SessionPresenter', () => {
     component['stage'].set('PODIUM')
     fixture.detectChanges()
     expect(component['activeBackgroundPictureUrl']()).toBeUndefined()
+  })
+
+  it('should handle keyboard shortcuts respecting focus, kick modal, and Escape priority', () => {
+    const dispatchKey = (key: string, target: EventTarget = document.body) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      return event
+    }
+
+    // Space does NOT start the quiz on LOBBY
+    mockSessionService.startSession.mockClear()
+    dispatchKey(' ')
+    expect(component['stage']()).toBe('LOBBY')
+    expect(mockSessionService.startSession).not.toHaveBeenCalled()
+
+    // Q toggles QR zoom on LOBBY
+    dispatchKey('q')
+    expect(component['qrZoomed']()).toBe(true)
+    dispatchKey('Escape')
+    expect(component['qrZoomed']()).toBe(false)
+
+    // Ignore non-Escape shortcuts while typing inside an input
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    dispatchKey('q', input)
+    expect(component['qrZoomed']()).toBe(false)
+
+    // Escape closes modals in priority order even when focus is inside an input
+    component['optionsOpen'].set(true)
+    component['qrZoomed'].set(true)
+    component['shortcutsOpen'].set(true)
+    component['requestKick']('Alice')
+    dispatchKey('Escape', input)
+    expect(component['playerToKick']()).toBeNull()
+    expect(component['shortcutsOpen']()).toBe(true)
+    dispatchKey('Escape', input)
+    expect(component['shortcutsOpen']()).toBe(false)
+    expect(component['qrZoomed']()).toBe(true)
+    dispatchKey('Escape', input)
+    expect(component['qrZoomed']()).toBe(false)
+    expect(component['optionsOpen']()).toBe(true)
+    dispatchKey('Escape', input)
+    expect(component['optionsOpen']()).toBe(false)
+    document.body.removeChild(input)
+
+    // Non-Escape shortcuts ignored while playerToKick modal is open
+    component['requestKick']('Bob')
+    dispatchKey('?')
+    expect(component['shortcutsOpen']()).toBe(false)
+    component['cancelKick']()
+
+    // ? toggles shortcuts modal and renders accessible dialog
+    dispatchKey('?')
+    fixture.detectChanges()
+    expect(component['shortcutsOpen']()).toBe(true)
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"][aria-modal="true"]') as HTMLElement | null
+    expect(dialog?.textContent).toContain('Raccourcis clavier')
+    dispatchKey('?')
+    expect(component['shortcutsOpen']()).toBe(false)
+
+    // In-game shortcuts: Space/ArrowRight/PageDown, P, Q, C/L, F
+    component['stage'].set('QUESTION')
+    mockSessionService.revealAnswers.mockClear()
+    dispatchKey(' ')
+    expect(mockSessionService.revealAnswers).toHaveBeenCalledTimes(1)
+    expect(component['stage']()).toBe('REVEAL')
+
+    // C and L toggle REVEAL <-> LEADERBOARD when intermediateLeaderboard has entries
+    component['intermediateLeaderboard'].set([{ rank: 1, participantName: 'Alice', score: 500, delta: 500, streak: 1 }])
+    dispatchKey('c')
+    expect(component['stage']()).toBe('LEADERBOARD')
+    dispatchKey('L')
+    expect(component['stage']()).toBe('REVEAL')
+
+    // ArrowRight calls nextStep from REVEAL
+    mockSessionService.nextQuestion.mockClear()
+    dispatchKey('ArrowRight')
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(1)
+
+    // PageDown calls nextStep from LEADERBOARD after next slide reset
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: { slideIndex: 2, totalSlides: 3, timerSeconds: 20, question: { id: 'q2', label: 'Q2', answers: [] } },
+    })
+    component['stage'].set('LEADERBOARD')
+    dispatchKey('PageDown')
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(2)
+
+    // P toggles pause during QUESTION/REVEAL/LEADERBOARD
+    component['stage'].set('QUESTION')
+    mockSessionService.pauseSession.mockClear()
+    dispatchKey('p')
+    expect(component['isPaused']()).toBe(true)
+    expect(mockSessionService.pauseSession).toHaveBeenCalledWith('test-session-id', true, false)
+    dispatchKey('P')
+    expect(component['isPaused']()).toBe(false)
+
+    // Q opens and closes join overlay restoring previous pause state
+    dispatchKey('q')
+    expect(component['showJoinOverlay']()).toBe(true)
+    expect(component['isPaused']()).toBe(true)
+    dispatchKey('Q')
+    expect(component['showJoinOverlay']()).toBe(false)
+    expect(component['isPaused']()).toBe(false)
+
+    // Escape closes join overlay restoring pause state
+    dispatchKey('q')
+    expect(component['showJoinOverlay']()).toBe(true)
+    dispatchKey('Escape')
+    expect(component['showJoinOverlay']()).toBe(false)
+    expect(component['isPaused']()).toBe(false)
+
+    // Space skips podium animation when podiumStep < 3
+    component['stage'].set('PODIUM')
+    component['podiumStep'].set(1)
+    dispatchKey(' ')
+    expect(component['podiumStep']()).toBe(3)
+
+    // F invokes toggleFullscreen
+    const fullscreenSpy = jest.spyOn(
+      component as unknown as { toggleFullscreen: () => void },
+      'toggleFullscreen',
+    ).mockImplementation(() => void 0)
+    dispatchKey('f')
+    expect(fullscreenSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should open shortcuts modal from Options menu', () => {
+    component['toggleOptionsMenu']()
+    fixture.detectChanges()
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    const shortcutsBtn = buttons.find(b => b.textContent?.includes('Raccourcis clavier'))
+    expect(shortcutsBtn).toBeTruthy()
+    shortcutsBtn!.click()
+    fixture.detectChanges()
+    expect(component['optionsOpen']()).toBe(false)
+    expect(component['shortcutsOpen']()).toBe(true)
+  })
+
+  it('should center text-only questions and show reassuring Cash hint without duplicated counter', () => {
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 3,
+        timerSeconds: 20,
+        question: {
+          id: 'q-bool',
+          type: 'BOOLEAN',
+          label: 'La Terre est ronde ?',
+          answers: [{ id: '0', label: 'Vrai' }, { id: '1', label: 'Faux' }],
+        },
+      },
+    })
+    fixture.detectChanges()
+    expect(component['isCenteredTextQuestion']()).toBe(true)
+    expect(fixture.nativeElement.querySelector('.choice-card-lg')).toBeTruthy()
+    expect(fixture.nativeElement.querySelector('h2.text-3xl')).toBeTruthy()
+
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 2,
+        totalSlides: 3,
+        timerSeconds: 20,
+        question: {
+          id: 'q-cash',
+          type: 'CASH',
+          label: 'Capitale du Japon ?',
+          answers: [],
+        },
+      },
+    })
+    fixture.detectChanges()
+    expect(component['isCenteredTextQuestion']()).toBe(false)
+    expect(fixture.nativeElement.textContent).toContain('Majuscules, accents et petites fautes tolérés')
+    expect(fixture.nativeElement.textContent).not.toContain('réponses reçues')
+  })
+
+  it('should display Cash reveal stats, readable QCM opacity, no doubled emojis, and dark Silver podium text', () => {
+    component['participants'].set(Array.from({ length: 10 }, (_, i) => ({ name: `P${i}` })))
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 2,
+        timerSeconds: 20,
+        question: { id: 'q-cash', type: 'CASH', label: 'Capitale ?', answers: [] },
+      },
+    })
+    component['handleEvent']({
+      type: 'QUESTION_REVEAL',
+      payload: {
+        slideIndex: 1,
+        acceptedAnswers: ['Tokyo', 'Tōkyō'],
+        answersStats: [{ answerIndex: 0, count: 7, percentage: 70 }],
+      } as unknown as Parameters<SessionPresenter['handleEvent']>[0]['payload'],
+    })
+    component['intermediateLeaderboard'].set([{ rank: 1, participantName: 'P0', score: 900, delta: 900, streak: 1 }])
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.textContent).toContain('7 / 10 élèves ont trouvé (70%)')
+    expect(fixture.nativeElement.textContent).not.toContain('⏸️')
+    expect(fixture.nativeElement.textContent).not.toContain('▶️')
+    expect(fixture.nativeElement.textContent).not.toContain('📊')
+
+    // QCM non-correct answers use opacity-60
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 2,
+        totalSlides: 2,
+        timerSeconds: 20,
+        question: {
+          id: 'q-qcm',
+          type: 'QUIZZ',
+          label: 'QCM ?',
+          answers: [{ id: 'a1', label: 'A' }, { id: 'a2', label: 'B' }],
+        },
+      },
+    })
+    component['handleEvent']({
+      type: 'QUESTION_REVEAL',
+      payload: { slideIndex: 2, correctAnswerIndices: [0] },
+    })
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.opacity-60')).toBeTruthy()
+    expect(fixture.nativeElement.querySelector('.opacity-40')).toBeNull()
+
+    // Podium 2nd place uses dark text on silver gradient
+    component['leaderboard'].set([
+      { name: 'Alice', score: 3000 },
+      { name: 'Bob', score: 2000 },
+      { name: 'Charlie', score: 1000 },
+    ])
+    component['stage'].set('PODIUM')
+    component['podiumStep'].set(3)
+    fixture.detectChanges()
+    const secondStep = fixture.nativeElement.querySelector('.step-second') as HTMLElement
+    expect(secondStep.querySelector('.podium-name')?.classList.contains('text-slate-900')).toBe(true)
+    expect(secondStep.textContent).toContain('2000 pts')
+    expect(secondStep.querySelector('.text-slate-800')?.textContent).toContain('2000 pts')
+  })
+
+  it('should render compact LEADERBOARD container for 1280x720 visibility', () => {
+    component['intermediateLeaderboard'].set(
+      Array.from({ length: 5 }, (_, i) => ({
+        rank: i + 1,
+        participantName: `Joueur${i + 1}`,
+        score: 1000 - i * 100,
+        delta: 100,
+        streak: 2,
+      })),
+    )
+    component['totalQuestions'].set(3)
+    component['stage'].set('LEADERBOARD')
+    fixture.detectChanges()
+
+    const main = fixture.nativeElement.querySelector('main') as HTMLElement
+    expect(main.querySelector('h2')?.textContent).toContain('Top 5 de la Classe')
+    expect(main.textContent).toContain('CLASSEMENT INTERMÉDIAIRE')
+    expect(main.textContent).toContain('Revoir les réponses')
+    expect(main.textContent).toContain('Question suivante')
+    expect(main.querySelector('.overflow-y-auto')).toBeTruthy()
+    expect(main.querySelectorAll('.player-card-anim').length).toBe(5)
+  })
+
+  it('should fetch session report metrics when reloading an ended session without classMetrics', () => {
+    mockSessionService.getSession.mockReturnValueOnce(
+      of({
+        kind: 'success',
+        result: {
+          id: 'ended-id',
+          code: '999999',
+          name: 'Ended Session',
+          status: 'ENDED',
+          endedAt: '2026-11-20T19:00:00Z',
+        },
+      }),
+    )
+    mockSessionService.getScores.mockReturnValueOnce(
+      of({
+        kind: 'success',
+        result: {
+          leaderboard: [
+            { participantName: 'Alice', score: 3000 },
+            { participantName: 'Bob', score: 1500 },
+          ],
+        },
+      }),
+    )
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({
+        kind: 'success',
+        result: {
+          totalParticipants: 2,
+          averageScore: 2250.4,
+          averageAccuracyRate: 75.5,
+        },
+      }),
+    )
+
+    const endedFixture = TestBed.createComponent(SessionPresenter)
+    const endedComponent = endedFixture.componentInstance
+    endedFixture.detectChanges()
+
+    expect(mockSessionService.getSessionReport).toHaveBeenCalledWith('ended-id')
+    expect(endedComponent['classMetrics']()).toEqual({
+      totalParticipants: 2,
+      averageScore: 2250,
+      globalSuccessRate: 75.5,
+    })
+  })
+
+  it('should keep SSE SESSION_ENDED metrics without calling getSessionReport when globalSuccessRate is 0', () => {
+    mockSessionService.getSessionReport.mockClear()
+    component['handleEvent']({
+      type: 'SESSION_ENDED',
+      payload: { metrics: { totalParticipants: 5, averageScore: 0, globalSuccessRate: 0 } } as unknown as Parameters<
+        SessionPresenter['handleEvent']
+      >[0]['payload'],
+    })
+
+    expect(mockSessionService.getSessionReport).not.toHaveBeenCalled()
+    expect(component['classMetrics']()).toEqual({
+      totalParticipants: 5,
+      averageScore: 0,
+      globalSuccessRate: 0,
+    })
+  })
+
+  it('should track fullscreen, sseReconnecting, lobby hints, reveal highlight, and 8 choices', () => {
+    // Lobby back link and waiting help text when 0 players
+    expect(fixture.nativeElement.querySelector('a[href="/admin/sessions"]')).toBeTruthy()
+    expect(fixture.nativeElement.textContent).toContain('En attente d\'au moins 1 participant pour démarrer…')
+
+    // Fullscreen change tracking
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: document.documentElement })
+    document.dispatchEvent(new Event('fullscreenchange'))
+    fixture.detectChanges()
+    expect(component['isFullscreen']()).toBe(true)
+    expect(fixture.nativeElement.textContent).toContain('Quitter')
+
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null })
+    document.dispatchEvent(new Event('fullscreenchange'))
+    fixture.detectChanges()
+    expect(component['isFullscreen']()).toBe(false)
+    expect(fixture.nativeElement.textContent).toContain('Plein écran')
+
+    // SSE reconnecting badge
+    component['sseReconnecting'].set(true)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain('Reconnexion…')
+
+    // Reveal highlight at timer 0 or when all players answered
+    component['stage'].set('QUESTION')
+    component['participants'].set([{ name: 'Alice' }, { name: 'Bob' }])
+    component['timer'].set(10)
+    component['answersReceived'].set(1)
+    expect(component['shouldHighlightReveal']()).toBe(false)
+
+    component['answersReceived'].set(2)
+    expect(component['shouldHighlightReveal']()).toBe(true)
+
+    component['answersReceived'].set(0)
+    component['timer'].set(0)
+    expect(component['shouldHighlightReveal']()).toBe(true)
+
+    // 8 distinct choice colors and shapes
+    component['currentQuestion'].set({
+      id: 'q8',
+      type: 'QUIZZ',
+      title: '8 choix',
+      answers: Array.from({ length: 8 }, (_, i) => ({ id: String(i), label: `R${i}`, isCorrect: false })),
+    })
+    expect(Array.from({ length: 8 }, (_, i) => component['getChoiceColorClass'](i))).toEqual([
+      'choice-red',
+      'choice-blue',
+      'choice-yellow',
+      'choice-green',
+      'choice-purple',
+      'choice-cyan',
+      'choice-pink',
+      'choice-teal',
+    ])
+    expect(Array.from({ length: 8 }, (_, i) => component['getChoiceForm'](i))).toEqual([
+      'circle',
+      'diamond',
+      'cross',
+      'hexagon',
+      'triangle',
+      'square',
+      'star',
+      'pentagon',
+    ])
   })
 })
