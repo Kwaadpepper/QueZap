@@ -224,4 +224,54 @@ describe('QuezapEditorStore', () => {
     store.updateBackgroundPicture(undefined)
     expect(store.quezap().backgroundPicture).toBeUndefined()
   })
+
+  it('should update description and mark store as dirty only when changed', () => {
+    store.setQuezap({
+      title: 'Quiz description',
+      description: 'Initial',
+      questionWithAnswersAndResponses: store.questions(),
+    })
+    expect(store.isDirty()).toBe(false)
+
+    store.updateDescription('Initial')
+    expect(store.isDirty()).toBe(false)
+
+    store.updateDescription('Nouvelle description ')
+    expect(store.quezap().description).toBe('Nouvelle description ')
+    expect(store.isDirty()).toBe(true)
+  })
+
+  it('should compute incompleteQuestionIndices for empty statement or invalid answers', () => {
+    const q0 = store.questions()[0]
+    store.updateQuestionAtIdx(0, {
+      ...q0,
+      value: 'Question complète ?',
+      answers: q0.answers.map((a, i) => (i === 0 ? { ...a, isCorrect: true } : a)),
+    })
+
+    store.addNewQuestion() // idx 1: empty statement & no correct answer
+    store.addNewQuestion() // idx 2: statement present, no correct answer
+    const q2 = store.questions()[2]
+    store.updateQuestionAtIdx(2, {
+      ...q2,
+      value: 'Question sans bonne réponse ?',
+    })
+
+    store.addNewQuestion() // idx 3: empty statement, has correct answer
+    const q3 = store.questions()[3]
+    store.updateQuestionAtIdx(3, {
+      ...q3,
+      value: '   ',
+      answers: q3.answers.map((a, i) => (i === 0 ? { ...a, isCorrect: true } : a)),
+    })
+
+    expect(store.incompleteQuestionIndices()).toEqual([1, 2, 3])
+  })
+
+  it('should initialize answers with 1000 points when calling addNewQuestion()', () => {
+    store.addNewQuestion()
+    const added = store.questions()[1]
+    expect(added.answers.length).toBeGreaterThan(0)
+    expect(added.answers.every(a => a.points === 1000)).toBe(true)
+  })
 })

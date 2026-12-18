@@ -78,10 +78,11 @@ describe('QuezapEditor', () => {
     expect(component['mobileMenuItems']().some(item => item.label === 'Lancer en direct')).toBe(true)
   })
 
-  it('should expose visibility item in mobile overflow menu before saving', () => {
+  it('should expose details and visibility items in mobile overflow menu before saving', () => {
     const items = component['mobileMenuItems']()
-    expect(items.length).toBe(1)
-    expect(items[0].label).toContain('Visibilité')
+    expect(items.length).toBe(2)
+    expect(items[0].label).toBe('Détails du quiz')
+    expect(items[1].label).toContain('Visibilité')
   })
 
   it('should show error toast when persist fails on save', async () => {
@@ -132,5 +133,98 @@ describe('QuezapEditor', () => {
 
     expect(store.quezap().backgroundPicture).toBeUndefined()
     expect(fixture.nativeElement.querySelector('img[alt="Fond du QueZap"]')).toBeNull()
+  })
+
+  it('should save on Ctrl+S / Cmd+S only when valid and not persisting', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    const saveSpy = jest.spyOn(component as unknown as { onSaveQuezap: () => void }, 'onSaveQuezap')
+      .mockImplementation(() => undefined)
+
+    // Invalid by default -> prevented, no save
+    const invalidEvent = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, cancelable: true })
+    document.dispatchEvent(invalidEvent)
+    expect(invalidEvent.defaultPrevented).toBe(true)
+    expect(saveSpy).not.toHaveBeenCalled()
+
+    // Make question valid
+    const q = store.questions()[0]
+    store.updateQuestionAtIdx(0, {
+      ...q,
+      value: 'Question valide ?',
+      answers: q.answers.map((a, i) => (i === 0 ? { ...a, isCorrect: true } : a)),
+    })
+
+    const cmdEvent = new KeyboardEvent('keydown', { key: 'S', metaKey: true, cancelable: true })
+    document.dispatchEvent(cmdEvent)
+    expect(cmdEvent.defaultPrevented).toBe(true)
+    expect(saveSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should jump to the first incomplete question when clicking the warning pill', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    const q0 = store.questions()[0]
+    store.updateQuestionAtIdx(0, {
+      ...q0,
+      value: 'Q1 complète',
+      answers: q0.answers.map((a, i) => (i === 0 ? { ...a, isCorrect: true } : a)),
+    })
+    store.addNewQuestion() // idx 1 incomplete
+    store.addNewQuestion() // idx 2 incomplete & selected
+    store.setSelectionQuestionIdx(2)
+    fixture.detectChanges()
+
+    const pill: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      '[data-testid="incomplete-questions-pill"]',
+    )
+    expect(pill).toBeTruthy()
+    expect(pill?.textContent).toContain('2 questions à compléter')
+
+    pill?.click()
+    fixture.detectChanges()
+    expect(store.selectionQuestionIdx()).toBe(1)
+  })
+
+  it('should adjust save button visual hierarchy based on isDirty while keeping ariaLabel="Enregistrer"', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    fixture.detectChanges()
+
+    // Initially dirty (new question has no valid answers, isDirty is false right after setQuezap -> mark dirty)
+    store.updateTitle('Quiz hiérarchie')
+    fixture.detectChanges()
+    expect(store.isDirty()).toBe(true)
+    expect(fixture.nativeElement.querySelector('[data-testid="dirty-indicator"]')).toBeTruthy()
+
+    const saveBtnDirty = fixture.nativeElement.querySelector('button[aria-label="Enregistrer"]')
+    expect(saveBtnDirty?.textContent).toContain('Enregistrer')
+
+    // After setQuezap -> clean state
+    store.setQuezap({
+      id: '018e3a2b-1111-7def-8123-abcdef111111' as QuezapId,
+      title: 'Quiz sauvegardé',
+      description: '',
+      questionWithAnswersAndResponses: store.questions(),
+    })
+    fixture.detectChanges()
+
+    expect(store.isDirty()).toBe(false)
+    expect(fixture.nativeElement.querySelector('[data-testid="dirty-indicator"]')).toBeNull()
+    const saveBtnClean = fixture.nativeElement.querySelector('button[aria-label="Enregistrer"]')
+    expect(saveBtnClean?.textContent).toContain('Enregistré')
+  })
+
+  it('should open details dialog and update description and visibility', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+
+    component['openDetailsDialog']()
+    fixture.detectChanges()
+    expect(component['detailsDialogVisible']()).toBe(true)
+
+    component['onDescriptionChange']('Quiz pour réviser la géographie')
+    component['onVisibilityChange'](false)
+    fixture.detectChanges()
+
+    expect(store.quezap().description).toBe('Quiz pour réviser la géographie')
+    expect(store.quezap().isPublic).toBe(false)
+    expect(store.isDirty()).toBe(true)
   })
 })

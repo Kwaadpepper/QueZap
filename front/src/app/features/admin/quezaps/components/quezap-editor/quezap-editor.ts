@@ -9,13 +9,17 @@ import {
   signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { FormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api'
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog'
+import { DialogModule } from '@openng/optimus-ui/dialog'
 import { FileSelectEvent, FileUploadModule } from '@openng/optimus-ui/fileupload'
 import { MenuModule } from '@openng/optimus-ui/menu'
+import { TextareaModule } from '@openng/optimus-ui/textarea'
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch'
 
 import { ValidationError } from '@quezap/core/errors'
 import { PictureUploadService } from '@quezap/core/services/picture-upload/picture-upload'
@@ -37,19 +41,24 @@ export type QuezapEditorInput
 @Component({
   selector: 'quizz-quezap-editor',
   imports: [
+    FormsModule,
     QuestionListView,
     QuestionEditor,
     TitleEditor,
     ButtonModule,
     ConfirmDialogModule,
+    DialogModule,
     FileUploadModule,
     MenuModule,
+    TextareaModule,
+    ToggleSwitchModule,
     IconFacade,
   ],
   providers: [
     ConfirmationService,
     QuezapEditorStore,
   ],
+  host: { '(document:keydown)': 'onDocumentKeydown($event)' },
   templateUrl: './quezap-editor.html',
   styles: ':host { display: block; min-height: 100%; width: 100%; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,15 +86,43 @@ export class QuezapEditor {
   readonly closeEvent = output<void>()
 
   protected readonly savedQuezapId = computed(() => this.editorStore.quezap().id)
+  protected readonly description = computed(() => this.editorStore.quezap().description)
   protected readonly isPublic = computed(() => this.editorStore.quezap().isPublic ?? true)
   protected readonly backgroundPicture = computed(() => this.editorStore.quezap().backgroundPicture)
   protected readonly isUploadingBackground = signal(false)
+  protected readonly detailsDialogVisible = signal(false)
   protected readonly persisting = computed(() => this.editorStore.persisting())
   protected readonly isDirty = computed(() => this.editorStore.isDirty())
   protected readonly hasInvalidAnswers = computed(() => this.editorStore.hasInvalidAnswers())
+  protected readonly incompleteQuestionIndices = computed(
+    () => this.editorStore.incompleteQuestionIndices(),
+  )
+
+  protected readonly incompleteQuestionsLabel = computed(() => {
+    const count = this.incompleteQuestionIndices().length
+    return count === 1
+      ? '1 question à compléter'
+      : `${count} questions à compléter`
+  })
+
+  protected readonly saveButtonTitle = computed(() => {
+    if (this.hasInvalidAnswers()) {
+      return 'Chaque question doit comporter au moins une bonne réponse'
+    }
+    if (this.isDirty()) {
+      return 'Enregistrer les modifications (Ctrl+S)'
+    }
+    return 'Toutes les modifications sont enregistrées (Ctrl+S)'
+  })
+
   protected readonly launchingSession = signal(false)
   protected readonly mobileMenuItems = computed<MenuItem[]>(() => {
     const items: MenuItem[] = [
+      {
+        label: 'Détails du quiz',
+        icon: 'pi pi-sliders-h',
+        command: () => this.openDetailsDialog(),
+      },
       {
         label: this.isPublic()
           ? 'Visibilité : Public (passer en privé)'
@@ -129,6 +166,37 @@ export class QuezapEditor {
       const quezap = this._quezap()
       this.editorStore.setQuezap(quezap)
     }, { debugName: 'Internal Quezap changed' })
+  }
+
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') {
+      return
+    }
+    event.preventDefault()
+    if (this.persisting() || this.hasInvalidAnswers()) {
+      return
+    }
+    this.onSaveQuezap()
+  }
+
+  protected openDetailsDialog(): void {
+    this.detailsDialogVisible.set(true)
+  }
+
+  protected onDescriptionChange(description: string): void {
+    this.editorStore.updateDescription(description)
+  }
+
+  protected onVisibilityChange(isPublic: boolean): void {
+    this.editorStore.updateVisibility(isPublic)
+  }
+
+  protected jumpToFirstIncompleteQuestion(): void {
+    const firstIncompleteIdx = this.incompleteQuestionIndices()[0]
+    if (firstIncompleteIdx === undefined) {
+      return
+    }
+    this.editorStore.setSelectionQuestionIdx(firstIncompleteIdx)
   }
 
   protected onToggleVisibility() {

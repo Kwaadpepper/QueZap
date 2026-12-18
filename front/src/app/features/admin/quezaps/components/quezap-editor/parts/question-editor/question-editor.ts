@@ -61,6 +61,15 @@ export class QuestionEditor implements OnInit {
     () => this.editorStore.quezap().backgroundPicture,
   )
 
+  protected readonly effectiveBackgroundPicture = computed(
+    () => this.question().backgroundPicture || this.quezapBackgroundPicture(),
+  )
+
+  protected readonly effectiveBackgroundImageStyle = computed<string | null>(() => {
+    const url = this.effectiveBackgroundPicture()
+    return url ? `url("${url.replaceAll('"', '%22')}")` : null
+  })
+
   protected readonly isUploading = signal(false)
   protected readonly isUploadingBackground = signal(false)
   protected readonly themes = signal<Theme[]>([])

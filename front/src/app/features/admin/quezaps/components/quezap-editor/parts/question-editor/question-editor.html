@@ -1,12 +1,27 @@
 <div class="flex min-h-0 w-full flex-col lg:h-full lg:overflow-y-auto xl:flex-row xl:overflow-hidden">
   <!-- QUESTION EDITOR CANVAS -->
-  <main class="quezap-theme-background relative flex shrink-0 flex-col gap-4 p-3 transition-colors duration-300 sm:gap-5 sm:p-6 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
-    <div class="mx-auto flex w-full max-w-4xl items-start gap-2 sm:gap-3">
+  <main
+    class="relative flex shrink-0 flex-col gap-4 overflow-hidden p-3 transition-colors duration-300 sm:gap-5 sm:p-6 xl:min-h-0 xl:flex-1 xl:overflow-y-auto"
+    [class.quezap-theme-background]="!effectiveBackgroundPicture()"
+    [style.background-image]="effectiveBackgroundImageStyle()"
+    [style.background-size]="effectiveBackgroundPicture() ? 'cover' : null"
+    [style.background-position]="effectiveBackgroundPicture() ? 'center' : null"
+    [style.background-repeat]="effectiveBackgroundPicture() ? 'no-repeat' : null"
+  >
+    @if (effectiveBackgroundPicture()) {
+      <div
+        class="pointer-events-none absolute inset-0 bg-slate-950/25 dark:bg-slate-950/45"
+        data-testid="canvas-background-veil"
+        aria-hidden="true"
+      ></div>
+    }
+
+    <div class="relative z-10 mx-auto flex w-full max-w-4xl items-start gap-2 sm:gap-3">
       <quizz-phrase-editor class="min-w-0 flex-1" />
       <quizz-question-timer class="mt-1 shrink-0" />
     </div>
 
-    <div class="mx-auto flex w-full max-w-4xl grow flex-col items-center justify-center py-1 sm:py-2">
+    <div class="relative z-10 mx-auto flex w-full max-w-4xl grow flex-col items-center justify-center py-1 sm:py-2">
       @if (isUploading()) {
         <div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-slate-100/80 p-6 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/80">
           <i class="pi pi-spin pi-spinner text-3xl text-indigo-500"></i>
@@ -43,7 +58,7 @@
       }
     </div>
 
-    <div class="mx-auto w-full max-w-4xl">
+    <div class="relative z-10 mx-auto w-full max-w-4xl">
       <quizz-answer-editor />
     </div>
   </main>

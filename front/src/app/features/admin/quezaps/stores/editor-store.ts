@@ -35,7 +35,9 @@ type QuestionWithAnswers = QuezapWithQuestionsAndAnswers['questionWithAnswersAnd
 
 const DEFAULT_QUESTION_TYPE = QuestionType.Quizz
 
-function isQuestionAnswersValid(q: QuestionWithAnswers): boolean {
+export function isQuestionAnswersValid(
+  q: Pick<QuestionWithAnswers, 'type' | 'answers'>,
+): boolean {
   if (q.type === QuestionType.Cash) {
     return q.answers.length >= 1
       && q.answers.some(a => a.isCorrect && Boolean(a.value?.trim()))
@@ -44,8 +46,16 @@ function isQuestionAnswersValid(q: QuestionWithAnswers): boolean {
   return q.answers.some(a => a.isCorrect)
 }
 
+function createDefaultQuestion(type: QuestionType = DEFAULT_QUESTION_TYPE): QuestionWithAnswers {
+  const rawQuestion = QuestionTypeFrom(type).getNewWithAnswers()
+  return {
+    ...rawQuestion,
+    answers: rawQuestion.answers.map(a => ({ ...a, points: 1000 })),
+  }
+}
+
 function createEmptyQuezapState(type: QuestionType = DEFAULT_QUESTION_TYPE): QuezapEditorStateModel {
-  const newQuestion = QuestionTypeFrom(type).getNewWithAnswers()
+  const newQuestion = createDefaultQuestion(type)
   const rawQuezap = emptyRawQuezap()
   return {
     ...rawQuezap,
@@ -83,6 +93,14 @@ export const QuezapEditorStore = signalStore(
         q => !isQuestionAnswersValid(q),
       ),
     ),
+    incompleteQuestionIndices: computed(() =>
+      quezap().questionWithAnswersAndResponses.reduce<number[]>((acc, q, idx) => {
+        if (!q.value.trim() || !isQuestionAnswersValid(q)) {
+          acc.push(idx)
+        }
+        return acc
+      }, []),
+    ),
   })),
 
   withMethods((store, service = inject(QUEZAP_SERVICE)) => ({
@@ -101,6 +119,16 @@ export const QuezapEditorStore = signalStore(
       }
       patchState(store, state => ({
         quezap: { ...state.quezap, title: trimmedTitle },
+        isDirty: true,
+      }))
+    },
+
+    updateDescription(description: string) {
+      if (store.quezap().description === description) {
+        return
+      }
+      patchState(store, state => ({
+        quezap: { ...state.quezap, description },
         isDirty: true,
       }))
     },
@@ -130,7 +158,7 @@ export const QuezapEditorStore = signalStore(
     },
 
     addNewQuestion() {
-      const newQuestion = QuestionTypeFrom(DEFAULT_QUESTION_TYPE).getNewWithAnswers()
+      const newQuestion = createDefaultQuestion(DEFAULT_QUESTION_TYPE)
 
       patchState(store, (state) => {
         const updatedQuestions = [...state.quezap.questionWithAnswersAndResponses, newQuestion]

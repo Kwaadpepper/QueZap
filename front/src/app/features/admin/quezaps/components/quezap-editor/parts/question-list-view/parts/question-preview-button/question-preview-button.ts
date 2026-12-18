@@ -11,7 +11,7 @@ import { TagModule } from '@openng/optimus-ui/tag'
 import { QuestionType, QuestionTypeFrom, QuestionWithAnswersAndResponses } from '@quezap/domain/models'
 import { MinutesPipe } from '@quezap/shared/pipes/minutes'
 
-import { QuezapEditorStore } from '../../../../../../stores'
+import { isQuestionAnswersValid, QuezapEditorStore } from '../../../../../../stores'
 
 type QuestionPreviewButtonInput = Omit<QuestionWithAnswersAndResponses, 'id'>
 
@@ -49,14 +49,23 @@ export class QuestionPreviewButton {
     }
   })
 
-  protected readonly hasCorrectAnswer = computed(() => {
-    const q = this.question()
-    if (q.type === QuestionType.Cash) {
-      return q.answers.length >= 1
-        && q.answers.some(a => a.isCorrect && Boolean(a.value?.trim()))
-        && q.answers.every(a => Boolean(a.value?.trim()))
+  protected readonly hasStatement = computed(() => Boolean(this.question().value?.trim()))
+  protected readonly hasValidAnswers = computed(() => isQuestionAnswersValid(this.question()))
+  protected readonly isComplete = computed(() => this.hasStatement() && this.hasValidAnswers())
+
+  protected readonly incompleteReason = computed(() => {
+    const missingStatement = !this.hasStatement()
+    const missingAnswers = !this.hasValidAnswers()
+    if (missingStatement && missingAnswers) {
+      return 'Énoncé vide et aucune bonne réponse valide'
     }
-    return q.answers.some(a => a.isCorrect)
+    if (missingStatement) {
+      return 'Énoncé de la question vide'
+    }
+    if (missingAnswers) {
+      return 'Aucune bonne réponse valide configurée'
+    }
+    return 'Question complète'
   })
 
   protected onSelectQuestion() {

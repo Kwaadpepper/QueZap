@@ -148,4 +148,36 @@ describe('QuestionEditor', () => {
     expect(store.selectedQuestion().backgroundPicture).toBeUndefined()
     expect(fixture.nativeElement.textContent).toContain('Hérite du fond du QueZap')
   })
+
+  it('should render WYSIWYG effective background image with veil on canvas and prioritize question background', () => {
+    const main: HTMLElement = fixture.nativeElement.querySelector('main')
+    expect(main.classList.contains('quezap-theme-background')).toBe(true)
+    expect(fixture.nativeElement.querySelector('[data-testid="canvas-background-veil"]')).toBeNull()
+
+    const quizBg = '/quezap-public-images/pictures/questions/quiz-bg.webp' as PictureUrl
+    store.updateBackgroundPicture(quizBg)
+    fixture.detectChanges()
+
+    expect(component['effectiveBackgroundPicture']()).toBe(quizBg)
+    expect(main.classList.contains('quezap-theme-background')).toBe(false)
+    expect(main.style.backgroundImage).toContain(quizBg)
+    expect(main.style.backgroundSize).toBe('cover')
+    expect(main.style.backgroundPosition).toBe('center')
+    expect(fixture.nativeElement.querySelector('[data-testid="canvas-background-veil"]')).toBeTruthy()
+
+    const questionBg = '/quezap-public-images/pictures/questions/question-bg.webp' as PictureUrl
+    const q = store.selectedQuestion()
+    store.updateQuestionAtIdx(0, { ...q, backgroundPicture: questionBg })
+    fixture.detectChanges()
+
+    expect(component['effectiveBackgroundPicture']()).toBe(questionBg)
+    expect(main.style.backgroundImage).toContain(questionBg)
+
+    store.updateQuestionAtIdx(0, { ...store.selectedQuestion(), backgroundPicture: undefined })
+    store.updateBackgroundPicture(undefined)
+    fixture.detectChanges()
+
+    expect(main.classList.contains('quezap-theme-background')).toBe(true)
+    expect(fixture.nativeElement.querySelector('[data-testid="canvas-background-veil"]')).toBeNull()
+  })
 })
