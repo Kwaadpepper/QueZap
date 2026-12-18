@@ -27,7 +27,7 @@
           <span class="hidden sm:inline">Sessions</span>
         </a>
       }
-      <span class="text-2xl lg:text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300 shrink-0">QUEZAP</span>
+      <quizz-brand-logo variant="lockup" size="sm" class="shrink-0" [inverted]="true" />
       <span class="px-3 py-1 bg-slate-800/90 border border-slate-700 rounded-full text-xs lg:text-sm font-bold text-slate-200 shadow-md truncate max-w-40 xl:max-w-48 2xl:max-w-sm">
         {{ sessionName() }}
       </span>
@@ -71,7 +71,7 @@
         <button
           type="button"
           class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
-          title="Réafficher le code PIN et le QR code en mettant la session en pause (Q)"
+          title="Afficher le code PIN et le QR code (met temporairement la session en pause) — Raccourci : Q"
           [class.bg-indigo-600]="showJoinOverlay()"
           [class.text-white]="showJoinOverlay()"
           [class.border-indigo-400]="showJoinOverlay()"
@@ -158,7 +158,7 @@
               <button
                 type="button"
                 class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
-                title="Autoriser l'affichage de la correction sur les smartphones des élèves"
+                title="Affiche la bonne réponse sur l'appareil de chaque élève au moment de la révélation"
                 [class.bg-cyan-950/80]="mobileCorrectionEnabled()"
                 [class.border-cyan-500/60]="mobileCorrectionEnabled()"
                 [class.text-cyan-300]="mobileCorrectionEnabled()"
@@ -167,7 +167,7 @@
                 [class.text-slate-300]="!mobileCorrectionEnabled()"
                 (click)="toggleMobileCorrection()">
                 <i class="pi pi-mobile"></i>
-                <span>{{ mobileCorrectionEnabled() ? 'Correction mobile ON' : 'Correction mobile OFF' }}</span>
+                <span>{{ mobileCorrectionEnabled() ? 'Correction mobile activée' : 'Correction mobile désactivée' }}</span>
               </button>
 
               <!-- Auto-révélation -->
@@ -321,7 +321,7 @@
     <div
       class="my-4 py-3 px-6 bg-amber-500 border-2 border-amber-300 rounded-2xl text-slate-950 font-black text-2xl md:text-3xl flex items-center justify-center gap-3 shadow-2xl motion-safe:animate-pulse relative z-30"
       role="alert">
-      <span>⏸️ EN PAUSE</span>
+      <span class="inline-flex items-center gap-2"><quizz-ui-icon name="pause-circle" size="lg" /> EN PAUSE</span>
       <span class="text-base md:text-xl font-bold text-slate-900">— Explications du professeur en cours</span>
     </div>
   }
@@ -336,7 +336,7 @@
       aria-labelledby="join-overlay-title">
       <div class="w-full max-w-4xl flex flex-col items-center text-center gap-5 animate-scale-in">
         <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-amber-500 text-slate-950 font-black text-sm md:text-base uppercase tracking-wider shadow-xl">
-          <span>⏸️ Session en pause — Rejoindre la partie</span>
+          <span class="inline-flex items-center gap-2"><quizz-ui-icon name="pause-circle" size="sm" /> Session en pause — Rejoindre la partie</span>
         </div>
 
         <p id="join-overlay-title" class="text-slate-200 text-xl md:text-2xl font-semibold">
@@ -449,9 +449,10 @@
             <p class="text-indigo-600 font-mono font-bold text-lg mt-1 text-center select-all">{{ joinUrl() }}</p>
             <button
               type="button"
-              class="mt-6 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition text-sm cursor-pointer"
+              class="mt-6 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition text-sm cursor-pointer inline-flex items-center gap-1.5"
               (click)="toggleQrZoom()">
-              Fermer le zoom ✕
+              <span>Fermer le zoom</span>
+              <quizz-ui-icon name="x-mark" size="sm" />
             </button>
           </div>
         </div>
@@ -517,8 +518,8 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="kick-modal-title">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center text-3xl">
-              ⚠️
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center">
+              <quizz-ui-icon name="alert-triangle" size="xl" />
             </div>
             <h3 id="kick-modal-title" class="text-2xl font-black text-white mb-2">
               Exclure ce participant ?
@@ -540,7 +541,7 @@
                   Bannir définitivement ce pseudo
                 </span>
                 <span class="text-xs text-slate-400">
-                  Bloque ce pseudo et ses variantes pour toutes les sessions futures.
+                  Bloque ce pseudo et ses variantes : il ne pourra plus rejoindre cette session ni les sessions futures.
                 </span>
               </span>
             </label>
@@ -576,7 +577,7 @@
             type="button"
             class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-lg rounded-2xl shadow-[0_0_25px_rgba(16,185,129,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
             (click)="startQuiz()">
-            <span>Démarrer le Quizz</span>
+            <span>Démarrer le quiz</span>
             <i class="pi pi-arrow-right text-lg"></i>
           </button>
         } @else {
@@ -661,7 +662,9 @@
         }
         @if (currentQuestion().type === 'CASH') {
           <div class="shrink-0 flex flex-col items-center justify-center gap-2.5 p-5 md:p-6 bg-slate-900/80 border-2 border-amber-500/50 rounded-3xl backdrop-blur-md shadow-2xl max-w-xl text-center animate-fade-in">
-            <div class="text-4xl animate-bounce">✍️</div>
+            <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/20 border border-amber-400/50 text-amber-300 shadow-lg motion-safe:animate-bounce">
+              <quizz-ui-icon name="pencil-spark" size="2xl" />
+            </div>
             <h3 class="text-2xl md:text-3xl font-black text-amber-400">Mode Cash — Saisie Libre</h3>
             <p class="text-slate-200 text-base md:text-lg font-medium">Saisissez votre réponse sur votre smartphone !</p>
             <div class="flex items-center gap-2 mt-1 px-4 py-1.5 bg-slate-800/90 rounded-xl border border-amber-500/30 text-sm">
@@ -745,8 +748,9 @@
   @if (stage() === 'REVEAL') {
     <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative z-20 overflow-hidden">
       <div class="text-center shrink-0 mb-1">
-        <span class="inline-block px-4 py-1 bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
-          ✨ BONNE RÉPONSE RÉVÉLÉE
+        <span class="inline-flex items-center gap-1.5 px-4 py-1 bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
+          <quizz-ui-icon name="sparkles" size="sm" />
+          <span>BONNE RÉPONSE RÉVÉLÉE</span>
         </span>
         <h2 class="text-2xl md:text-4xl font-black text-white leading-tight line-clamp-2 [text-wrap:balance] px-4">{{ currentQuestion().title }}</h2>
       </div>
@@ -905,7 +909,12 @@
           type="button"
           class="ml-auto px-7 py-3 md:px-8 md:py-3.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-lg md:text-xl rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5"
           (click)="nextStep()">
-          <span>{{ isLastQuestion() ? '🏆 Afficher le Podium Final' : 'Question suivante' }}</span>
+          @if (isLastQuestion()) {
+            <quizz-ui-icon name="trophy" size="sm" />
+            <span>Afficher le Podium Final</span>
+          } @else {
+            <span>Question suivante</span>
+          }
           <i class="pi pi-arrow-right text-lg md:text-xl"></i>
           <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
         </button>
@@ -917,8 +926,9 @@
   @if (stage() === 'LEADERBOARD') {
     <main class="flex-1 min-h-0 flex flex-col justify-between py-1.5 max-w-5xl mx-auto w-full relative z-20 overflow-hidden">
       <div class="text-center shrink-0 pb-1">
-        <span class="inline-block px-4 py-1 bg-amber-950/70 border border-amber-500/60 text-amber-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
-          🏆 CLASSEMENT INTERMÉDIAIRE
+        <span class="inline-flex items-center gap-2 px-4 py-1 bg-amber-950/70 border border-amber-500/60 text-amber-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
+          <quizz-ui-icon name="trophy" size="md" />
+          <span>CLASSEMENT INTERMÉDIAIRE</span>
         </span>
         <h2 class="text-2xl md:text-3xl font-black text-white leading-tight">Top 5 de la Classe</h2>
         <p class="text-slate-400 text-sm md:text-base">Question {{ currentQuestionIndex() + 1 }} sur {{ totalQuestions() }}</p>
@@ -936,16 +946,15 @@
             [class.bg-slate-800/80]="i > 0"
             [class.border-slate-700/80]="i > 0">
             <div class="flex items-center gap-3.5 min-w-0">
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shadow-inner shrink-0"
-                [class.bg-amber-400]="i === 0"
-                [class.text-slate-950]="i === 0"
-                [class.bg-slate-300]="i === 1"
-                [class.text-slate-950]="i === 1"
-                [class.bg-amber-600]="i === 2"
-                [class.text-white]="i === 2"
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shrink-0"
                 [class.bg-slate-700]="i > 2"
-                [class.text-slate-300]="i > 2">
-                {{ i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + entry.rank)) }}
+                [class.text-slate-300]="i > 2"
+                [class.shadow-inner]="i > 2">
+                @if (i < 3) {
+                  <quizz-podium-badge size="sm" [variant]="i === 0 ? 'gold' : i === 1 ? 'silver' : 'bronze'" />
+                } @else {
+                  #{{ entry.rank }}
+                }
               </span>
               <quizz-participant-icon
                 class="h-10 w-10 shrink-0 rounded-full ring-2 ring-white/20 shadow-md"
@@ -956,7 +965,8 @@
                 <span class="text-xl font-black text-white leading-tight block truncate">{{ entry.participantName }}</span>
                 @if (entry.streak > 1) {
                   <span class="text-xs font-bold text-amber-400 flex items-center gap-1 leading-tight">
-                    🔥 Série de {{ entry.streak }} bonnes réponses
+                    <quizz-ui-icon name="flame" size="xs" />
+                    <span>Série de {{ entry.streak }} bonnes réponses</span>
                   </span>
                 }
               </div>
@@ -1007,7 +1017,12 @@
           type="button"
           class="px-7 py-2.5 md:py-3 bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-lg md:text-xl rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5"
           (click)="nextStep()">
-          <span>{{ isLastQuestion() ? '🏆 Afficher le Podium Final' : 'Question suivante' }}</span>
+          @if (isLastQuestion()) {
+            <quizz-ui-icon name="trophy" size="sm" />
+            <span>Afficher le Podium Final</span>
+          } @else {
+            <span>Question suivante</span>
+          }
           <i class="pi pi-arrow-right text-lg md:text-xl"></i>
           <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
         </button>
@@ -1023,8 +1038,8 @@
     }
 
     <main class="flex-1 min-h-0 flex flex-col items-center justify-evenly py-1 text-center max-w-6xl mx-auto w-full relative z-20 overflow-y-auto overflow-x-hidden">
-      <div class="shrink-0">
-        <span class="text-lg">🎉 🎊 🏆</span>
+      <div class="shrink-0 flex items-center justify-center gap-2.5">
+        <quizz-podium-badge variant="trophy-crest" size="md" />
         <h2 class="text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 drop-shadow-2xl tracking-tight">
           PODIUM DE LA CLASSE
         </h2>
@@ -1033,15 +1048,16 @@
       @if (podiumStep() < 3) {
         <div class="my-1 shrink-0 flex flex-wrap items-center justify-center gap-3">
           <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm font-bold animate-pulse">
-            <span>🥁</span>
-            <span>Révélation du podium...</span>
+            <quizz-ui-icon name="drum" size="md" />
+            <span>Révélation du podium…</span>
           </span>
           @if (leaderboard().length >= 2) {
             <button
               type="button"
               class="px-4 py-1.5 bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 shadow-md transition cursor-pointer text-sm inline-flex items-center gap-2"
               (click)="skipPodiumAnimation()">
-              <span>Passer l'animation ⏩</span>
+              <span>Passer l'animation</span>
+              <quizz-ui-icon name="fast-forward" size="sm" />
               <kbd class="kbd-hint hidden xl:inline-flex">Espace</kbd>
             </button>
           }
@@ -1056,11 +1072,11 @@
           [class.step-vacant]="leaderboard().length < 2"
           [class.opacity-40]="leaderboard().length >= 2 && podiumStep() < 2">
           <div class="podium-info text-center">
-            <span class="podium-medal block">🥈</span>
+            <quizz-podium-badge variant="silver" size="md" class="podium-medal-svg" />
             @if (leaderboard().length >= 2) {
               @if (podiumStep() >= 2) {
                 <quizz-participant-icon
-                  class="mx-auto my-1 block h-12 w-12 md:h-14 md:w-14 rounded-full ring-3 ring-slate-900/25 shadow-lg"
+                  class="mx-auto my-0.5 block h-10 w-10 md:h-12 md:w-12 rounded-full ring-3 ring-slate-900/25 shadow-lg"
                   [avatarId]="leaderboard()[1].avatarId"
                   [nickname]="leaderboard()[1].name"
                 />
@@ -1068,11 +1084,11 @@
                 <p class="text-slate-800 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[1].score }} pts</p>
               } @else {
                 <p class="text-3xl font-black text-slate-700">???</p>
-                <p class="text-slate-800 font-extrabold text-sm mt-1">2ème place</p>
+                <p class="text-slate-800 font-extrabold text-sm mt-1">2ᵉ place</p>
               }
             } @else {
               <p class="text-xl font-bold text-slate-400/80">Place disponible</p>
-              <p class="text-slate-500 font-medium text-xs mt-1">2ème place</p>
+              <p class="text-slate-500 font-medium text-xs mt-1">2ᵉ place</p>
             }
           </div>
           <div class="podium-rank font-black" [class.text-slate-900]="leaderboard().length >= 2" [class.text-slate-500]="leaderboard().length < 2">2</div>
@@ -1084,11 +1100,11 @@
           [class.step-vacant]="leaderboard().length < 1"
           [class.opacity-40]="leaderboard().length >= 1 && podiumStep() < 3">
           <div class="podium-info text-center">
-            <span class="podium-medal podium-medal-first block">👑</span>
+            <quizz-podium-badge variant="crown" size="md" class="podium-medal-svg podium-medal-first" />
             @if (leaderboard().length >= 1) {
               @if (podiumStep() >= 3) {
                 <quizz-participant-icon
-                  class="mx-auto my-1 block h-14 w-14 md:h-16 md:w-16 rounded-full ring-4 ring-amber-950/30 shadow-xl"
+                  class="mx-auto my-1 block h-12 w-12 md:h-14 md:w-14 rounded-full ring-4 ring-amber-950/30 shadow-xl"
                   [avatarId]="leaderboard()[0].avatarId"
                   [nickname]="leaderboard()[0].name"
                 />
@@ -1112,11 +1128,11 @@
           [class.step-vacant]="leaderboard().length < 3"
           [class.opacity-40]="leaderboard().length >= 3 && podiumStep() < 1">
           <div class="podium-info text-center">
-            <span class="podium-medal block">🥉</span>
+            <quizz-podium-badge variant="bronze" size="md" class="podium-medal-svg" />
             @if (leaderboard().length >= 3) {
               @if (podiumStep() >= 1) {
                 <quizz-participant-icon
-                  class="mx-auto my-1 block h-12 w-12 md:h-14 md:w-14 rounded-full ring-3 ring-amber-200/70 shadow-lg"
+                  class="mx-auto my-0.5 block h-10 w-10 md:h-11 md:w-11 rounded-full ring-3 ring-amber-200/70 shadow-lg"
                   [avatarId]="leaderboard()[2].avatarId"
                   [nickname]="leaderboard()[2].name"
                 />
@@ -1124,11 +1140,11 @@
                 <p class="text-amber-200 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[2].score }} pts</p>
               } @else {
                 <p class="text-3xl font-black text-slate-400">???</p>
-                <p class="text-amber-200/50 font-extrabold text-sm mt-1">3ème place</p>
+                <p class="text-amber-200/50 font-extrabold text-sm mt-1">3ᵉ place</p>
               }
             } @else {
               <p class="text-xl font-bold text-slate-400/80">Place disponible</p>
-              <p class="text-amber-200/50 font-medium text-xs mt-1">3ème place</p>
+              <p class="text-amber-200/50 font-medium text-xs mt-1">3ᵉ place</p>
             }
           </div>
           <div class="podium-rank font-black text-amber-950">3</div>

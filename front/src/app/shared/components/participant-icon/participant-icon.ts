@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 
 import { resolveParticipantAvatar } from '@quezap/domain/models'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 const FALLBACK_GRADIENTS = [
   'from-rose-500 to-red-600',
@@ -14,7 +15,7 @@ const FALLBACK_GRADIENTS = [
 
 @Component({
   selector: 'quizz-participant-icon',
-  imports: [],
+  imports: [UiIcon],
   templateUrl: './participant-icon.html',
   styleUrl: './participant-icon.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +35,7 @@ export class ParticipantIcon {
   protected readonly initials = computed(() => {
     const clean = this.nickname().trim()
     if (!clean) {
-      return '⚡'
+      return ''
     }
     return clean.slice(0, 2).toUpperCase()
   })

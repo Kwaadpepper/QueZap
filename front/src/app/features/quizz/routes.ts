@@ -20,7 +20,7 @@ export const routes: Routes = [
   },
   {
     path: 'ended',
-    title: 'Quizz terminé',
+    title: 'Quiz terminé',
     loadComponent: () => import('./pages/ended/ended').then(m => m.Ended),
   },
   {
@@ -33,7 +33,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    title: 'Quizz',
+    title: 'Quiz',
     canActivate: [
       hasActiveSessionGuard({ withQuizzRunning: true }),
     ],

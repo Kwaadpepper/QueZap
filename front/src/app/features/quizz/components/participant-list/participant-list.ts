@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { ActiveSessionStore } from '../../stores'
 
 @Component({
   selector: 'quizz-participant-list',
-  imports: [ParticipantIcon],
+  imports: [ParticipantIcon, UiIcon],
   templateUrl: './participant-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

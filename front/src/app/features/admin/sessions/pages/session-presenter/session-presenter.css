@@ -6,7 +6,7 @@
   max-height: 100vh;
   max-height: 100dvh;
   flex-direction: column;
-  background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+  background: radial-gradient(circle at top, #161b44 0%, #0b1020 100%);
   color: #f8fafc;
 }
 
@@ -22,7 +22,7 @@
   padding: 1.5rem;
   border: 2px solid rgb(99 102 241 / 40%);
   border-radius: 1.5rem;
-  background: rgb(15 23 42 / 90%);
+  background: rgb(11 16 32 / 90%);
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 50%);
 }
 
@@ -68,13 +68,13 @@
   gap: 0.125rem;
 }
 
-.podium-medal {
-  font-size: clamp(1.5rem, 4vh, 2.25rem);
-  line-height: 1.2;
+.podium-medal-svg {
+  display: inline-flex;
+  line-height: 1;
 }
 
 .podium-medal-first {
-  font-size: clamp(1.75rem, 5vh, 3rem);
+  filter: drop-shadow(0 4px 12px rgb(180 83 9 / 45%));
 }
 
 .podium-name {
@@ -95,19 +95,19 @@
 }
 
 .step-first {
-  min-height: clamp(165px, 23vh, 225px);
+  min-height: clamp(230px, 34vh, 265px);
   background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
   box-shadow: 0 0 50px rgb(250 204 21 / 50%), inset 0 2px 6px rgb(255 255 255 / 60%);
 }
 
 .step-second {
-  min-height: clamp(135px, 18vh, 180px);
+  min-height: clamp(195px, 28.5vh, 225px);
   background: linear-gradient(180deg, #e2e8f0 0%, #64748b 100%);
   box-shadow: 0 0 35px rgb(148 163 184 / 40%), inset 0 2px 6px rgb(255 255 255 / 60%);
 }
 
 .step-third {
-  min-height: clamp(110px, 14.5vh, 145px);
+  min-height: clamp(172px, 25vh, 195px);
   background: linear-gradient(180deg, #fdba74 0%, #9a3412 100%);
   box-shadow: 0 0 30px rgb(249 115 22 / 40%), inset 0 2px 6px rgb(255 255 255 / 50%);
 }
@@ -171,19 +171,19 @@
 }
 
 .choice-purple {
-  background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+  background: linear-gradient(135deg, var(--color-choice-violet-start) 0%, var(--color-choice-violet-end) 100%);
 }
 
 .choice-cyan {
-  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  background: linear-gradient(135deg, var(--color-choice-cyan-start) 0%, var(--color-choice-cyan-end) 100%);
 }
 
 .choice-pink {
-  background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+  background: linear-gradient(135deg, var(--color-choice-magenta-start) 0%, var(--color-choice-magenta-end) 100%);
 }
 
 .choice-teal {
-  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  background: linear-gradient(135deg, var(--color-choice-teal-start) 0%, var(--color-choice-teal-end) 100%);
 }
 
 .kbd-hint {

@@ -29,9 +29,7 @@
       aria-modal="true"
       aria-labelledby="student-pause-title"
     >
-      <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-500/20 border-2 border-amber-400/60 text-4xl shadow-xl">
-        ⏸️
-      </div>
+      <quizz-podium-badge variant="pause-stage" size="lg" />
       <div class="max-w-sm">
         <h2 id="student-pause-title" class="text-2xl sm:text-3xl font-black uppercase tracking-wide text-amber-300">
           Session en pause
@@ -99,7 +97,9 @@
       <div class="w-full max-w-md mx-auto flex flex-col gap-4 text-white animate-fade-in">
         <!-- Call to look at the board -->
         <div class="rounded-3xl p-5 text-center bg-indigo-950/85 border-2 border-indigo-500/70 shadow-2xl text-indigo-100 backdrop-blur-md">
-          <div class="text-4xl mb-2">👀</div>
+          <div class="mb-2 flex justify-center">
+            <quizz-podium-badge variant="look-board" size="lg" />
+          </div>
           <h2 class="text-2xl font-black uppercase tracking-wide text-white">
             Regarde le tableau
           </h2>
@@ -131,8 +131,8 @@
             @if (choice) {
               @if (currentQ?.type === QuestionType.Cash) {
                 <div class="flex items-center gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-600/90 p-3.5 text-base font-extrabold text-white shadow-lg">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/30 text-lg shadow-inner">
-                    ✍️
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/30 text-amber-300 shadow-inner">
+                    <quizz-ui-icon name="pencil-spark" size="xl" />
                   </span>
                   <span class="line-clamp-2 min-w-0 flex-1 break-words text-base leading-snug sm:text-lg">{{ choice.label }}</span>
                 </div>
@@ -167,13 +167,14 @@
           <!-- Optional Teacher-enabled Mobile Correction -->
           @if (reveal.mobileCorrectionAllowed) {
             @if (!choice) {
-              <div class="p-3 rounded-2xl text-center font-black uppercase text-sm border shadow-sm transition-all bg-slate-800/90 border-slate-500/80 text-slate-200">
-                <span>⏱️ Aucune réponse envoyée</span>
+              <div class="p-3 rounded-2xl text-center font-black uppercase text-sm border shadow-sm transition-all bg-slate-800/90 border-slate-500/80 text-slate-200 flex items-center justify-center gap-1.5">
+                <quizz-ui-icon name="timer" size="sm" />
+                <span>Aucune réponse envoyée</span>
               </div>
             } @else {
               @let isCorrect = isChoiceCorrect(choice, reveal);
               <div
-                class="p-3 rounded-2xl text-center font-black uppercase text-sm border shadow-sm transition-all"
+                class="p-3 rounded-2xl text-center font-black uppercase text-sm border shadow-sm transition-all flex items-center justify-center gap-1.5"
                 [class.bg-emerald-950/90]="isCorrect"
                 [class.border-emerald-500/80]="isCorrect"
                 [class.text-emerald-300]="isCorrect"
@@ -181,7 +182,8 @@
                 [class.border-rose-500/80]="!isCorrect"
                 [class.text-rose-300]="!isCorrect"
               >
-                <span>{{ isCorrect ? '✅ Bonne réponse !' : '❌ Réponse incorrecte' }}</span>
+                <quizz-ui-icon size="sm" [name]="isCorrect ? 'check-circle' : 'x-circle'" />
+                <span>{{ isCorrect ? 'Bonne réponse !' : 'Réponse incorrecte' }}</span>
               </div>
             }
           }
@@ -189,7 +191,7 @@
           <!-- Teacher Explanation (if provided) -->
           @if (reveal.explanation) {
             <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-3.5 text-slate-200 text-sm flex items-start gap-2.5">
-              <span class="text-indigo-400 text-base shrink-0 mt-0.5">ℹ️</span>
+              <quizz-ui-icon name="info-circle" size="sm" class="text-indigo-400 shrink-0 mt-0.5" />
               <div class="min-w-0">
                 <strong class="font-bold text-white block text-xs uppercase mb-0.5">Explication</strong>
                 <p class="leading-relaxed">{{ reveal.explanation }}</p>
@@ -205,7 +207,7 @@
       @let questionToShow = question();
       @if (questionToShow === undefined) {
         <div class="flex flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 shadow-2xl backdrop-blur-md max-w-md mx-4 text-center">
-          <span class="text-4xl select-none" aria-hidden="true">⏳</span>
+          <quizz-ui-icon name="hourglass" size="2xl" class="text-indigo-400" />
           <h2 class="text-xl sm:text-2xl font-black text-white">En attente de la question suivante</h2>
           <p class="text-xs text-slate-300">Prépare-toi, l'enseignant va lancer la question…</p>
           <quizz-spinner />

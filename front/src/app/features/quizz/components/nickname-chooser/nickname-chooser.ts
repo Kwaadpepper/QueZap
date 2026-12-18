@@ -25,6 +25,7 @@ import {
 } from '@quezap/domain/models'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 import { FieldError } from '@quezap/shared/directives/field-error'
 
 import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
@@ -37,6 +38,7 @@ import { ActiveSessionStore } from '../../stores'
     IconFacade,
     ButtonIcon,
     ParticipantIcon,
+    UiIcon,
   ],
   templateUrl: './nickname-chooser.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

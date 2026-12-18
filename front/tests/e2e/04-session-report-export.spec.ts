@@ -71,7 +71,7 @@ test.describe('04 - Session Report & Secure CSV Export', () => {
     await hostPage.waitForSelector('.glow-pin', { timeout: 15000 })
     await expect(hostPage.locator('body')).toContainText('2')
 
-    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
     await expect(hostPage.locator('body')).toContainText('Question 1 / 1')
 
     await apiCall(base, `/sessions/${sessionId}/answers`, 'POST', { answerIndex: 0, slideIndex: 1 }, undefined, { 'X-Participant-Token': p1Token })
@@ -86,7 +86,7 @@ test.describe('04 - Session Report & Secure CSV Export', () => {
     // 4. Navigate to /admin/sessions/:id/report
     await hostPage.goto(`${base}/admin/sessions/${sessionId}/report`)
     await expect(hostPage.locator('body')).toContainText('Session terminée', { timeout: 15000 })
-    await expect(hostPage.locator('body')).toContainText('Classement des Élèves')
+    await expect(hostPage.locator('body')).toContainText(/Classement des élèves/i)
     await expect(hostPage.locator('body')).toContainText('Camille')
     await expect(hostPage.locator('body')).toContainText('50%')
     await expect(hostPage.locator('body')).toContainText('Combien font 2 + 2 ?')

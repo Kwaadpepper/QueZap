@@ -140,8 +140,9 @@ describe('QuizzRunner', () => {
     fixture.detectChanges()
 
     const text = fixture.nativeElement.textContent
-    expect(text).toContain('⏱️ Aucune réponse envoyée')
-    expect(text).not.toContain('❌ Réponse incorrecte')
+    expect(text).toContain('Aucune réponse envoyée')
+    expect(text).not.toContain('Réponse incorrecte')
+    expect(fixture.nativeElement.querySelector('quizz-ui-icon')).not.toBeNull()
   })
 
   it('should keep question defined when timer is exhausted so question statement stays available on reveal', () => {

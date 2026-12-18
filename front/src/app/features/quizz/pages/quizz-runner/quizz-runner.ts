@@ -22,7 +22,9 @@ import {
   QuestionWithAnswers,
 } from '@quezap/domain/models'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { PodiumBadge } from '@quezap/shared/components/podium-badge/podium-badge'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { DebugToolbar } from '../../components/debug-toolbar/debug-toolbar'
 import { ExitButton } from '../../components/exit-button/exit-button'
@@ -53,6 +55,8 @@ import { ActiveSessionStore, TimerStore } from '../../stores'
     ParticipantIcon,
     QuestionIcon,
     QRCodeComponent,
+    UiIcon,
+    PodiumBadge,
   ],
 })
 export class QuizzRunner {

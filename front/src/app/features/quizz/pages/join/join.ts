@@ -12,6 +12,7 @@ import {
 
 import { ExpiredError, NotFoundError } from '@quezap/core/errors'
 import { isValidSessionCode, SessionCode, sessionHasStarted } from '@quezap/domain/models'
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
 
@@ -25,6 +26,7 @@ import { ActiveSessionStore } from '../../stores'
     JoinForm,
     Spinner,
     IconFacade,
+    BrandLogo,
   ],
   templateUrl: './join.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
+
 @Component({
   selector: 'quizz-question-alert',
-  imports: [],
+  imports: [UiIcon],
   templateUrl: './question-alert.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

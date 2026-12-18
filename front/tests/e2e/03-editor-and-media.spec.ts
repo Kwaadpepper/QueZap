@@ -72,7 +72,7 @@ test.describe('03 - QueZap Editor & S3 Media Upload', () => {
     expect(uploadJson.pictureUrl).toContain('/quezap-public-images/')
 
     // Preview image is displayed in editor
-    const editorImg = hostPage.locator('quizz-question-editor img[alt="Question Image"]')
+    const editorImg = hostPage.locator('quizz-question-editor img[alt="Image de la question"]')
     await expect(editorImg).toBeVisible({ timeout: 10000 })
     const editorImgLoaded = await editorImg.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
     expect(editorImgLoaded).toBe(true)
@@ -100,7 +100,7 @@ test.describe('03 - QueZap Editor & S3 Media Upload', () => {
     // 8. Mobile student joins & host starts quiz
     const student = await createMobileStudent(browser, base, pin, 'MédiaÉlève')
     await expect(presenterPage.locator('body')).toContainText('1')
-    await presenterPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await presenterPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
 
     // 9. Image renders on Host (QUESTION) and Mobile Student
     const hostQuestionImg = presenterPage.locator('p-image img[alt="Illustration de la question"]')

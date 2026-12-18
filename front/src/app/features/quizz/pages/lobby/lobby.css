@@ -1,11 +1,11 @@
 :host {
-  --lobby-bg-base: #f4f5ff;
+  --lobby-bg-base: #f7f8fc;
   --lobby-glow-primary: rgb(99 102 241 / 16%);
   --lobby-glow-secondary: rgb(139 92 246 / 14%);
   --lobby-glow-accent: rgb(56 189 248 / 10%);
 
   @media (prefers-color-scheme: dark) {
-    --lobby-bg-base: #0b1021;
+    --lobby-bg-base: #0b1020;
     --lobby-glow-primary: rgb(99 102 241 / 24%);
     --lobby-glow-secondary: rgb(139 92 246 / 18%);
     --lobby-glow-accent: rgb(56 189 248 / 10%);

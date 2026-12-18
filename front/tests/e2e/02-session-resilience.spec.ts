@@ -148,7 +148,7 @@ test.describe('02 - Session Resilience (F5/Reopen, Pause/Resume, Late Answer 409
     const botToken = String(botJoin.json?.['participationToken'] || '')
 
     await expect(hostPage.locator('body')).toContainText('2')
-    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
 
     // Clara votes on Question 1
     await clara.page.locator('quizz-question-answer').nth(0).waitFor({ state: 'visible', timeout: 15000 })

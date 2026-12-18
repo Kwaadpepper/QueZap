@@ -109,7 +109,7 @@ test.describe('01 - Classroom Live Session (Multi-Types: Vrai/Faux, QCM, Cash + 
     await saveAuditScreenshot(hostPage, '01-host-lobby.png')
 
     // 5. Start quiz -> Question 1 (BOOLEAN)
-    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
     await expect(hostPage.locator('body')).toContainText('Question 1 / 3')
 
     // Students vote on Question 1 (Léa & Maximilien: Vrai, Zoé: Faux)

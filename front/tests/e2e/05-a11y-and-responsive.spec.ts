@@ -81,7 +81,7 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     await expect(student.page.locator('html')).toHaveAttribute('lang', 'fr')
 
     await expect(hostPage.locator('body')).toContainText('1')
-    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
 
     // Host (720p) and mobile both render the real uploaded picture
     await expectImageRendered(hostPage.locator('p-image img[alt="Illustration de la question"]'))
@@ -325,7 +325,7 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     await expect(shortcutsDialog).toBeHidden()
 
     // Start Q1 -> Reveal -> Intermediate Leaderboard (Top 5)
-    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
     await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
     await hostPage.getByRole('button', { name: /Classement/i }).click()

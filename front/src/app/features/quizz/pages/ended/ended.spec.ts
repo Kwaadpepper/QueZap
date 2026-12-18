@@ -51,7 +51,7 @@ describe('Ended', () => {
 
     const compiled = fixture.nativeElement as HTMLElement
     expect(compiled.textContent).toContain('PODIUM OFFICIEL !')
-    expect(compiled.textContent).toContain('🥇')
+    expect(compiled.querySelector('quizz-podium-badge')).not.toBeNull()
     expect(compiled.textContent).toContain('#1')
     expect(compiled.textContent).toContain('sur 35')
     expect(compiled.textContent).toContain('906')

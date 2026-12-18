@@ -16,7 +16,10 @@ import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
 import { isFailure, isSuccess } from '@quezap/core/types'
 import { formatSessionCode } from '@quezap/domain/models'
+import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { PodiumBadge } from '@quezap/shared/components/podium-badge/podium-badge'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import {
   QuestionIcon,
@@ -118,7 +121,17 @@ interface SseEnvelope {
   selector: 'quizz-session-presenter',
   templateUrl: './session-presenter.html',
   styleUrls: ['./session-presenter.css'],
-  imports: [NgClass, RouterLink, QRCodeComponent, QuestionIcon, Image, ParticipantIcon],
+  imports: [
+    NgClass,
+    RouterLink,
+    QRCodeComponent,
+    QuestionIcon,
+    Image,
+    ParticipantIcon,
+    BrandLogo,
+    UiIcon,
+    PodiumBadge,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:click)': 'onDocumentClick($event)',

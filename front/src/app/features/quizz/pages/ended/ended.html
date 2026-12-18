@@ -1,8 +1,8 @@
 <div class="flex min-h-[85vh] w-full flex-col items-center justify-center px-4 py-8">
   @if (isKicked()) {
     <div class="mb-6 flex flex-col items-center text-center max-w-lg w-full">
-      <div class="mb-3 flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-500/10 text-4xl shadow-inner dark:bg-rose-500/20">
-        🚫
+      <div class="mb-3 flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-500/10 text-rose-600 shadow-inner dark:bg-rose-500/20 dark:text-rose-400">
+        <quizz-ui-icon name="ban" size="3xl" />
       </div>
       <span class="text-xs uppercase tracking-widest font-black text-rose-600 dark:text-rose-400">Session interrompue</span>
       <h1 class="text-3xl sm:text-4xl font-black tracking-[0.04em] text-slate-900 dark:text-white mt-2">
@@ -16,17 +16,16 @@
   <div class="mb-6 flex flex-col items-center text-center max-w-lg w-full">
     @let res = finalResults();
     @if (res !== null && res.isPodium) {
-      <div class="mb-3 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-amber-400/60 bg-amber-500/20 text-5xl shadow-[0_0_28px_rgba(245,158,11,0.35)]">
-        @if (res.rank === 1) { 🥇 }
-        @else if (res.rank === 2) { 🥈 }
-        @else { 🥉 }
+      <div class="mb-3 flex items-center justify-center">
+        <quizz-podium-badge size="lg" [variant]="res.rank === 1 ? 'gold' : res.rank === 2 ? 'silver' : 'bronze'" />
       </div>
-      <span class="mb-2 rounded-full border border-amber-400/40 bg-amber-500/20 px-4 py-1 text-xs font-black tracking-widest text-amber-700 uppercase dark:text-amber-300">
-        🏆 PODIUM OFFICIEL !
+      <span class="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/20 px-4 py-1 text-xs font-black tracking-widest text-amber-700 uppercase dark:text-amber-300">
+        <quizz-ui-icon name="trophy" size="sm" />
+        <span>PODIUM OFFICIEL !</span>
       </span>
     } @else {
-      <div class="mb-3 flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-500/10 text-4xl shadow-inner dark:bg-amber-500/20">
-        🎉
+      <div class="mb-3 flex items-center justify-center">
+        <quizz-podium-badge variant="celebration" size="lg" />
       </div>
       <span class="text-xs font-black tracking-widest text-amber-700 uppercase dark:text-amber-400">Partie terminée</span>
     }
@@ -74,7 +73,7 @@
       <!-- Collective Group Benchmark Card -->
       <div class="w-full rounded-2xl bg-indigo-950/20 dark:bg-indigo-950/50 border border-indigo-500/40 p-4 mb-6 text-left shadow-sm">
         <div class="flex items-center gap-2 mb-2">
-          <span class="text-lg">🤝</span>
+          <quizz-ui-icon name="handshake" size="md" class="text-indigo-600 dark:text-indigo-300" />
           <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
             Dynamique collective de la classe
           </h3>
@@ -92,11 +91,13 @@
             </span>
           </div>
         </div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 font-medium">
+        <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 font-medium flex items-center gap-1.5">
           @if (isAboveOrEqualAverage()) {
-            🌟 Bravo pour ton apport au résultat de la classe !
+            <quizz-ui-icon name="sparkles" size="sm" class="text-amber-500 dark:text-amber-400 shrink-0" />
+            <span>Bravo pour ton apport au résultat de la classe !</span>
           } @else {
-            💪 Ton investissement a fait avancer le groupe !
+            <quizz-ui-icon name="award" size="sm" class="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>Ton investissement a fait avancer le groupe !</span>
           }
         </p>
       </div>

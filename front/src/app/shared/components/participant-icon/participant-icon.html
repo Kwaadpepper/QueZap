@@ -49,6 +49,10 @@
     class="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br text-xs font-black text-white shadow-inner {{ fallbackGradientClass() }}"
     aria-hidden="true"
   >
-    {{ initials() }}
+    @if (initials()) {
+      {{ initials() }}
+    } @else {
+      <quizz-ui-icon name="zap" size="sm" />
+    }
   </span>
 }

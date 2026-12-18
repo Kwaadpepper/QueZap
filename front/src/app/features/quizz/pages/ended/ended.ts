@@ -8,7 +8,9 @@ import { finalize } from 'rxjs'
 
 import { isSuccess } from '@quezap/core/types'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
+import { PodiumBadge } from '@quezap/shared/components/podium-badge/podium-badge'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { JoinForm } from '../../components/join-form/join-form'
 import {
@@ -24,6 +26,8 @@ import { SESSION_API_SERVICE } from '../../services/session-api/session-api'
     RouterLink,
     Spinner,
     ParticipantIcon,
+    UiIcon,
+    PodiumBadge,
   ],
   templateUrl: './ended.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

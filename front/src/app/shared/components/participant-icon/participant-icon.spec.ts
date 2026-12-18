@@ -42,4 +42,12 @@ describe('ParticipantIcon', () => {
     expect(fixture.nativeElement.querySelector('img')).toBeNull()
     expect(fixture.nativeElement.textContent?.trim()).toBe('LU')
   })
+
+  it('should render zap ui-icon when avatarId is missing and nickname is empty', async () => {
+    fixture.componentRef.setInput('nickname', '   ')
+    await fixture.whenStable()
+
+    expect(fixture.nativeElement.querySelector('quizz-ui-icon')).not.toBeNull()
+    expect(fixture.nativeElement.textContent?.trim()).toBe('')
+  })
 })

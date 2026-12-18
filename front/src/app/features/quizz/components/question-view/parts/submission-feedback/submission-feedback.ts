@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
 
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
+
 @Component({
   selector: 'quizz-submission-feedback',
-  imports: [],
+  imports: [UiIcon],
   templateUrl: './submission-feedback.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

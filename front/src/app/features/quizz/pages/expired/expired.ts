@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 
+import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
+
 import { JoinForm } from '../../components/join-form/join-form'
 import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
 
 @Component({
   selector: 'quizz-expired',
-  imports: [JoinForm],
+  imports: [JoinForm, UiIcon],
   templateUrl: './expired.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
