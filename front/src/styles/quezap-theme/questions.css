@@ -1,6 +1,6 @@
 :root {
-  /* Bleu foncé par défaut, bonne base pour le contraste sur fond clair */
-  --question-icon-color: #1D4ED8;
+  /* Studio Indigo par défaut pour un contraste élevé sur fond clair */
+  --question-icon-color: #4338ca;
 }
 
 .quezap-theme-background {
@@ -11,9 +11,9 @@
 }
 
 .question-background {
-  @apply bg-white/95 dark:bg-slate-800/95 backdrop-blur-md;
+  @apply bg-white/95 dark:bg-surface-900/95 backdrop-blur-md;
   @apply shadow-xl rounded-2xl;
-  @apply border border-slate-200/80 dark:border-slate-700/80;
+  @apply border border-surface-200/80 dark:border-surface-700/80;
 }
 
 .question-phrase {
@@ -37,23 +37,23 @@
 }
 
 .answer-option-0 {
-  border-color: #f87171;
+  border-color: #fb7185;
   background: linear-gradient(135deg, var(--color-choice-red-start) 0%, var(--color-choice-red-end) 100%);
-  box-shadow: 0 4px 14px 0 rgb(220 38 38 / 35%);
+  box-shadow: 0 4px 14px 0 rgb(225 29 72 / 35%);
   color: #fff;
 
   --question-icon-color: #fff;
 
   &:hover {
-    border-color: #fca5a5;
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    border-color: #fda4af;
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
   }
 }
 
 .answer-option-0:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(220 38 38 / 60%) !important;
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(225 29 72 / 55%) !important;
   color: #fff !important;
 }
 
@@ -73,8 +73,8 @@
 
 .answer-option-1:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(37 99 235 / 60%) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(37 99 235 / 55%) !important;
   color: #fff !important;
 }
 
@@ -94,56 +94,56 @@
 
 .answer-option-2:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #f59e0b 0%, #92400e 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(217 119 6 / 60%) !important;
+  background: linear-gradient(135deg, #d97706 0%, #92400e 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(217 119 6 / 55%) !important;
   color: #fff !important;
 }
 
 .answer-option-3 {
-  border-color: #4ade80;
+  border-color: #34d399;
   background: linear-gradient(135deg, var(--color-choice-green-start) 0%, var(--color-choice-green-end) 100%);
-  box-shadow: 0 4px 14px 0 rgb(22 163 74 / 35%);
+  box-shadow: 0 4px 14px 0 rgb(5 150 105 / 35%);
   color: #fff;
 
   --question-icon-color: #fff;
 
   &:hover {
-    border-color: #86efac;
-    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-color: #6ee7b7;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   }
 }
 
 .answer-option-3:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #22c55e 0%, #166534 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(22 163 74 / 60%) !important;
+  background: linear-gradient(135deg, #059669 0%, #065f46 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(5 150 105 / 55%) !important;
   color: #fff !important;
 }
 
 .answer-option-4 {
-  border-color: #c084fc;
-  background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
-  box-shadow: 0 4px 14px 0 rgb(147 51 234 / 35%);
+  border-color: #a78bfa;
+  background: linear-gradient(135deg, var(--color-choice-violet-start) 0%, var(--color-choice-violet-end) 100%);
+  box-shadow: 0 4px 14px 0 rgb(124 58 237 / 35%);
   color: #fff;
 
   --question-icon-color: #fff;
 
   &:hover {
-    border-color: #d8b4fe;
-    background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+    border-color: #c4b5fd;
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
   }
 }
 
 .answer-option-4:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(147 51 234 / 60%) !important;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(124 58 237 / 55%) !important;
   color: #fff !important;
 }
 
 .answer-option-5 {
   border-color: #22d3ee;
-  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  background: linear-gradient(135deg, var(--color-choice-cyan-start) 0%, var(--color-choice-cyan-end) 100%);
   box-shadow: 0 4px 14px 0 rgb(8 145 178 / 35%);
   color: #fff;
 
@@ -157,35 +157,35 @@
 
 .answer-option-5:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #06b6d4 0%, #155e75 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(8 145 178 / 60%) !important;
+  background: linear-gradient(135deg, #0891b2 0%, #155e75 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(8 145 178 / 55%) !important;
   color: #fff !important;
 }
 
 .answer-option-6 {
-  border-color: #f472b6;
-  background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
-  box-shadow: 0 4px 14px 0 rgb(219 39 119 / 35%);
+  border-color: #e879f9;
+  background: linear-gradient(135deg, var(--color-choice-magenta-start) 0%, var(--color-choice-magenta-end) 100%);
+  box-shadow: 0 4px 14px 0 rgb(192 38 211 / 35%);
   color: #fff;
 
   --question-icon-color: #fff;
 
   &:hover {
-    border-color: #f9a8d4;
-    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    border-color: #f0abfc;
+    background: linear-gradient(135deg, #d946ef 0%, #c026d3 100%);
   }
 }
 
 .answer-option-6:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #ec4899 0%, #9d174d 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(219 39 119 / 60%) !important;
+  background: linear-gradient(135deg, #c026d3 0%, #86198f 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(192 38 211 / 55%) !important;
   color: #fff !important;
 }
 
 .answer-option-7 {
   border-color: #2dd4bf;
-  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  background: linear-gradient(135deg, var(--color-choice-teal-start) 0%, var(--color-choice-teal-end) 100%);
   box-shadow: 0 4px 14px 0 rgb(15 118 110 / 35%);
   color: #fff;
 
@@ -199,8 +199,8 @@
 
 .answer-option-7:has(input:checked) {
   border-color: #fff !important;
-  background: linear-gradient(135deg, #14b8a6 0%, #134e4a 100%) !important;
-  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(15 118 110 / 60%) !important;
+  background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%) !important;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(15 118 110 / 55%) !important;
   color: #fff !important;
 }
 

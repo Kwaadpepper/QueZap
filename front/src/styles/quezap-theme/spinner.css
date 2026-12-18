@@ -1,15 +1,15 @@
 .p-progressspinner {
-  --p-progressspinner-color-one: var(--p-green-800);
-  --p-progressspinner-color-two: var(--p-green-800);
-  --p-progressspinner-color-three: var(--p-green-600);
-  --p-progressspinner-color-four: var(--p-green-600);
+  --p-progressspinner-color-one: var(--p-primary-600);
+  --p-progressspinner-color-two: var(--p-primary-600);
+  --p-progressspinner-color-three: var(--p-primary-400);
+  --p-progressspinner-color-four: var(--p-primary-400);
 }
 
 @media (prefers-color-scheme: dark) {
   .p-progressspinner {
-    --p-progressspinner-color-one: var(--p-stone-300);
-    --p-progressspinner-color-two: var(--p-stone-300);
-    --p-progressspinner-color-three: var(--p-stone-200);
-    --p-progressspinner-color-four: var(--p-stone-200);
+    --p-progressspinner-color-one: var(--p-primary-400);
+    --p-progressspinner-color-two: var(--p-primary-400);
+    --p-progressspinner-color-three: var(--p-primary-300);
+    --p-progressspinner-color-four: var(--p-primary-300);
   }
 }

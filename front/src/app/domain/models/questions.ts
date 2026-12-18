@@ -75,13 +75,13 @@ export const QuestionTypeFrom = (enumObj: QuestionType) => ({
   toString: () => {
     switch (enumObj) {
       case QuestionType.Cash:
-        return 'Cash (Saisie libre)'
+        return 'Cash (saisie libre)'
       case QuestionType.Boolean:
         return 'Vrai / Faux'
       case QuestionType.Binary:
-        return 'Deux Options'
+        return 'Deux options'
       case QuestionType.Quizz:
-        return 'Quizz'
+        return 'QCM'
       default:
         throw new Error(`Unhandled QuestionType: ${enumObj}`)
     }

@@ -4,7 +4,9 @@
 @import '@openng/icons/openng-icons.css';
 
 :root {
+  accent-color: #4f46e5;
   color-scheme: light dark;
+  scrollbar-color: #cbd5e1 transparent;
 
   --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   --fs-h1: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
@@ -12,6 +14,20 @@
   --fs-h3: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
   --fs-question: clamp(1rem, 0.82rem + 1.5vw, 2.25rem);
   --fs-answer: clamp(0.875rem, 0.78rem + 0.65vw, 1.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    accent-color: #818cf8;
+    scrollbar-color: #334166 transparent;
+  }
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    accent-color: light-dark(#4f46e5, #818cf8);
+    scrollbar-color: light-dark(#cbd5e1, #334166) transparent;
+  }
 }
 
 html,
@@ -48,6 +64,13 @@ body {
 :focus-visible {
   outline: 3px solid #4f46e5 !important;
   outline-offset: 2px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :focus-visible {
+    outline: 3px solid #818cf8 !important;
+    outline-offset: 2px !important;
+  }
 }
 
 @media (forced-colors: active) {

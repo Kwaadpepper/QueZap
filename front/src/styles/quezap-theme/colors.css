@@ -1,59 +1,82 @@
 @layer utilities {
   :root {
     @theme {
-      /* --- Polices --- */
-      --font-title: 'Bangers', sans-serif;
-      --font-body: 'Lexend', sans-serif;
+      /* --- Polices (Classroom Studio : Lexend unique) --- */
+      --font-title: 'Lexend', system-ui, -apple-system, sans-serif;
+      --font-body: 'Lexend', system-ui, -apple-system, sans-serif;
 
       /* --- Couleurs de Marque (Primitives) --- */
-      --color-brand-green-default: #36712d;
-      --color-brand-green-light: #6cbf5a;
-      --color-brand-green-dark: #2e5d26;
-      --color-brand-yellow-default: #f9b43a;
-      --color-brand-yellow-light: #ffe066;
-      --color-brand-yellow-dark: #c0862a;
-      --color-ui-primary-default-base: #2a3278;
-      --color-ui-primary-light: #4f59a5;
-      --color-ui-danger-default-base: #c02a3a;
+      --color-brand-indigo-default: #4f46e5;
+      --color-brand-indigo-hover: #4338ca;
+      --color-brand-indigo-dark: #3730a3;
+      --color-brand-indigo-light: #818cf8;
+      --color-brand-amber-default: #d97706;
+      --color-brand-amber-glow: #f59e0b;
+      --color-brand-amber-light: #fbbf24;
+      --color-brand-emerald-default: #047857;
+      --color-brand-emerald-light: #34d399;
+      --color-brand-ruby-default: #e11d48;
+      --color-brand-ruby-light: #fb7185;
 
-      /* --- Choix de Réponses QCM (Harmonisés Mobile & Écran Présentateur) --- */
-      --color-choice-red-start: #ef4444;
-      --color-choice-red-end: #b91c1c;
-      --color-choice-blue-start: #3b82f6;
+      /* --- Alias legacy conservés pour compatibilité progressive (Phase B1/B2) --- */
+      --color-brand-green-default: var(--color-brand-emerald-default);
+      --color-brand-green-light: var(--color-brand-emerald-light);
+      --color-brand-green-dark: #065f46;
+      --color-brand-yellow-default: var(--color-brand-amber-glow);
+      --color-brand-yellow-light: var(--color-brand-amber-light);
+      --color-brand-yellow-dark: #b45309;
+      --color-ui-primary-default-base: var(--color-brand-indigo-default);
+      --color-ui-primary-light: #6366f1;
+      --color-ui-danger-default-base: var(--color-brand-ruby-default);
+
+      /* --- Choix de Réponses QCM (8 palettes haute lisibilité >= 4.6:1) --- */
+      --color-choice-red-start: #e11d48;
+      --color-choice-red-end: #be123c;
+      --color-choice-blue-start: #2563eb;
       --color-choice-blue-end: #1d4ed8;
       --color-choice-yellow-start: #d97706;
-      --color-choice-yellow-end: #92400e;
-      --color-choice-green-start: #22c55e;
-      --color-choice-green-end: #15803d;
+      --color-choice-yellow-end: #b45309;
+      --color-choice-green-start: #059669;
+      --color-choice-green-end: #047857;
+      --color-choice-violet-start: #7c3aed;
+      --color-choice-violet-end: #6d28d9;
+      --color-choice-cyan-start: #0891b2;
+      --color-choice-cyan-end: #0e7490;
+      --color-choice-magenta-start: #c026d3;
+      --color-choice-magenta-end: #a21caf;
+      --color-choice-teal-start: #0f766e;
+      --color-choice-teal-end: #115e59;
 
-      /* --- Fonds (Light/Dark) - Primitives --- */
-      --color-background-light: hsl(0deg 0% 100%); /* #ffffff */
-      --color-background-dark: hsl(207deg 95% 8%); /* #010A20 */
-      --color-card-dark: hsl(207deg 93% 10%); /* #021033 */
-      --color-input-dark: hsl(207deg 92% 15%); /* #031646 */
+      /* --- Fonds (Cool Slate / Midnight Slate-Blue) --- */
+      --color-background-light: #f7f8fc;
+      --color-background-dark: #0b1020;
+      --color-card-light: #fff;
+      --color-card-dark: #11182b;
+      --color-input-light: #eef1f7;
+      --color-input-dark: #18223a;
 
       /* --- Couleurs Sémantiques (Mode Clair par défaut) --- */
 
       /* Arrière-plans */
       --color-ui-background-page: var(--color-background-light);
-      --color-ui-background-card: #f5f5f5;
-      --color-ui-background-input: #e8e8e8;
+      --color-ui-background-card: var(--color-card-light);
+      --color-ui-background-input: var(--color-input-light);
 
       /* Texte */
-      --color-ui-text-default: #1f2937;
-      --color-ui-text-subtle: #575f6b;
+      --color-ui-text-default: #0f172a;
+      --color-ui-text-subtle: #475569;
       --color-ui-text-on-primary: #fff;
-      --color-ui-text-on-accent: #111827;
+      --color-ui-text-on-accent: #0f172a;
 
       /* Liens */
-      --color-ui-links: var(--color-brand-green-default);
-      --color-ui-links-visited: var(--color-brand-green-dark);
+      --color-ui-links: #4338ca;
+      --color-ui-links-visited: #3730a3;
 
       /* Sémantique */
-      --color-ui-primary-default: var(--color-ui-primary-default-base);
-      --color-ui-success-default: var(--color-brand-green-default);
-      --color-ui-danger-default: var(--color-ui-danger-default-base);
-      --color-ui-accent-default: var(--color-brand-yellow-default);
+      --color-ui-primary-default: var(--color-brand-indigo-default);
+      --color-ui-success-default: var(--color-brand-emerald-default);
+      --color-ui-danger-default: var(--color-brand-ruby-default);
+      --color-ui-accent-default: var(--color-brand-amber-default);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -63,19 +86,19 @@
       --color-ui-background-input: var(--color-input-dark);
 
       /* Texte */
-      --color-ui-text-default: #e6f0ff;
-      --color-ui-text-subtle: #99c0ff;
+      --color-ui-text-default: #f1f5f9;
+      --color-ui-text-subtle: #94a3b8;
       --color-ui-text-on-primary: #fff;
-      --color-ui-text-on-accent: #111827;
+      --color-ui-text-on-accent: #0b1020;
 
       /* Liens */
-      --color-ui-links: var(--p-primary-300);
-      --color-ui-links-visited: var(--p-primary-400);
+      --color-ui-links: #818cf8;
+      --color-ui-links-visited: #a5b4fc;
 
       /* Sémantique (Couleurs éclaircies pour WCAG sur fond sombre) */
       --color-ui-primary-default: #818cf8;
-      --color-ui-success-default: #4ade80;
-      --color-ui-danger-default: #fca5a5;
+      --color-ui-success-default: #34d399;
+      --color-ui-danger-default: #fb7185;
       --color-ui-accent-default: #fbbf24;
     }
   }

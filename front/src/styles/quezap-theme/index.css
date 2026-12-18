@@ -6,7 +6,7 @@
 
 html,
 body {
-  @apply font-body bg-surface-100 text-surface-900 dark:bg-surface-900 dark:text-surface-100;
+  @apply font-body bg-surface-50 text-surface-900 dark:bg-surface-950 dark:text-surface-100;
 }
 
 @layer base {
