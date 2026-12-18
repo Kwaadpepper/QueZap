@@ -57,7 +57,12 @@ export class QuestionEditor implements OnInit {
     this.editorStore.selectedQuestion() as QuestionWithAnswersAndResponses & { themeId?: string },
   )
 
+  protected readonly quezapBackgroundPicture = computed(
+    () => this.editorStore.quezap().backgroundPicture,
+  )
+
   protected readonly isUploading = signal(false)
+  protected readonly isUploadingBackground = signal(false)
   protected readonly themes = signal<Theme[]>([])
   protected readonly mobileSettingsOpen = signal(false)
 
@@ -103,7 +108,7 @@ export class QuestionEditor implements OnInit {
     }
 
     this.isUploading.set(true)
-    this.pictureUploadService.upload(file).pipe(
+    this.pictureUploadService.upload(file, 'QUESTION').pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (output) => {
@@ -139,6 +144,52 @@ export class QuestionEditor implements OnInit {
     this.editorStore.updateQuestionAtIdx(this.editorStore.selectionQuestionIdx(), {
       ...q,
       picture: undefined,
+    })
+  }
+
+  protected onBackgroundUpload(event: FileSelectEvent) {
+    const file = event.files[0]
+    if (!file) {
+      return
+    }
+
+    this.isUploadingBackground.set(true)
+    this.pictureUploadService.upload(file, 'BACKGROUND').pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (output) => {
+        this.isUploadingBackground.set(false)
+        if (isSuccess(output)) {
+          const q = this.question()
+          this.editorStore.updateQuestionAtIdx(this.editorStore.selectionQuestionIdx(), {
+            ...q,
+            backgroundPicture: output.result.pictureUrl,
+          })
+        }
+        else {
+          this.messageService?.add({
+            severity: 'error',
+            summary: 'Erreur d’upload',
+            detail: output.error.message || 'Impossible de téléverser le fond de la question',
+          })
+        }
+      },
+      error: () => {
+        this.isUploadingBackground.set(false)
+        this.messageService?.add({
+          severity: 'error',
+          summary: 'Erreur d’upload',
+          detail: 'Une erreur inattendue est survenue lors du téléversement du fond',
+        })
+      },
+    })
+  }
+
+  protected removeBackgroundPicture() {
+    const q = this.question()
+    this.editorStore.updateQuestionAtIdx(this.editorStore.selectionQuestionIdx(), {
+      ...q,
+      backgroundPicture: undefined,
     })
   }
 }

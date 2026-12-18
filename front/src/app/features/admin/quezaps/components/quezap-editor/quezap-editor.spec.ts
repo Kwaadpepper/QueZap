@@ -5,7 +5,8 @@ import { MessageService } from '@openng/optimus-ui/api'
 
 import { of } from 'rxjs'
 
-import { QuezapId } from '@quezap/domain/models'
+import { PictureUploadService } from '@quezap/core/services/picture-upload/picture-upload'
+import { PictureUrl, QuezapId } from '@quezap/domain/models'
 
 import { SESSION_SERVICE } from '../../../sessions/services/session'
 import { QuezapEditorStore } from '../../stores'
@@ -100,5 +101,36 @@ describe('QuezapEditor', () => {
         detail: 'Erreur serveur',
       }),
     )
+  })
+
+  it('should upload and remove quezap background picture with BACKGROUND usage', () => {
+    const store = fixture.debugElement.injector.get(QuezapEditorStore)
+    const uploadService = TestBed.inject(PictureUploadService)
+    const bgUrl = '/quezap-public-images/pictures/questions/quiz-bg.webp' as PictureUrl
+    const mockFile = new File(['bg'], 'bg.png', { type: 'image/png' })
+    const uploadSpy = jest.spyOn(uploadService, 'upload').mockReturnValue(
+      of({
+        kind: 'success' as const,
+        result: {
+          pictureUrl: bgUrl,
+          objectKey: 'pictures/questions/quiz-bg.webp',
+          expiresAt: '2026-11-02T12:00:00Z',
+        },
+      }),
+    )
+
+    component['onBackgroundUpload']({ files: [mockFile], originalEvent: new Event('change') })
+    fixture.detectChanges()
+
+    expect(uploadSpy).toHaveBeenCalledWith(mockFile, 'BACKGROUND')
+    expect(store.quezap().backgroundPicture).toBe(bgUrl)
+    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Fond du QueZap"]')
+    expect(img?.getAttribute('src')).toBe(bgUrl)
+
+    component['removeBackgroundPicture']()
+    fixture.detectChanges()
+
+    expect(store.quezap().backgroundPicture).toBeUndefined()
+    expect(fixture.nativeElement.querySelector('img[alt="Fond du QueZap"]')).toBeNull()
   })
 })

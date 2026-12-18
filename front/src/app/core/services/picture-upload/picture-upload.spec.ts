@@ -31,9 +31,10 @@ describe('PictureUploadService', () => {
       error: undefined,
     }
 
-    jest.spyOn(sdk, 'upload').mockReturnValue(of(mockResponse) as never)
+    const spy = jest.spyOn(sdk, 'upload').mockReturnValue(of(mockResponse) as never)
 
     service.upload(file).subscribe((output) => {
+      expect(spy).toHaveBeenCalledWith({ body: { file }, query: { usage: 'QUESTION' } })
       expect(isSuccess(output)).toBe(true)
       if (isSuccess(output)) {
         expect(output.result.pictureUrl).toBe(
@@ -41,6 +42,26 @@ describe('PictureUploadService', () => {
         )
         expect(output.result.objectKey).toBe('pictures/questions/uuid.png')
       }
+      done()
+    })
+  })
+
+  it('should forward explicit usage query parameter to sdk', (done) => {
+    const file = new File(['fake-bg'], 'bg.png', { type: 'image/png' })
+    const mockResponse = {
+      data: {
+        pictureUrl: '/quezap-public-images/pictures/questions/bg.webp',
+        objectKey: 'pictures/questions/bg.webp',
+        expiresAt: '2026-11-02T12:00:00Z',
+      },
+      error: undefined,
+    }
+
+    const spy = jest.spyOn(sdk, 'upload').mockReturnValue(of(mockResponse) as never)
+
+    service.upload(file, 'BACKGROUND').subscribe((output) => {
+      expect(spy).toHaveBeenCalledWith({ body: { file }, query: { usage: 'BACKGROUND' } })
+      expect(isSuccess(output)).toBe(true)
       done()
     })
   })

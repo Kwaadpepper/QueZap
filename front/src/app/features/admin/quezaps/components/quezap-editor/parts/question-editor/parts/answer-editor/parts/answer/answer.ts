@@ -98,7 +98,7 @@ export class AnswerComponent {
     }
 
     this.isUploading.set(true)
-    this.pictureUploadService.upload(file).pipe(
+    this.pictureUploadService.upload(file, 'ANSWER').pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (output) => {

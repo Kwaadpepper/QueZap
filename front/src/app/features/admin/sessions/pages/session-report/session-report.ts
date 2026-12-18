@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router'
 
 import { MessageService } from '@openng/optimus-ui/api'
 import { Button } from '@openng/optimus-ui/button'
+import { Image } from '@openng/optimus-ui/image'
 import { Message } from '@openng/optimus-ui/message'
 import { TableModule } from '@openng/optimus-ui/table'
 
@@ -24,6 +25,7 @@ import { SESSION_SERVICE } from '../../services/session'
     DatePipe,
     RouterLink,
     Button,
+    Image,
     Message,
     TableModule,
     Spinner,

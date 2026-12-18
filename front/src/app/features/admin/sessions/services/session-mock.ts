@@ -16,7 +16,7 @@ import { ServiceError } from '@quezap/core/errors'
 import { PageOf, Pagination, ServiceOutput, toPageBasedPagination } from '@quezap/core/types'
 import { Session } from '@quezap/domain/models'
 
-import { SessionService } from './session'
+import { CreateSessionOptions, SessionService } from './session'
 import { MOCK_SESSIONS } from './session.mock'
 
 @Injectable()
@@ -82,7 +82,11 @@ export class SessionMockService implements SessionService {
     })
   }
 
-  createSession(_quezapId: string, _name: string): ServiceOutput<SessionCreatedDto> {
+  createSession(
+    _quezapId: string,
+    _name: string,
+    _options?: CreateSessionOptions,
+  ): ServiceOutput<SessionCreatedDto> {
     return of({
       kind: 'success' as const,
       result: {

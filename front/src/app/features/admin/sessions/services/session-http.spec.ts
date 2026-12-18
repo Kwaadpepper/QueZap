@@ -70,6 +70,30 @@ describe('SessionHttpService', () => {
     }
   })
 
+  it('should forward progressionMode and explanationDurationSeconds when creating session', async () => {
+    const spy = jest.spyOn(sdk, 'create1').mockResolvedValueOnce({
+      data: { id: 'sess-auto', number: 43, code: 'QZ0043' },
+      error: undefined,
+    } as never)
+
+    const result = await firstValueFrom(
+      service.createSession('quiz-1', 'Session Auto', {
+        progressionMode: 'AUTOMATIC',
+        explanationDurationSeconds: 20,
+      }),
+    )
+
+    expect(spy).toHaveBeenCalledWith({
+      body: {
+        quezapId: 'quiz-1',
+        name: 'Session Auto',
+        progressionMode: 'AUTOMATIC',
+        explanationDurationSeconds: 20,
+      },
+    })
+    expect(isSuccess(result)).toBe(true)
+  })
+
   it('should export CSV as Blob via sdk exportCsv', async () => {
     const csvBlob = new Blob(['rank,name,score\n1,Alice,1000\n'], { type: 'text/csv' })
     const spy = jest.spyOn(sdk, 'exportCsv').mockResolvedValueOnce({

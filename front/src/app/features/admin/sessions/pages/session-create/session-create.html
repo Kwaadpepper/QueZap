@@ -36,6 +36,34 @@
       />
     </div>
 
+    <div class="flex flex-col gap-2">
+      <label for="progressionMode" class="font-semibold">Mode de progression</label>
+      <p-select
+        inputId="progressionMode"
+        optionLabel="label"
+        optionValue="value"
+        name="progressionMode"
+        [options]="progressionModeOptions"
+        [ngModel]="progressionMode()"
+        (ngModelChange)="updateProgressionMode($event)"
+      />
+    </div>
+
+    @if (progressionMode() === 'AUTOMATIC') {
+      <div class="flex flex-col gap-2">
+        <label for="explanationDuration" class="font-semibold">Durée d'explication</label>
+        <p-select
+          inputId="explanationDuration"
+          optionLabel="label"
+          optionValue="value"
+          name="explanationDuration"
+          [options]="explanationDurationOptions"
+          [ngModel]="explanationDurationSeconds()"
+          (ngModelChange)="updateExplanationDuration($event)"
+        />
+      </div>
+    }
+
     <div class="flex flex-wrap justify-end gap-3 mt-4">
       <p-button label="Annuler" type="button" severity="secondary" routerLink="/admin/sessions"></p-button>
       <p-button

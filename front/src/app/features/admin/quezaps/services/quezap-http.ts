@@ -128,6 +128,9 @@ export class QuezapHttpService implements QuezapService {
             title: data.title ?? '',
             description: data.description || '',
             isPublic: data.isPublic ?? true,
+            ...(data.backgroundPictureUrl
+              ? { backgroundPicture: data.backgroundPictureUrl as PictureUrl }
+              : {}),
             questionWithAnswersAndResponses: slides.map((s) => {
               const rawType = s.question?.type
               const type = rawType?.toUpperCase() === 'AFFIRMATION'
@@ -163,6 +166,9 @@ export class QuezapHttpService implements QuezapService {
                 value: s.question?.label ?? '',
                 type,
                 ...(s.question?.pictureUrl ? { picture: s.question.pictureUrl as PictureUrl } : {}),
+                ...(s.question?.backgroundPictureUrl
+                  ? { backgroundPicture: s.question.backgroundPictureUrl as PictureUrl }
+                  : {}),
                 ...(s.question?.theme?.id ? { themeId: s.question.theme.id } : {}),
                 limit: { seconds: s.timer ?? 30 },
                 answers,
@@ -195,6 +201,9 @@ export class QuezapHttpService implements QuezapService {
         title: quezap.title,
         description: quezap.description || '',
         isPublic,
+        ...(quezap.backgroundPicture
+          ? { backgroundPictureFilename: quezap.backgroundPicture }
+          : {}),
         slides,
       }
 
@@ -233,6 +242,9 @@ export class QuezapHttpService implements QuezapService {
       title: quezap.title,
       description: quezap.description || '',
       isPublic,
+      ...(quezap.backgroundPicture
+        ? { backgroundPictureFilename: quezap.backgroundPicture }
+        : {}),
       slides,
       questions: slides,
     }
@@ -281,6 +293,7 @@ export class QuezapHttpService implements QuezapService {
         label: q.value,
         type: q.type || 'QUIZZ',
         ...(q.picture ? { pictureFilename: q.picture } : {}),
+        ...(q.backgroundPicture ? { backgroundPictureFilename: q.backgroundPicture } : {}),
         ...(q.themeId ? { themeId: q.themeId } : {}),
         answers,
       }

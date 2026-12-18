@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing'
 import { of } from 'rxjs'
 
 import { ValidationError } from '@quezap/core/errors'
-import { QuezapId } from '@quezap/domain/models'
+import { PictureUrl, QuezapId } from '@quezap/domain/models'
 
 import { QUEZAP_SERVICE, QuezapService } from '../services'
 
@@ -206,5 +206,22 @@ describe('QuezapEditorStore', () => {
       answers: [{ value: 'Madrid', isCorrect: true }],
     })
     expect(store.hasInvalidAnswers()).toBe(false)
+  })
+
+  it('should update and clear quezap backgroundPicture and mark store dirty', () => {
+    store.setQuezap({
+      title: 'Quiz fond',
+      description: '',
+      questionWithAnswersAndResponses: store.questions(),
+    })
+    expect(store.isDirty()).toBe(false)
+
+    const bgUrl = '/quezap-public-images/pictures/questions/bg.webp' as PictureUrl
+    store.updateBackgroundPicture(bgUrl)
+    expect(store.quezap().backgroundPicture).toBe(bgUrl)
+    expect(store.isDirty()).toBe(true)
+
+    store.updateBackgroundPicture(undefined)
+    expect(store.quezap().backgroundPicture).toBeUndefined()
   })
 })

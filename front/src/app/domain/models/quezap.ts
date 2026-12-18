@@ -1,7 +1,7 @@
 import { UUID } from '../types'
 
 import { UserId } from './authenticated-user'
-import { Question, QuestionWithAnswersAndResponses } from './questions'
+import { PictureUrl, Question, QuestionWithAnswersAndResponses } from './questions'
 import { Theme } from './theme'
 
 export type QuezapId = UUID & {
@@ -12,6 +12,7 @@ export interface Quezap {
   readonly id: QuezapId
   readonly title: string
   readonly description: string
+  readonly backgroundPicture?: PictureUrl
   readonly authorId?: UserId
   readonly totalQuestions?: number
 }

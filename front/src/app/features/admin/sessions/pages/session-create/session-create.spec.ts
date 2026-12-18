@@ -80,7 +80,10 @@ describe('SessionCreate', () => {
     await savePromise
 
     expect(component.sessionForm().submitting()).toBe(false)
-    expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance 1')
+    expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance 1', {
+      progressionMode: 'MANUAL',
+      explanationDurationSeconds: 15,
+    })
     expect(navigateSpy).toHaveBeenCalledWith(['/admin/sessions', 'sess-42', 'present'])
   })
 
@@ -98,6 +101,31 @@ describe('SessionCreate', () => {
       severity: 'error',
       summary: 'Erreur',
       detail: 'Quiz introuvable',
+    })
+  })
+
+  it('should display explanation duration when AUTOMATIC mode is selected and forward options', async () => {
+    expect(fixture.nativeElement.querySelector('#explanationDuration')).toBeNull()
+
+    component.updateProgressionMode('AUTOMATIC')
+    component.updateExplanationDuration(20)
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.textContent).toContain('Durée d\'explication')
+
+    mockSessionService.createSession.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: { id: 'sess-auto', code: 'QZ9999' } }),
+    )
+    jest.spyOn(router, 'navigate').mockResolvedValue(true)
+
+    component.model.set({ name: 'Séance Auto', quezapId: 'quiz-1' })
+    fixture.detectChanges()
+
+    await component.onSave(false)
+
+    expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance Auto', {
+      progressionMode: 'AUTOMATIC',
+      explanationDurationSeconds: 20,
     })
   })
 })

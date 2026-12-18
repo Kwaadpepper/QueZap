@@ -4,7 +4,7 @@ import { of } from 'rxjs'
 
 import * as sdk from '@quezap/core/api-client/sdk.gen'
 import { isSuccess } from '@quezap/core/types'
-import { QuestionId, QuestionType, QuezapId } from '@quezap/domain/models'
+import { PictureUrl, QuestionId, QuestionType, QuezapId } from '@quezap/domain/models'
 
 import { QuezapHttpService } from './quezap-http'
 
@@ -147,6 +147,63 @@ describe('QuezapHttpService', () => {
       const callArg = listSpy.mock.calls[0][0]
       expect(callArg.query.paginationDto).toEqual({ page: 1, perPage: 50 })
       done()
+    })
+  })
+
+  it('should map backgroundPictureUrl on quezap and question in find() and persistQuezap()', (done) => {
+    const quezapBg = '/quezap-public-images/pictures/questions/qbg.webp' as PictureUrl
+    const questionBg = '/quezap-public-images/pictures/questions/sbg.webp' as PictureUrl
+
+    jest.spyOn(sdk, 'getById').mockReturnValue(
+      of({
+        data: {
+          id: 'q2',
+          title: 'Quiz Fonds',
+          description: '',
+          isPublic: true,
+          backgroundPictureUrl: quezapBg,
+          slides: [
+            {
+              order: 1,
+              timer: 30,
+              points: 1000,
+              question: {
+                id: 'qu2',
+                type: 'QUIZZ',
+                label: 'Question 1',
+                backgroundPictureUrl: questionBg,
+                answers: [{ id: 'a1', label: 'A', isCorrect: true }],
+              },
+            },
+          ],
+        },
+        error: undefined,
+      }) as never,
+    )
+
+    const updateSpy = jest.spyOn(sdk, 'update').mockReturnValue(
+      of({ data: undefined, error: undefined }) as never,
+    )
+
+    service.find('q2' as QuezapId).subscribe((findOutput) => {
+      expect(isSuccess(findOutput)).toBe(true)
+      if (!isSuccess(findOutput)) return
+      expect(findOutput.result.backgroundPicture).toBe(quezapBg)
+      expect(findOutput.result.questionWithAnswersAndResponses[0].backgroundPicture).toBe(questionBg)
+
+      service.persistQuezap(findOutput.result).subscribe((saveOutput) => {
+        expect(isSuccess(saveOutput)).toBe(true)
+        const expectedQuestion = expect.objectContaining({ backgroundPictureFilename: questionBg })
+        expect(updateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: expect.objectContaining({
+              backgroundPictureFilename: quezapBg,
+              slides: [expect.objectContaining({ question: expectedQuestion })],
+            }),
+          }),
+        )
+        done()
+      })
     })
   })
 })

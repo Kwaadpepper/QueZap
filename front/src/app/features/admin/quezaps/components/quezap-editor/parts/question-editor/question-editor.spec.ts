@@ -61,7 +61,7 @@ describe('QuestionEditor', () => {
     const mockFile = new File(['image-bytes'], 'quiz.png', { type: 'image/png' })
     const uploadedUrl = '/quezap-public-images/pictures/questions/uploaded.png' as PictureUrl
 
-    jest.spyOn(uploadService, 'upload').mockReturnValue(
+    const uploadSpy = jest.spyOn(uploadService, 'upload').mockReturnValue(
       of({
         kind: 'success' as const,
         result: {
@@ -75,6 +75,7 @@ describe('QuestionEditor', () => {
     component['onUpload']({ files: [mockFile], originalEvent: new Event('change') })
     fixture.detectChanges()
 
+    expect(uploadSpy).toHaveBeenCalledWith(mockFile, 'QUESTION')
     expect(store.selectedQuestion().picture).toBe(uploadedUrl)
   })
 
@@ -114,5 +115,37 @@ describe('QuestionEditor', () => {
     const panelText = fixture.nativeElement.querySelector('quizz-panel-question-actions')?.textContent ?? ''
     expect(panelText).toContain('Monter')
     expect(panelText).toContain('Descendre')
+  })
+
+  it('should show inherited background mention and allow uploading/removing question background', () => {
+    expect(fixture.nativeElement.textContent).toContain('Hérite du fond du QueZap')
+
+    const uploadService = TestBed.inject(PictureUploadService)
+    const bgUrl = '/quezap-public-images/pictures/questions/q-bg.webp' as PictureUrl
+    const mockFile = new File(['bg'], 'q-bg.png', { type: 'image/png' })
+    const uploadSpy = jest.spyOn(uploadService, 'upload').mockReturnValue(
+      of({
+        kind: 'success' as const,
+        result: {
+          pictureUrl: bgUrl,
+          objectKey: 'pictures/questions/q-bg.webp',
+          expiresAt: '2026-11-02T12:00:00Z',
+        },
+      }),
+    )
+
+    component['onBackgroundUpload']({ files: [mockFile], originalEvent: new Event('change') })
+    fixture.detectChanges()
+
+    expect(uploadSpy).toHaveBeenCalledWith(mockFile, 'BACKGROUND')
+    expect(store.selectedQuestion().backgroundPicture).toBe(bgUrl)
+    const img: HTMLImageElement | null = fixture.nativeElement.querySelector('img[alt="Fond de la question"]')
+    expect(img?.getAttribute('src')).toBe(bgUrl)
+
+    component['removeBackgroundPicture']()
+    fixture.detectChanges()
+
+    expect(store.selectedQuestion().backgroundPicture).toBeUndefined()
+    expect(fixture.nativeElement.textContent).toContain('Hérite du fond du QueZap')
   })
 })

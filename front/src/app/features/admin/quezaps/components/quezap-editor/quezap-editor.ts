@@ -14,9 +14,12 @@ import { Router } from '@angular/router'
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api'
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog'
+import { FileSelectEvent, FileUploadModule } from '@openng/optimus-ui/fileupload'
 import { MenuModule } from '@openng/optimus-ui/menu'
 
 import { ValidationError } from '@quezap/core/errors'
+import { PictureUploadService } from '@quezap/core/services/picture-upload/picture-upload'
+import { isSuccess } from '@quezap/core/types'
 import { QuestionType, QuestionTypeFrom, QuezapId, QuezapWithQuestionsAndAnswers } from '@quezap/domain/models'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 
@@ -39,6 +42,7 @@ export type QuezapEditorInput
     TitleEditor,
     ButtonModule,
     ConfirmDialogModule,
+    FileUploadModule,
     MenuModule,
     IconFacade,
   ],
@@ -56,6 +60,7 @@ export class QuezapEditor {
   private readonly message = inject(MessageService)
   private readonly router = inject(Router)
   private readonly sessionService = inject(SESSION_SERVICE)
+  private readonly pictureUploadService = inject(PictureUploadService)
   private readonly destroyRef = inject(DestroyRef)
 
   readonly quezap = input<QuezapEditorInput>()
@@ -73,6 +78,8 @@ export class QuezapEditor {
 
   protected readonly savedQuezapId = computed(() => this.editorStore.quezap().id)
   protected readonly isPublic = computed(() => this.editorStore.quezap().isPublic ?? true)
+  protected readonly backgroundPicture = computed(() => this.editorStore.quezap().backgroundPicture)
+  protected readonly isUploadingBackground = signal(false)
   protected readonly persisting = computed(() => this.editorStore.persisting())
   protected readonly isDirty = computed(() => this.editorStore.isDirty())
   protected readonly hasInvalidAnswers = computed(() => this.editorStore.hasInvalidAnswers())
@@ -126,6 +133,44 @@ export class QuezapEditor {
 
   protected onToggleVisibility() {
     this.editorStore.updateVisibility(!this.isPublic())
+  }
+
+  protected onBackgroundUpload(event: FileSelectEvent) {
+    const file = event.files[0]
+    if (!file) {
+      return
+    }
+
+    this.isUploadingBackground.set(true)
+    this.pictureUploadService.upload(file, 'BACKGROUND').pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (output) => {
+        this.isUploadingBackground.set(false)
+        if (isSuccess(output)) {
+          this.editorStore.updateBackgroundPicture(output.result.pictureUrl)
+        }
+        else {
+          this.message.add({
+            severity: 'error',
+            summary: 'Erreur d’upload',
+            detail: output.error.message || 'Impossible de téléverser le fond du QueZap',
+          })
+        }
+      },
+      error: () => {
+        this.isUploadingBackground.set(false)
+        this.message.add({
+          severity: 'error',
+          summary: 'Erreur d’upload',
+          detail: 'Une erreur inattendue est survenue lors du téléversement du fond',
+        })
+      },
+    })
+  }
+
+  protected removeBackgroundPicture() {
+    this.editorStore.updateBackgroundPicture(undefined)
   }
 
   protected onSaveQuezap() {

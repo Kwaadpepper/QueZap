@@ -32,7 +32,7 @@ import { ForbidenError, NotFoundError, ServiceError, UnauthorizedError } from '@
 import { PageOf, Pagination, ServiceOutput, toPageBasedPagination } from '@quezap/core/types'
 import { Session, SessionCode, SessionId } from '@quezap/domain/models'
 
-import { SessionService } from './session'
+import { CreateSessionOptions, SessionService } from './session'
 
 @Injectable({ providedIn: 'root' })
 export class SessionHttpService implements SessionService {
@@ -121,9 +121,22 @@ export class SessionHttpService implements SessionService {
     )
   }
 
-  createSession(quezapId: string, name: string): ServiceOutput<SessionCreatedDto> {
+  createSession(
+    quezapId: string,
+    name: string,
+    options?: CreateSessionOptions,
+  ): ServiceOutput<SessionCreatedDto> {
     return from(
-      create1({ body: { quezapId, name } }),
+      create1({
+        body: {
+          quezapId,
+          name,
+          ...(options?.progressionMode ? { progressionMode: options.progressionMode } : {}),
+          ...(options?.explanationDurationSeconds !== undefined
+            ? { explanationDurationSeconds: options.explanationDurationSeconds }
+            : {}),
+        },
+      }),
     ).pipe(
       map(({ data, error }) => {
         if (error || !data) {

@@ -18,7 +18,7 @@ import {
 import { ValidationError } from '@quezap/core/errors'
 import { isFailure } from '@quezap/core/types'
 import {
-  emptyRawQuezap, QuestionId, QuestionType, QuestionTypeFrom,
+  emptyRawQuezap, PictureUrl, QuestionId, QuestionType, QuestionTypeFrom,
   QuezapId,
   QuezapWithQuestionsAndAnswers,
 } from '@quezap/domain/models'
@@ -111,6 +111,16 @@ export const QuezapEditorStore = signalStore(
       }
       patchState(store, state => ({
         quezap: { ...state.quezap, isPublic },
+        isDirty: true,
+      }))
+    },
+
+    updateBackgroundPicture(backgroundPicture: PictureUrl | undefined) {
+      if (store.quezap().backgroundPicture === backgroundPicture) {
+        return
+      }
+      patchState(store, state => ({
+        quezap: { ...state.quezap, backgroundPicture },
         isDirty: true,
       }))
     },

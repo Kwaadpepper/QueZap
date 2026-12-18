@@ -11,6 +11,8 @@ import { PictureUrl } from '@quezap/domain/models'
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
+export type PictureUploadUsage = 'QUESTION' | 'ANSWER' | 'BACKGROUND'
+
 export interface UploadedPicture {
   pictureUrl: PictureUrl
   objectKey: string
@@ -57,7 +59,10 @@ function mapUploadHttpError(status: number | undefined, error: unknown): string 
 
 @Injectable({ providedIn: 'root' })
 export class PictureUploadService {
-  upload(file: File): ServiceOutput<UploadedPicture, ValidationError> {
+  upload(
+    file: File,
+    usage: PictureUploadUsage = 'QUESTION',
+  ): ServiceOutput<UploadedPicture, ValidationError> {
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
       return of({
         kind: 'failure' as const,
@@ -73,7 +78,7 @@ export class PictureUploadService {
     }
 
     return from(
-      upload({ body: { file } }),
+      upload({ body: { file }, query: { usage } }),
     ).pipe(
       map((result) => {
         const { data, error } = result

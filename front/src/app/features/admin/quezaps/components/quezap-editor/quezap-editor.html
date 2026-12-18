@@ -16,6 +16,45 @@
 
     <!-- Editorial buttons -->
     <menu class="m-0 flex shrink-0 items-center gap-1.5 p-0 sm:gap-2">
+      <!-- QueZap Background Selector -->
+      <div class="hidden items-center gap-1.5 md:flex">
+        @if (isUploadingBackground()) {
+          <span class="inline-flex items-center gap-1.5 rounded-lg border border-surface-300 bg-surface-100 px-2.5 py-1.5 text-xs font-medium text-surface-600 dark:border-surface-600 dark:bg-surface-700 dark:text-surface-200">
+            <i class="pi pi-spin pi-spinner text-xs"></i>
+            <span>Fond…</span>
+          </span>
+        } @else if (backgroundPicture()) {
+          <div class="flex items-center gap-1 rounded-lg border border-surface-300 bg-surface-100 p-0.5 pr-1 dark:border-surface-600 dark:bg-surface-700">
+            <img
+              alt="Fond du QueZap"
+              class="h-8 w-12 rounded-md object-cover"
+              [src]="backgroundPicture()"
+            />
+            <button
+              type="button"
+              class="flex size-7 cursor-pointer items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-500/10 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+              title="Supprimer le fond du QueZap"
+              aria-label="Supprimer le fond du QueZap"
+              (click)="removeBackgroundPicture()"
+            >
+              <i class="pi pi-times text-xs"></i>
+            </button>
+          </div>
+        } @else {
+          <p-fileupload
+            mode="basic"
+            chooseLabel="Fond"
+            chooseIcon="pi pi-image"
+            chooseStyleClass="p-button-outlined p-button-secondary p-button-sm"
+            accept="image/jpeg,image/png,image/webp"
+            [maxFileSize]="5242880"
+            [auto]="true"
+            [customUpload]="true"
+            (onSelect)="onBackgroundUpload($event)"
+          />
+        }
+      </div>
+
       <p-button
         class="hidden sm:inline-flex"
         size="small"

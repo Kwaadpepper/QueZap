@@ -106,6 +106,7 @@ export interface Question {
   readonly id: QuestionId
   readonly value: string
   readonly picture?: PictureUrl
+  readonly backgroundPicture?: PictureUrl
   readonly type: QuestionType
   readonly limit?: Timer
 }

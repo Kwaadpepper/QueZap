@@ -95,6 +95,74 @@
 
         <quizz-limit-selector class="block" />
         <quizz-points-selector class="block" />
+
+        <!-- Question-specific Background Selector -->
+        <div class="flex flex-col gap-2 sm:col-span-2 xl:col-span-1">
+          <span class="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+            Fond de la question
+          </span>
+
+          @if (isUploadingBackground()) {
+            <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100/80 p-3 dark:border-slate-700 dark:bg-slate-800/80">
+              <i class="pi pi-spin pi-spinner text-indigo-500"></i>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Téléversement…</span>
+            </div>
+          } @else if (question().backgroundPicture) {
+            <div class="flex flex-col gap-2">
+              <div class="relative overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
+                <img
+                  alt="Fond de la question"
+                  class="h-20 w-full object-cover"
+                  [src]="question().backgroundPicture"
+                />
+                <button
+                  type="button"
+                  class="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-md hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+                  title="Réinitialiser le fond de la question"
+                  aria-label="Supprimer le fond de la question"
+                  (click)="removeBackgroundPicture()"
+                >
+                  <i class="pi pi-times text-xs"></i>
+                </button>
+              </div>
+              <p-fileupload
+                mode="basic"
+                chooseLabel="Remplacer le fond"
+                chooseIcon="pi pi-image"
+                chooseStyleClass="w-full p-button-outlined p-button-secondary p-button-sm"
+                accept="image/jpeg,image/png,image/webp"
+                [maxFileSize]="5242880"
+                [auto]="true"
+                [customUpload]="true"
+                (onSelect)="onBackgroundUpload($event)"
+              />
+            </div>
+          } @else {
+            <div class="flex flex-col gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-800/50">
+              @if (quezapBackgroundPicture()) {
+                <img
+                  alt="Fond hérité du QueZap"
+                  class="h-14 w-full rounded-lg object-cover opacity-75"
+                  [src]="quezapBackgroundPicture()"
+                />
+              }
+              <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+                Hérite du fond du QueZap
+              </p>
+              <p-fileupload
+                mode="basic"
+                chooseLabel="Personnaliser le fond"
+                chooseIcon="pi pi-image"
+                chooseStyleClass="w-full p-button-outlined p-button-secondary p-button-sm"
+                accept="image/jpeg,image/png,image/webp"
+                [maxFileSize]="5242880"
+                [auto]="true"
+                [customUpload]="true"
+                (onSelect)="onBackgroundUpload($event)"
+              />
+            </div>
+          }
+        </div>
       </div>
 
       <p-divider class="my-1!" />

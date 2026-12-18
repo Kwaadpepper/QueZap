@@ -13,6 +13,13 @@ import {
 import { PageOf, Pagination, ServiceOutput } from '@quezap/core/types'
 import { Session } from '@quezap/domain/models'
 
+export type SessionProgressionMode = 'MANUAL' | 'AUTOMATIC'
+
+export interface CreateSessionOptions {
+  progressionMode?: SessionProgressionMode
+  explanationDurationSeconds?: number
+}
+
 export interface ScoreResponse {
   name: string
   score: number
@@ -22,7 +29,11 @@ export interface ScoreResponse {
 export interface SessionService {
   getSessionPage(page: Pagination): ServiceOutput<PageOf<Session>>
   getSession(id: string): ServiceOutput<SessionDetailDto>
-  createSession(quezapId: string, name: string): ServiceOutput<SessionCreatedDto>
+  createSession(
+    quezapId: string,
+    name: string,
+    options?: CreateSessionOptions,
+  ): ServiceOutput<SessionCreatedDto>
   createEventsTicket(id: string): ServiceOutput<SseTicketResponseDto>
   startSession(id: string): ServiceOutput<void>
   nextQuestion(id: string): ServiceOutput<void>

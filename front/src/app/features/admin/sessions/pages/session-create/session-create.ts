@@ -17,7 +17,7 @@ import { QuezapWithTheme } from '@quezap/domain/models'
 import { FieldError } from '@quezap/shared/directives/field-error'
 
 import { QUEZAP_SERVICE } from '../../../quezaps/services/quezap'
-import { SESSION_SERVICE } from '../../services/session'
+import { SESSION_SERVICE, SessionProgressionMode } from '../../services/session'
 import { SessionPageStore } from '../../stores'
 
 @Component({
@@ -45,6 +45,21 @@ export class SessionCreate {
   })
 
   readonly model = signal({ name: '', quezapId: '' })
+  readonly progressionMode = signal<SessionProgressionMode>('MANUAL')
+  readonly explanationDurationSeconds = signal<number>(15)
+
+  readonly progressionModeOptions: { label: string, value: SessionProgressionMode }[] = [
+    { label: 'Manuel', value: 'MANUAL' },
+    { label: 'Automatique', value: 'AUTOMATIC' },
+  ]
+
+  readonly explanationDurationOptions: { label: string, value: number }[] = [
+    { label: '5 secondes', value: 5 },
+    { label: '10 secondes', value: 10 },
+    { label: '15 secondes', value: 15 },
+    { label: '20 secondes', value: 20 },
+    { label: '30 secondes', value: 30 },
+  ]
 
   readonly sessionForm = form(this.model, (path) => {
     validateStandardSchema(path, zod.object({
@@ -70,6 +85,14 @@ export class SessionCreate {
     this.sessionForm.quezapId().markAsDirty()
   }
 
+  updateProgressionMode(mode: SessionProgressionMode) {
+    this.progressionMode.set(mode)
+  }
+
+  updateExplanationDuration(seconds: number) {
+    this.explanationDurationSeconds.set(seconds)
+  }
+
   onSave(presentAfterCreate = false): Promise<boolean> {
     if (!this.sessionForm().valid()) {
       this.sessionForm().markAsTouched()
@@ -82,7 +105,10 @@ export class SessionCreate {
       try {
         const res = await firstValueFrom(
           this.sessionService
-            .createSession(f.quezapId().value(), f.name().value())
+            .createSession(f.quezapId().value(), f.name().value(), {
+              progressionMode: this.progressionMode(),
+              explanationDurationSeconds: this.explanationDurationSeconds(),
+            })
             .pipe(takeUntilDestroyed(this.destroyRef)),
           { defaultValue: undefined },
         )

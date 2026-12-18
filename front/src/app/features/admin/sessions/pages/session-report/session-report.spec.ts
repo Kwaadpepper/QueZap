@@ -155,4 +155,29 @@ describe('SessionReport', () => {
     expect(component['getSuccessBadgeSeverity'](55)).toBe('warn')
     expect(component['getSuccessBadgeSeverity'](25)).toBe('danger')
   })
+
+  it('should render question illustration with preview when pictureUrl is present', () => {
+    expect(fixture.nativeElement.querySelector('p-image')).toBeNull()
+
+    const reportWithImage: SessionReportDto = {
+      ...mockReport,
+      questions: [
+        {
+          ...mockReport.questions![0],
+          pictureUrl: '/quezap-public-images/pictures/questions/light.webp',
+        },
+      ],
+    }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: reportWithImage }),
+    )
+
+    component['fetchReport'](sessionId)
+    fixture.detectChanges()
+
+    const pImage: HTMLElement | null = fixture.nativeElement.querySelector('p-image')
+    expect(pImage).toBeTruthy()
+    const img: HTMLImageElement | null = pImage?.querySelector('img') ?? null
+    expect(img?.getAttribute('src')).toBe('/quezap-public-images/pictures/questions/light.webp')
+  })
 })
