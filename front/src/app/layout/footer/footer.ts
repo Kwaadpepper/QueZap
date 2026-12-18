@@ -16,10 +16,17 @@ import { Config } from '@quezap/core/services/config/config'
 export class Footer {
   private readonly config = inject(Config)
   protected readonly footer = computed(() => {
+    const config = this.config.appConfig.value()
+    const authorName = config.authorName.trim()
+    const contactLabel = !authorName || authorName === 'Author User'
+      ? 'Contact'
+      : `Contact (${authorName})`
+
     return {
-      appName: this.config.appConfig.value().appName,
-      authorName: this.config.appConfig.value().authorName,
-      authorEmail: this.config.appConfig.value().authorEmail,
+      appName: config.appName,
+      authorName,
+      authorEmail: config.authorEmail,
+      contactLabel,
     }
   })
 }

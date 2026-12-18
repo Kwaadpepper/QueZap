@@ -47,11 +47,11 @@
         >
           Mot de passe
         </label>
-        <div class="relative flex items-center">
+        <div class="grid w-full grid-cols-1">
           <input
             pInputText
             id="register-password"
-            class="w-full pr-11"
+            class="col-start-1 row-start-1 box-border w-full pr-11"
             autocomplete="new-password"
             aria-describedby="register-password-rules"
             quizzFieldError
@@ -61,7 +61,7 @@
           />
           <button
             type="button"
-            class="absolute right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            class="z-10 col-start-1 row-start-1 mr-1.5 flex h-9 w-9 cursor-pointer items-center justify-center self-center justify-self-end rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
             [attr.aria-pressed]="showPassword()"
             (click)="togglePasswordVisibility()"
@@ -86,11 +86,11 @@
         >
           Confirmation du mot de passe
         </label>
-        <div class="relative flex items-center">
+        <div class="grid w-full grid-cols-1">
           <input
             pInputText
             id="register-password-confirmation"
-            class="w-full pr-11"
+            class="col-start-1 row-start-1 box-border w-full pr-11"
             autocomplete="new-password"
             quizzFieldError
             [type]="showPasswordConfirmation() ? 'text' : 'password'"
@@ -99,7 +99,7 @@
           />
           <button
             type="button"
-            class="absolute right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            class="z-10 col-start-1 row-start-1 mr-1.5 flex h-9 w-9 cursor-pointer items-center justify-center self-center justify-self-end rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             [attr.aria-label]="
               showPasswordConfirmation()
                 ? 'Masquer la confirmation du mot de passe'

@@ -42,6 +42,7 @@ export class Lobby {
   private readonly sessionObserver = inject(SESSION_OBSERVER_SERVICE)
 
   protected readonly isDebug = computed(() => this.config.debug())
+  protected readonly isMockMode = computed(() => this.config.appConfig.value().useMockData)
   protected readonly showQrModal = signal<boolean>(false)
 
   protected readonly sessionCode = computed<string>(() => this.sessionStore.session()?.code ?? '')
@@ -76,6 +77,15 @@ export class Lobby {
   }
 
   constructor() {
+    let wasReady = false
+    effect(() => {
+      const ready = this.readyTonJoinQuizz()
+      if (ready && !wasReady) {
+        this.scrollToTop()
+      }
+      wasReady = ready
+    })
+
     effect(() => {
       const session = this.sessionStore.session()
       if (session && (session.endedAt != null || session.status === 'ENDED')) {
@@ -110,6 +120,18 @@ export class Lobby {
 
     this.sessionObserver.mockSessionStart(this.sessionStore.session()!.code)
     this.sessionObserver.mockWaitingQuestion(this.sessionStore.session()!.code)
+  }
+
+  private scrollToTop(): void {
+    if (typeof document !== 'undefined') {
+      const root = document.querySelector('quizz-root')
+      if (root && typeof root.scrollTo === 'function') {
+        root.scrollTo({ top: 0 })
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0)
+    }
   }
 
   private navigateToQuizz() {

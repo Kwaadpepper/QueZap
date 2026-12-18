@@ -3,6 +3,8 @@ import { Router } from '@angular/router'
 
 import { patchState, signalState } from '@ngrx/signals'
 
+import { Config, Environment } from '@quezap/core/services/config/config'
+
 import { ActiveSessionStore } from '../../stores'
 
 import { Lobby } from './lobby'
@@ -92,5 +94,35 @@ describe('Lobby', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     fixture.detectChanges()
     expect(fixture.nativeElement.querySelector('div[role="dialog"]')).toBeNull()
+  })
+
+  it('should hide debug play button unless both debug and useMockData are true', () => {
+    const config = TestBed.inject(Config)
+    jest.spyOn(config, 'debug').mockReturnValue(true)
+    const baseConfig = config.appConfig.value()
+    const scrollSpy = jest.spyOn(window, 'scrollTo').mockImplementation(() => void 0)
+
+    jest.spyOn(config.appConfig, 'value').mockReturnValue({
+      ...baseConfig,
+      env: Environment.DEV,
+      useMockData: false,
+    })
+
+    patchState(sessionStore, { _nickname: signalState({ value: 'Alice', remembered: false }) })
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.querySelector('p-button[aria-label="Démarrer la session (debug)"]')).toBeNull()
+    expect(scrollSpy).toHaveBeenCalledWith(0, 0)
+
+    jest.spyOn(config.appConfig, 'value').mockReturnValue({
+      ...baseConfig,
+      env: Environment.DEV,
+      useMockData: true,
+    })
+    const mockFixture = TestBed.createComponent(Lobby)
+    mockFixture.detectChanges()
+
+    expect(mockFixture.nativeElement.querySelector('p-button[aria-label="Démarrer la session (debug)"]')).toBeTruthy()
+    scrollSpy.mockRestore()
   })
 })
