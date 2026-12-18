@@ -1,11 +1,11 @@
 <div
-  class="relative flex h-20 w-20 items-center justify-center rounded-full bg-slate-900/90 shadow-2xl backdrop-blur-md transition-all duration-300 border-2"
+  class="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-full bg-slate-900/90 shadow-2xl backdrop-blur-md transition-transform duration-300 border-2 will-change-transform"
   [class.border-red-500]="isUrgent()"
-  [class.animate-pulse]="isUrgent()"
-  [class.scale-110]="isUrgent()"
+  [class.motion-safe:animate-pulse]="isUrgent()"
+  [class.scale-105]="isUrgent()"
   [class.border-indigo-500]="!isUrgent() && remainingSeconds() > 5"
   [class.border-slate-700]="remainingSeconds() === 0"
-  [class.hidden]="timer() === undefined"
+  [class.invisible]="timer() === undefined"
   [title]="`${remainingSeconds()} secondes restantes`"
 >
   <!-- Circular SVG Gauge -->
@@ -16,7 +16,7 @@
       cy="32"
       r="26"
       class="text-slate-800/80"
-      stroke-width="5"
+      stroke-width="6"
       stroke="currentColor"
       fill="transparent"
     />
@@ -25,7 +25,7 @@
       cx="32"
       cy="32"
       r="26"
-      stroke-width="5"
+      stroke-width="6"
       stroke-linecap="round"
       fill="transparent"
       class="transition-all duration-1000 ease-linear"
@@ -38,14 +38,14 @@
   <!-- Digits -->
   <div class="relative z-10 flex flex-col items-center justify-center">
     <span
-      class="font-mono text-2xl font-black leading-none select-none"
+      class="font-mono text-3xl sm:text-4xl font-black leading-none select-none"
       [class.text-red-400]="isUrgent()"
       [class.text-amber-400]="!isUrgent() && remainingSeconds() <= 15"
       [class.text-white]="remainingSeconds() > 15"
     >
       {{ remainingSeconds() }}
     </span>
-    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400 select-none">sec</span>
+    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 select-none mt-0.5">sec</span>
   </div>
 </div>
 

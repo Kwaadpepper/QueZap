@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core'
+import {
+  ChangeDetectionStrategy, Component, computed, effect, inject, signal,
+} from '@angular/core'
 import { Router } from '@angular/router'
 
 import { Button, ButtonIcon } from '@openng/optimus-ui/button'
 
+import { QRCodeComponent } from 'angularx-qrcode'
+
 import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
+import { formatSessionCode } from '@quezap/domain/models'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 
 import { ExitButton } from '../../components/exit-button/exit-button'
@@ -22,10 +27,12 @@ import { ActiveSessionStore } from '../../stores'
     ExitButton,
     ButtonIcon,
     IconFacade,
+    QRCodeComponent,
   ],
   templateUrl: './lobby.html',
   styleUrl: './lobby.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'closeQrModal()' },
 })
 export class Lobby {
   private readonly router = inject(Router)
@@ -35,6 +42,15 @@ export class Lobby {
   private readonly sessionObserver = inject(SESSION_OBSERVER_SERVICE)
 
   protected readonly isDebug = computed(() => this.config.debug())
+  protected readonly showQrModal = signal<boolean>(false)
+
+  protected readonly sessionCode = computed<string>(() => this.sessionStore.session()?.code ?? '')
+  protected readonly formattedSessionCode = computed<string>(() => formatSessionCode(this.sessionCode()))
+  protected readonly joinUrl = computed<string>(() => {
+    const code = this.sessionCode()
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8000'
+    return code ? `${origin}/quizz/join/${code}` : `${origin}/quizz/join`
+  })
 
   private readonly nickname = computed(() => this.sessionStore.nickname()?.value())
 
@@ -44,6 +60,19 @@ export class Lobby {
   })
 
   protected readonly readyTonJoinQuizz = computed(() => this.hasNickname())
+
+  protected openQrModal(): void {
+    if (!this.sessionCode()) {
+      return
+    }
+    this.showQrModal.set(true)
+  }
+
+  protected closeQrModal(): void {
+    if (this.showQrModal()) {
+      this.showQrModal.set(false)
+    }
+  }
 
   constructor() {
     effect(() => {

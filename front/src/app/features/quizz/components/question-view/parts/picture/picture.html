@@ -1,19 +1,41 @@
-<p-image
-  class="rounded-2xl shadow-2xl hover:scale-[1.02] transition-transform duration-200"
-  [alt]="altText() ?? 'Image d\'illustration'"
-  [src]="pictureUrl()"
-  [preview]="true"
-  [pt]="{
-    image: {
-      class: 'max-h-[min(22dvh,180px)] sm:max-h-[min(28dvh,240px)]',
-      style: 'object-fit: contain; width: auto; max-width: 100%; border-radius: 1rem; border: var(--p-surface-100) 4px solid; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);',
-    },
-    previewMask: {
-      style: 'border-radius: 1rem;',
-    },
-    original: {
-      style:
-        'object-fit: contain; max-width: 90vw; max-height: 85vh; border-radius: 1rem; border: var(--p-surface-100) 4px solid;',
-    },
-  }"
-/>
+@if (fitContainer()) {
+  <p-image
+    styleClass="inline-flex max-h-[100cqh] max-w-[100cqw] items-center justify-center rounded-xl shadow-xl transition-transform duration-200"
+    [alt]="altText() ?? 'Image d\'illustration'"
+    [src]="pictureUrl()"
+    [preview]="true"
+    [pt]="{
+      image: {
+        class: 'max-h-[100cqh] max-w-[100cqw] object-contain',
+        style: 'height: auto; width: auto; border-radius: 0.75rem; border: var(--p-surface-100) 3px solid; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35); cursor: zoom-in;',
+      },
+      previewMask: {
+        style: 'border-radius: 0.75rem;',
+      },
+      original: {
+        style:
+          'object-fit: contain; max-width: 92vw; max-height: 88dvh; border-radius: 1rem; border: var(--p-surface-100) 4px solid;',
+      },
+    }"
+  />
+} @else {
+  <p-image
+    class="rounded-xl shadow-lg hover:scale-[1.02] transition-transform duration-200"
+    [alt]="altText() ?? 'Image d\'illustration'"
+    [src]="pictureUrl()"
+    [preview]="true"
+    [pt]="{
+      image: {
+        class: 'max-h-14 sm:max-h-20 max-w-full object-contain',
+        style: 'width: auto; border-radius: 0.75rem; border: var(--p-surface-100) 2px solid; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.3); cursor: zoom-in;',
+      },
+      previewMask: {
+        style: 'border-radius: 0.75rem;',
+      },
+      original: {
+        style:
+          'object-fit: contain; max-width: 92vw; max-height: 88dvh; border-radius: 1rem; border: var(--p-surface-100) 4px solid;',
+      },
+    }"
+  />
+}

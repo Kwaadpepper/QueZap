@@ -1,26 +1,64 @@
-<div class="flex w-full flex-1 flex-col items-center justify-between gap-2 px-2 py-1 sm:gap-3 sm:px-4">
-  <!-- QUESTION TITLE & ALERT -->
-  <header class="flex w-full flex-col items-center gap-1.5 sm:gap-2">
-    <div class="question-background w-full rounded px-2 py-1 shadow-md md:w-fit sm:px-3 sm:py-1.5">
-      <h1 class="question-phrase normal-case tracking-normal text-[length:var(--fs-question)]">
+<div class="flex h-full min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 overflow-hidden px-2 pb-2 sm:gap-3 sm:px-4 sm:pb-4">
+  <!-- QUESTION TITLE -->
+  <header class="flex w-full shrink-0 flex-col items-center gap-1">
+    <div class="question-background w-full rounded-2xl px-2 py-1 shadow-md md:w-fit sm:px-4 sm:py-1.5">
+      <h1 class="question-phrase normal-case tracking-normal line-clamp-3">
         {{ phrase() }}
       </h1>
     </div>
 
-    @let secondsLeft = timeLeft();
-    @if (secondsLeft !== undefined && !isRevealing()) {
-      <quizz-question-alert [timeLeft]="secondsLeft" [isRevealing]="isRevealing()" />
-    }
+    <!-- Pre-positioned single status slot (h-10 shrink-0 -> CLS = 0) -->
+    <div class="flex h-10 w-full shrink-0 items-center justify-center overflow-hidden">
+      @if (submissionError()) {
+        <quizz-submission-feedback
+          class="flex max-w-full items-center justify-center"
+          hintMessage="Modifiable"
+          [error]="submissionError()"
+          [isSubmitting]="false"
+          [hasSubmitted]="false"
+          [submittedMessage]="submittedLabel()"
+        />
+      } @else if (!isRevealing() && timeLeft() === 0) {
+        <quizz-question-alert
+          class="flex max-w-full items-center justify-center"
+          [timeLeft]="0"
+          [isRevealing]="false"
+        />
+      } @else if (isSubmitting() || hasSubmitted()) {
+        <quizz-submission-feedback
+          class="flex max-w-full items-center justify-center"
+          hintMessage="Modifiable"
+          [error]="null"
+          [isSubmitting]="isSubmitting()"
+          [hasSubmitted]="hasSubmitted()"
+          [submittedMessage]="submittedLabel()"
+        />
+      } @else if (!isRevealing() && timeLeft() !== undefined) {
+        <quizz-question-alert
+          class="flex max-w-full items-center justify-center"
+          [timeLeft]="timeLeft()!"
+          [isRevealing]="false"
+        />
+      }
+    </div>
   </header>
 
   <!-- CONTENT FRAME -->
-  <div class="relative mx-auto flex w-full max-w-2xl grow flex-col justify-center gap-3 rounded-2xl border-0 p-1.5 sm:gap-4 sm:p-4">
-    <!-- QUESTION ELEMENTS -->
+  <div class="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col justify-end gap-2 overflow-hidden sm:gap-4">
+    <!-- QUESTION IMAGE -->
     @let pictureUrl = picture();
     @if (pictureUrl !== undefined) {
-      <div class="flex w-full flex-col items-center justify-center px-2 sm:px-5">
-        <div class="question-background flex w-fit flex-col rounded-xl p-1.5 shadow-md sm:p-2">
-          <quizz-picture aria-labelledby="question-image-desc" [pictureUrl]="pictureUrl" />
+      <div class="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1 sm:px-4">
+        <div
+          class="flex h-full min-h-0 w-full items-center justify-center"
+          style="container-type: size;"
+        >
+          <quizz-picture
+            class="flex h-full w-full items-center justify-center"
+            aria-labelledby="question-image-desc"
+            [fitContainer]="true"
+            [pictureUrl]="pictureUrl"
+          />
           <span id="question-image-desc" class="sr-only">
             Image de la question
           </span>
@@ -30,13 +68,15 @@
 
     <!-- CASH FREE-FORM INPUT FORM -->
     <form
-      class="flex w-full flex-col gap-4 transition-opacity duration-300"
+      class="flex w-full flex-col gap-3 transition-opacity duration-300"
+      [class.my-auto]="pictureUrl === undefined"
+      [class.shrink-0]="pictureUrl !== undefined"
       [class.opacity-60]="cannotAnswerAnymore()"
       [inert]="cannotAnswerAnymore()"
       (submit)="submitAnswer(); $event.preventDefault()"
     >
-      <div class="flex flex-col gap-2">
-        <label for="cash-input" class="flex items-center gap-2 text-sm font-bold tracking-wide text-slate-200 uppercase">
+      <div class="flex flex-col gap-1.5">
+        <label for="cash-input" class="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wide text-slate-200 uppercase">
           <span>✍️</span>
           <span>Votre réponse</span>
         </label>
@@ -50,7 +90,7 @@
             autocapitalize="off"
             spellcheck="false"
             placeholder="Tape ta réponse ici..."
-            class="w-full rounded-2xl border-2 bg-slate-900/90 px-4 py-3.5 text-lg font-bold text-white placeholder-slate-500 shadow-xl transition-all outline-none sm:py-4 sm:text-xl"
+            class="w-full rounded-2xl border-2 bg-slate-900/90 px-4 py-3 text-base font-bold text-white placeholder-slate-500 shadow-xl transition-all outline-none sm:py-4 sm:text-xl"
             [class.border-slate-700]="cannotAnswerAnymore()"
             [class.opacity-60]="cannotAnswerAnymore()"
             [class.cursor-not-allowed]="cannotAnswerAnymore()"
@@ -67,7 +107,7 @@
 
       <button
         type="submit"
-        class="flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-black tracking-wider uppercase shadow-xl transition-all active:scale-[0.98] sm:py-4 sm:text-lg"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 py-3 text-base font-black tracking-wider uppercase shadow-xl transition-all active:scale-[0.98] sm:py-4 sm:text-lg"
         [class.bg-slate-700]="cannotAnswerAnymore() || !textInput().trim() || isSubmitting()"
         [class.text-slate-400]="cannotAnswerAnymore() || !textInput().trim() || isSubmitting()"
         [class.opacity-60]="cannotAnswerAnymore() || !textInput().trim() || isSubmitting()"
@@ -87,14 +127,5 @@
         <i class="pi pi-send"></i>
       </button>
     </form>
-
-    <!-- SUBMISSION STATUS -->
-    <quizz-submission-feedback
-      hintMessage="Modifiable"
-      [error]="submissionError()"
-      [isSubmitting]="isSubmitting()"
-      [hasSubmitted]="hasSubmitted()"
-      [submittedMessage]="submittedLabel()"
-    />
   </div>
 </div>

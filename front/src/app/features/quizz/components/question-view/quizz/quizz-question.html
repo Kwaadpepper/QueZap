@@ -1,26 +1,60 @@
-<div class="flex w-full flex-1 flex-col items-center justify-between gap-2 px-2 py-1 sm:gap-3 sm:px-4">
-  <!-- QUESTION TITLE & ALERT -->
-  <header class="flex w-full flex-col items-center gap-1.5 sm:gap-2">
-    <div class="question-background w-full rounded px-2 py-1 shadow-md md:w-fit sm:px-3 sm:py-1.5">
-      <h1 class="question-phrase normal-case tracking-normal text-[length:var(--fs-question)]">
+<div class="flex h-full min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 overflow-hidden px-2 pb-2 sm:gap-3 sm:px-4 sm:pb-4">
+  <!-- QUESTION TITLE -->
+  <header class="flex w-full shrink-0 flex-col items-center gap-1">
+    <div class="question-background w-full rounded-2xl px-2 py-1 shadow-md md:w-fit sm:px-4 sm:py-1.5">
+      <h1 class="question-phrase normal-case tracking-normal line-clamp-3">
         {{ phrase() }}
       </h1>
     </div>
 
-    @let secondsLeft = timeLeft();
-    @if (secondsLeft !== undefined && !isRevealing()) {
-      <quizz-question-alert [timeLeft]="secondsLeft" [isRevealing]="isRevealing()" />
-    }
+    <!-- Pre-positioned single status slot (h-10 shrink-0 -> CLS = 0) -->
+    <div class="flex h-10 w-full shrink-0 items-center justify-center overflow-hidden">
+      @if (submissionError()) {
+        <quizz-submission-feedback
+          class="flex max-w-full items-center justify-center"
+          [error]="submissionError()"
+          [isSubmitting]="false"
+          [hasSubmitted]="false"
+        />
+      } @else if (!isRevealing() && timeLeft() === 0) {
+        <quizz-question-alert
+          class="flex max-w-full items-center justify-center"
+          [timeLeft]="0"
+          [isRevealing]="false"
+        />
+      } @else if (isSubmitting() || hasSubmitted()) {
+        <quizz-submission-feedback
+          class="flex max-w-full items-center justify-center"
+          [error]="null"
+          [isSubmitting]="isSubmitting()"
+          [hasSubmitted]="hasSubmitted()"
+        />
+      } @else if (!isRevealing() && timeLeft() !== undefined) {
+        <quizz-question-alert
+          class="flex max-w-full items-center justify-center"
+          [timeLeft]="timeLeft()!"
+          [isRevealing]="false"
+        />
+      }
+    </div>
   </header>
 
   <!-- CONTENT FRAME -->
-  <div class="relative flex w-full grow flex-col gap-2 rounded-2xl border-0 p-1 sm:gap-4 sm:p-4">
-    <!-- QUESTION ELEMENTS -->
+  <div class="relative flex min-h-0 w-full flex-1 flex-col justify-end gap-2 overflow-hidden sm:gap-4">
+    <!-- QUESTION IMAGE (fills remaining space with container-type: size -> 0 overflow) -->
     @let pictureUrl = picture();
     @if (pictureUrl !== undefined) {
-      <div class="flex w-full flex-col items-center justify-center px-1 sm:px-5">
-        <div class="question-background flex w-fit flex-col rounded-xl p-1 shadow-md sm:p-2">
-          <quizz-picture aria-labelledby="question-image-desc" [pictureUrl]="pictureUrl" />
+      <div class="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1 sm:px-4">
+        <div
+          class="flex h-full min-h-0 w-full items-center justify-center"
+          style="container-type: size;"
+        >
+          <quizz-picture
+            class="flex h-full w-full items-center justify-center"
+            aria-labelledby="question-image-desc"
+            [fitContainer]="true"
+            [pictureUrl]="pictureUrl"
+          />
           <span id="question-image-desc" class="sr-only">
             Image de la question
           </span>
@@ -28,9 +62,15 @@
       </div>
     }
 
-    <!-- ANSWERS -->
+    <!-- ANSWERS (2x2 grid on mobile for 3-4+ choices, touch targets >= 44px via min-h-14) -->
     <fieldset
-      class="m-0 grid w-full grow content-start sm:content-center items-stretch gap-2 border-0 p-0 transition-opacity duration-300 sm:gap-4 md:grid-cols-2"
+      class="m-0 grid w-full items-stretch gap-2 border-0 p-0 transition-opacity duration-300 sm:gap-4"
+      [class.flex-1]="pictureUrl === undefined"
+      [class.content-center]="pictureUrl === undefined"
+      [class.shrink-0]="pictureUrl !== undefined"
+      [class.grid-cols-2]="answers().length >= 3"
+      [class.grid-cols-1]="answers().length < 3"
+      [class.sm:grid-cols-2]="answers().length < 3"
       [class.opacity-60]="cannotAnswerAnymore()"
       [class.pointer-events-none]="cannotAnswerAnymore()"
       [disabled]="cannotAnswerAnymore()"
@@ -41,7 +81,7 @@
         @let response = responseForm[answer.index];
         @if (response !== undefined) {
           <quizz-question-answer
-            class="h-auto min-h-14 w-full cursor-pointer sm:min-h-20"
+            class="h-full min-h-14 w-full cursor-pointer sm:min-h-20"
             [questionId]="questionId()"
             [answer]="answer"
             [field]="response"
@@ -54,11 +94,5 @@
         }
       }
     </fieldset>
-
-    <quizz-submission-feedback
-      [error]="submissionError()"
-      [isSubmitting]="isSubmitting()"
-      [hasSubmitted]="hasSubmitted()"
-    />
   </div>
 </div>

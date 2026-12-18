@@ -56,4 +56,38 @@ describe('Lobby', () => {
 
     expect(navSpy).not.toHaveBeenCalled()
   })
+
+  it('should show QR Code button in header when session code is available and open/close fullscreen modal', () => {
+    expect(fixture.nativeElement.querySelector('button[aria-label="Afficher le QR Code de la session"]')).toBeNull()
+
+    patchState(sessionStore, {
+      _session: {
+        id: '018e3a2b-8888-7def-8123-000000000001' as never,
+        code: '482915' as never,
+        name: 'Session Lobby QR',
+        startedAt: null,
+        endedAt: null,
+      },
+    })
+    fixture.detectChanges()
+
+    const qrBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Afficher le QR Code de la session"]',
+    ) as HTMLButtonElement | null
+    expect(qrBtn).toBeTruthy()
+    expect(qrBtn?.textContent).toContain('QR Code')
+
+    qrBtn?.click()
+    fixture.detectChanges()
+
+    const modal = fixture.nativeElement.querySelector('div[role="dialog"][aria-modal="true"]') as HTMLElement | null
+    expect(modal).toBeTruthy()
+    expect(modal?.textContent).toContain('482 915')
+    expect(modal?.querySelector('qrcode')).toBeTruthy()
+
+    // Escape closes the modal
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('div[role="dialog"]')).toBeNull()
+  })
 })

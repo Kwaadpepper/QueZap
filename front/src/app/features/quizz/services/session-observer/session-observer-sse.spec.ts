@@ -112,7 +112,7 @@ describe('SessionObserverSseService', () => {
     expect(MockEventSource.instances).toHaveLength(1)
     expect(MockEventSource.instances[0].url).toContain('ticket=sset_1')
 
-    // Receive event with id=42 and points=0 (verify ?? 1000 does not overwrite 0)
+    // Receive event with id=42, points=0 (verify ?? 1000 does not overwrite 0), and backgroundPictureUrl
     MockEventSource.instances[0].emitNamedEvent('QUESTION_START', {
       type: 'QUESTION_START',
       sessionNumber: 123,
@@ -124,6 +124,7 @@ describe('SessionObserverSseService', () => {
         type: 'QUIZZ',
         points: 0,
         timerSeconds: 20,
+        backgroundPictureUrl: '/quezap-public-images/bg-sondage.webp',
         answers: [{ index: 0, label: 'Oui' }, { index: 1, label: 'Non' }],
       },
     }, '42')
@@ -132,6 +133,7 @@ describe('SessionObserverSseService', () => {
     expect(q.type).toBe('QUIZZ')
     if (q.type === 'QUIZZ') {
       expect(q.answers[0].points).toBe(0)
+      expect(q.backgroundPicture).toBe('/quezap-public-images/bg-sondage.webp')
     }
 
     // Simulate prolonged drop -> EventSource.CLOSED

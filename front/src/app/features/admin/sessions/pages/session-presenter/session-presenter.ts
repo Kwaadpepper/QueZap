@@ -40,6 +40,7 @@ interface QuestionPresenterModel {
   title: string
   type?: string
   pictureUrl?: string
+  backgroundPictureUrl?: string
   explanation?: string
   acceptedAnswers?: string[]
   answers: {
@@ -79,6 +80,7 @@ interface SseQuestion {
   label?: string
   pictureUrl?: string
   pictureFilename?: string
+  backgroundPictureUrl?: string
   answers?: SseAnswer[]
 }
 
@@ -86,6 +88,7 @@ interface SsePayload {
   id?: string
   pictureUrl?: string
   pictureFilename?: string
+  backgroundPictureUrl?: string
   participants?: SseParticipant[]
   timerSeconds?: number
   deadline?: string
@@ -138,6 +141,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
   protected readonly showJoinOverlay = signal<boolean>(false)
   protected readonly pausedByJoinOverlay = signal<boolean>(false)
   protected readonly explanationTimer = signal<number>(15)
+  protected readonly isTransitioningNext = signal<boolean>(false)
+  protected readonly transitionProgressPercent = signal<number>(0)
   protected readonly classMetrics = signal<{
     totalParticipants: number
     averageScore: number
@@ -146,7 +151,31 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   protected readonly top5Entries = computed(() => this.leaderboard().slice(0, 5))
 
+  protected readonly lobbyCardDensity = computed<'xl' | 'lg' | 'md'>(() => {
+    const count = this.participants().length
+    if (count <= 12) return 'xl'
+    if (count <= 24) return 'lg'
+    return 'md'
+  })
+
+  protected readonly activeBackgroundPictureUrl = computed<string | undefined>(() => {
+    const currentStage = this.stage()
+    if (currentStage !== 'QUESTION' && currentStage !== 'REVEAL') {
+      return undefined
+    }
+    return this.currentQuestion().backgroundPictureUrl || undefined
+  })
+
+  protected readonly activeBackgroundImageStyle = computed<string | null>(() => {
+    const url = this.activeBackgroundPictureUrl()
+    return url ? `url("${url.replaceAll('"', '%22')}")` : null
+  })
+
   protected toggleAutoReveal(): void {
+    if (this.progressionMode() === 'AUTOMATIC') {
+      this.autoReveal.set(true)
+      return
+    }
     this.autoReveal.update(v => !v)
   }
 
@@ -158,6 +187,9 @@ export class SessionPresenter implements OnInit, OnDestroy {
   protected setProgressionMode(mode: 'MANUAL' | 'AUTOMATIC'): void {
     const previousMode = this.progressionMode()
     this.progressionMode.set(mode)
+    if (mode === 'AUTOMATIC') {
+      this.autoReveal.set(true)
+    }
     this.sessionService.updateSettings(this.sessionId(), {
       progressionMode: mode,
       explanationDurationSeconds: this.explanationDurationSeconds(),
@@ -167,6 +199,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.progressionMode.set(previousMode)
         if (previousMode === 'MANUAL') {
           this.stopExplanationCountdown()
+          this.stopNextTransition()
         }
         this.handleCommandFailure(output.error, 'Impossible de modifier le mode de progression')
       }
@@ -176,11 +209,13 @@ export class SessionPresenter implements OnInit, OnDestroy {
       mode === 'AUTOMATIC'
       && (this.stage() === 'REVEAL' || this.stage() === 'LEADERBOARD')
       && !this.explanationTimerInterval
+      && !this.isTransitioningNext()
     ) {
       this.startExplanationCountdown()
     }
     else if (mode === 'MANUAL') {
       this.stopExplanationCountdown()
+      this.stopNextTransition()
     }
   }
 
@@ -425,6 +460,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   private syncPauseTiming(paused: boolean): void {
     if (paused) {
+      this.clearEarlyRevealTimeout()
       if (this.pausedAtMs === null) {
         this.pausedAtMs = Date.now()
       }
@@ -434,6 +470,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.questionDeadlineMs += Date.now() - this.pausedAtMs
       }
       this.pausedAtMs = null
+      const total = this.lastKnownActiveTotal || this.participants().length
+      this.maybeScheduleEarlyReveal(this.answersReceived(), total)
     }
   }
 
@@ -468,6 +506,9 @@ export class SessionPresenter implements OnInit, OnDestroy {
       }
       if (session.progressionMode === 'AUTOMATIC' || session.progressionMode === 'MANUAL') {
         this.progressionMode.set(session.progressionMode)
+        if (session.progressionMode === 'AUTOMATIC') {
+          this.autoReveal.set(true)
+        }
       }
       if (session.explanationDurationSeconds) {
         this.explanationDurationSeconds.set(session.explanationDurationSeconds)
@@ -640,15 +681,25 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   private timerInterval: ReturnType<typeof setInterval> | null = null
   private zeroRevealTimeout: ReturnType<typeof setTimeout> | null = null
+  private earlyRevealTimeout: ReturnType<typeof setTimeout> | null = null
   private explanationTimerInterval: ReturnType<typeof setInterval> | null = null
+  private transitionInterval: ReturnType<typeof setInterval> | null = null
+  private transitionElapsedMs = 0
+  private readonly transitionDurationMs = 2000
   private questionDeadlineMs: number | null = null
   private pausedAtMs: number | null = null
+  private revealedSlideIndex: number | null = null
+  private revealInFlight = false
+  private nextStepInFlight = false
+  private lastKnownActiveTotal = 0
 
   ngOnDestroy(): void {
     this.layout.asWebsite.set(true)
     this.layout.inContainer.set(true)
     this.stopCountdown()
+    this.clearEarlyRevealTimeout()
     this.stopExplanationCountdown()
+    this.stopNextTransition()
     this.clearPodiumTimeouts()
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout)
@@ -658,6 +709,45 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.eventSource.close()
       this.eventSource = null
     }
+  }
+
+  private isAutoRevealEffective(): boolean {
+    return this.autoReveal() || this.progressionMode() === 'AUTOMATIC'
+  }
+
+  private clearEarlyRevealTimeout(): void {
+    if (this.earlyRevealTimeout) {
+      clearTimeout(this.earlyRevealTimeout)
+      this.earlyRevealTimeout = null
+    }
+  }
+
+  private maybeScheduleEarlyReveal(answered: number, total: number): void {
+    const targetSlideIndex = this.currentQuestionIndex()
+    if (
+      this.stage() !== 'QUESTION'
+      || this.isPaused()
+      || !this.isAutoRevealEffective()
+      || total <= 0
+      || answered < total
+      || this.revealedSlideIndex === targetSlideIndex
+      || this.revealInFlight
+      || this.earlyRevealTimeout !== null
+    ) {
+      return
+    }
+    this.earlyRevealTimeout = setTimeout(() => {
+      this.earlyRevealTimeout = null
+      if (
+        this.stage() === 'QUESTION'
+        && !this.isPaused()
+        && this.isAutoRevealEffective()
+        && this.currentQuestionIndex() === targetSlideIndex
+        && this.revealedSlideIndex !== targetSlideIndex
+      ) {
+        this.revealAnswers()
+      }
+    }, 1000)
   }
 
   private startCountdown(seconds: number, deadline?: string): void {
@@ -677,10 +767,10 @@ export class SessionPresenter implements OnInit, OnDestroy {
     this.timer.set(effectiveSeconds)
 
     if (effectiveSeconds <= 0) {
-      if (this.autoReveal() && this.stage() === 'QUESTION') {
+      if (this.isAutoRevealEffective() && this.stage() === 'QUESTION') {
         this.zeroRevealTimeout = setTimeout(() => {
           this.zeroRevealTimeout = null
-          if (this.autoReveal() && this.stage() === 'QUESTION' && !this.isPaused()) {
+          if (this.isAutoRevealEffective() && this.stage() === 'QUESTION' && !this.isPaused()) {
             this.revealAnswers()
           }
         }, 250)
@@ -696,7 +786,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.timer.set(remaining)
       if (remaining <= 0) {
         this.stopCountdown()
-        if (this.autoReveal() && this.stage() === 'QUESTION') {
+        if (this.isAutoRevealEffective() && this.stage() === 'QUESTION') {
           this.revealAnswers()
         }
       }
@@ -718,6 +808,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   private startExplanationCountdown(): void {
     this.stopExplanationCountdown()
+    this.stopNextTransition()
     const duration = this.explanationDurationSeconds()
     this.explanationTimer.set(duration)
 
@@ -734,7 +825,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.explanationTimer.set(0)
         this.stopExplanationCountdown()
         if (this.stage() === 'REVEAL' || this.stage() === 'LEADERBOARD') {
-          this.nextStep()
+          this.startNextTransition()
         }
       }
       else {
@@ -748,6 +839,44 @@ export class SessionPresenter implements OnInit, OnDestroy {
       clearInterval(this.explanationTimerInterval)
       this.explanationTimerInterval = null
     }
+  }
+
+  private startNextTransition(): void {
+    this.stopNextTransition()
+    if (
+      this.progressionMode() !== 'AUTOMATIC'
+      || (this.stage() !== 'REVEAL' && this.stage() !== 'LEADERBOARD')
+    ) {
+      return
+    }
+    this.transitionElapsedMs = 0
+    this.transitionProgressPercent.set(0)
+    this.isTransitioningNext.set(true)
+
+    this.transitionInterval = setInterval(() => {
+      if (this.isPaused()) {
+        return
+      }
+      this.transitionElapsedMs += 50
+      const pct = Math.min(100, (this.transitionElapsedMs / this.transitionDurationMs) * 100)
+      this.transitionProgressPercent.set(pct)
+      if (this.transitionElapsedMs >= this.transitionDurationMs) {
+        this.stopNextTransition()
+        if (this.stage() === 'REVEAL' || this.stage() === 'LEADERBOARD') {
+          this.nextStep()
+        }
+      }
+    }, 50)
+  }
+
+  private stopNextTransition(): void {
+    if (this.transitionInterval) {
+      clearInterval(this.transitionInterval)
+      this.transitionInterval = null
+    }
+    this.transitionElapsedMs = 0
+    this.transitionProgressPercent.set(0)
+    this.isTransitioningNext.set(false)
   }
 
   private currentConnectedSessionId = ''
@@ -890,7 +1019,13 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.hasReceivedInitialQuestionEvent = true
         const payload = envelope.payload
         if (payload) {
+          this.clearEarlyRevealTimeout()
           this.stopExplanationCountdown()
+          this.stopNextTransition()
+          this.revealedSlideIndex = null
+          this.revealInFlight = false
+          this.nextStepInFlight = false
+          this.lastKnownActiveTotal = this.participants().length
           this.isPaused.set(false)
           this.showJoinOverlay.set(false)
           this.pausedByJoinOverlay.set(false)
@@ -916,6 +1051,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
               || payload.pictureUrl
               || payload.pictureFilename
               || (q as { picture?: string }).picture
+          const backgroundPictureUrl = q.backgroundPictureUrl || payload.backgroundPictureUrl || undefined
           let mappedAnswers = rawAnswers.map((a: SseAnswer, idx: number) => ({
             id: a.id || String(a.index ?? idx),
             label: a.label || a.value || '',
@@ -933,6 +1069,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
             title: q.label || payload.title || payload.label || '',
             type: qType,
             pictureUrl: picture,
+            backgroundPictureUrl,
             answers: mappedAnswers,
           })
           const seconds = payload.remainingSeconds ?? payload.timerSeconds ?? 30
@@ -945,8 +1082,15 @@ export class SessionPresenter implements OnInit, OnDestroy {
       case 'QUESTION_REVEAL': {
         this.hasReceivedInitialQuestionEvent = true
         this.stopCountdown()
+        this.clearEarlyRevealTimeout()
+        this.revealedSlideIndex = this.currentQuestionIndex()
         this.stage.set('REVEAL')
-        this.startExplanationCountdown()
+        if (this.progressionMode() === 'AUTOMATIC' && !this.explanationTimerInterval && !this.isTransitioningNext()) {
+          this.startExplanationCountdown()
+        }
+        else if (this.progressionMode() !== 'AUTOMATIC') {
+          this.explanationTimer.set(this.explanationDurationSeconds())
+        }
         const payload = envelope.payload
         if (payload) {
           const correctIds: string[] = payload.correctAnswerIds || []
@@ -1000,9 +1144,16 @@ export class SessionPresenter implements OnInit, OnDestroy {
         break
       }
       case 'ANSWER_RECEIVED': {
-        const payload = envelope.payload as { answeredCount?: number, totalCount?: number } | undefined
+        const payload = envelope.payload as {
+          slideIndex?: number
+          answeredCount?: number
+          totalCount?: number
+        } | undefined
         if (payload && payload.answeredCount !== undefined) {
           this.answersReceived.set(payload.answeredCount)
+          const total = payload.totalCount ?? this.participants().length
+          this.lastKnownActiveTotal = total
+          this.maybeScheduleEarlyReveal(payload.answeredCount, total)
         }
         break
       }
@@ -1029,7 +1180,11 @@ export class SessionPresenter implements OnInit, OnDestroy {
       case 'SESSION_ENDED': {
         this.hasReceivedInitialQuestionEvent = true
         this.stopCountdown()
+        this.clearEarlyRevealTimeout()
         this.stopExplanationCountdown()
+        this.stopNextTransition()
+        this.nextStepInFlight = false
+        this.revealInFlight = false
         this.isPaused.set(false)
         this.showJoinOverlay.set(false)
         this.pausedByJoinOverlay.set(false)
@@ -1116,14 +1271,34 @@ export class SessionPresenter implements OnInit, OnDestroy {
   }
 
   protected revealAnswers(): void {
+    const slideIdx = this.currentQuestionIndex()
+    if (this.revealInFlight || this.revealedSlideIndex === slideIdx) {
+      return
+    }
+    this.clearEarlyRevealTimeout()
+    this.stopCountdown()
     const previousStage = this.stage()
+    const previousRevealedSlideIndex = this.revealedSlideIndex
+    this.revealInFlight = true
+    this.revealedSlideIndex = slideIdx
     this.stage.set('REVEAL')
     this.sessionService.revealAnswers(this.sessionId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((output) => {
+        this.revealInFlight = false
         if (isFailure(output)) {
+          this.revealedSlideIndex = previousRevealedSlideIndex
           this.stage.set(previousStage)
           this.handleCommandFailure(output.error, 'Impossible de révéler les réponses')
+          return
+        }
+        if (
+          this.progressionMode() === 'AUTOMATIC'
+          && this.stage() === 'REVEAL'
+          && !this.explanationTimerInterval
+          && !this.isTransitioningNext()
+        ) {
+          this.startExplanationCountdown()
         }
       })
   }
@@ -1146,11 +1321,17 @@ export class SessionPresenter implements OnInit, OnDestroy {
   }
 
   protected nextStep(): void {
+    if (this.nextStepInFlight) {
+      return
+    }
+    this.nextStepInFlight = true
     this.stopExplanationCountdown()
+    this.stopNextTransition()
     this.sessionService.nextQuestion(this.sessionId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((output) => {
         if (isFailure(output)) {
+          this.nextStepInFlight = false
           this.handleCommandFailure(output.error, 'Impossible de passer à la question suivante')
         }
       })

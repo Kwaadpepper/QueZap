@@ -2,31 +2,30 @@
   <div
     role="alert"
     aria-live="assertive"
-    class="mt-2 flex items-center gap-2.5 rounded-2xl border border-rose-500/70 bg-rose-950/90 px-4 py-2.5 text-rose-200 shadow-lg"
+    class="inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-rose-500/70 bg-rose-950/95 px-3.5 text-rose-200 shadow-md"
   >
-    <span class="text-lg shrink-0" aria-hidden="true">⚠️</span>
-    <span class="text-sm font-bold">{{ error() }}</span>
+    <span class="text-sm shrink-0" aria-hidden="true">⚠️</span>
+    <span class="truncate text-xs sm:text-sm font-bold">{{ error() }}</span>
   </div>
-}
-@if (isSubmitting()) {
+} @else if (isSubmitting()) {
   <div
     role="status"
     aria-live="polite"
-    class="mt-2 flex items-center gap-2 rounded-2xl border border-amber-400/50 bg-slate-900/80 px-4 py-2.5 text-amber-200 shadow-lg"
+    class="inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-amber-400/50 bg-slate-900/90 px-3.5 text-amber-200 shadow-md"
   >
-    <i class="pi pi-spin pi-spinner text-sm" aria-hidden="true"></i>
-    <span class="text-sm font-semibold">Envoi de la réponse en cours...</span>
+    <i class="pi pi-spin pi-spinner text-xs" aria-hidden="true"></i>
+    <span class="truncate text-xs sm:text-sm font-semibold">Envoi de la réponse en cours...</span>
   </div>
 } @else if (hasSubmitted()) {
   <div
     role="status"
     aria-live="polite"
-    class="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/60 bg-emerald-950/80 px-4 py-2.5 text-emerald-200 shadow-lg"
+    class="inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-emerald-500/60 bg-emerald-950/90 px-3.5 text-emerald-200 shadow-md"
   >
-    <div class="flex items-center gap-2 font-bold text-sm min-w-0">
-      <span class="text-lg shrink-0" aria-hidden="true">✓</span>
+    <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm min-w-0">
+      <span class="text-sm shrink-0" aria-hidden="true">✓</span>
       <span class="truncate">{{ submittedMessage() }}</span>
     </div>
-    <span class="text-xs text-emerald-300/80 shrink-0">{{ hintMessage() }}</span>
+    <span class="hidden sm:inline text-xs text-emerald-300/80 shrink-0">{{ hintMessage() }}</span>
   </div>
 }

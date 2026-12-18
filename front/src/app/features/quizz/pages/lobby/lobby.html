@@ -1,5 +1,17 @@
 <div class="waiting-room-background flex min-h-dvh w-full flex-col p-4 sm:p-6 lg:p-8">
-  <header class="flex w-full shrink-0 items-center justify-end gap-2">
+  <header class="relative z-20 flex w-full shrink-0 items-center justify-end gap-2">
+    @if (sessionCode()) {
+      <button
+        type="button"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-indigo-400/50 bg-slate-900/85 px-4 py-2 text-sm font-bold text-indigo-200 shadow-lg backdrop-blur-md transition hover:bg-indigo-600 hover:text-white active:scale-95 cursor-pointer"
+        aria-label="Afficher le QR Code de la session"
+        title="Partager la session via QR Code"
+        (click)="openQrModal()"
+      >
+        <i class="pi pi-qrcode text-base" aria-hidden="true"></i>
+        <span>QR Code</span>
+      </button>
+    }
     @if (isDebug() && readyTonJoinQuizz()) {
       <p-button
         aria-label="Démarrer la session (debug)"
@@ -13,6 +25,45 @@
     }
     <quizz-exit-button />
   </header>
+
+  @if (showQrModal()) {
+    <div
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 p-6 text-center text-white backdrop-blur-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lobby-qr-modal-title"
+      tabindex="0"
+      (keydown.escape)="closeQrModal()"
+      (click)="closeQrModal()"
+    >
+      <div
+        class="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl border-2 border-indigo-500/60 bg-slate-900/95 p-6 shadow-2xl"
+        tabindex="0"
+        (keydown)="$event.stopPropagation()"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="text-xs font-extrabold uppercase tracking-[0.25em] text-indigo-400">
+          Rejoindre la session
+        </span>
+        <h2 id="lobby-qr-modal-title" class="font-mono text-4xl sm:text-5xl font-black tracking-[0.15em] text-white select-all m-0">
+          {{ formattedSessionCode() }}
+        </h2>
+        <div class="rounded-2xl bg-white p-3 shadow-xl">
+          <qrcode [qrdata]="joinUrl()" [width]="220" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
+        </div>
+        <p class="text-sm font-medium text-slate-300 leading-snug">
+          Montre cet écran à un camarade pour qu'il scanne le QR code ou saisisse le code PIN et rejoigne la partie.
+        </p>
+        <button
+          type="button"
+          class="mt-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-indigo-500 active:scale-95 cursor-pointer"
+          (click)="closeQrModal()"
+        >
+          <span>Fermer</span>
+        </button>
+      </div>
+    </div>
+  }
 
   <div class="relative z-10 my-auto mx-auto flex w-full max-w-2xl flex-col items-center pt-2">
     <div class="mb-4 sm:mb-6 text-center">

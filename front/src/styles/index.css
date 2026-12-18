@@ -8,8 +8,8 @@
   --fs-h1: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
   --fs-h2: clamp(1.25rem, 1.05rem + 1vw, 1.875rem);
   --fs-h3: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
-  --fs-question: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
-  --fs-answer: clamp(1rem, 0.85rem + 0.8vw, 1.75rem);
+  --fs-question: clamp(1rem, 0.82rem + 1.5vw, 2.25rem);
+  --fs-answer: clamp(0.875rem, 0.78rem + 0.65vw, 1.5rem);
 }
 
 html,

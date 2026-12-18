@@ -33,8 +33,12 @@ type Responses = Record<number, boolean>
   templateUrl: './boolean-question.html',
   styles: [`
     :host {
+      display: flex;
+      flex-direction: column;
       width: 100%;
       height: 100%;
+      min-height: 0;
+      overflow: hidden;
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -128,4 +128,15 @@ describe('QuizzQuestionView', () => {
     fixture.destroy()
     expect(pending$.observed).toBe(false)
   })
+
+  it('should use 2x2 mobile grid for 3-4+ choices and reserve a fixed h-10 status slot', () => {
+    fixture.componentRef.setInput('question', question4Choices)
+    fixture.detectChanges()
+
+    const fieldset = fixture.nativeElement.querySelector('fieldset') as HTMLFieldSetElement
+    expect(fieldset.classList.contains('grid-cols-2')).toBe(true)
+
+    const statusSlot = fixture.nativeElement.querySelector('header > div.h-10.shrink-0') as HTMLElement | null
+    expect(statusSlot).toBeTruthy()
+  })
 })

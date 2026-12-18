@@ -82,6 +82,14 @@ export class QuizzRunner {
   })
 
   protected readonly mySubmittedChoice = computed(() => this.sessionStore.mySubmittedChoice())
+  protected readonly backgroundPictureUrl = computed<string | undefined>(() =>
+    this.question()?.backgroundPicture ?? this.sessionStore.currentBackgroundPicture(),
+  )
+
+  protected readonly backgroundImageStyle = computed<string | null>(() => {
+    const url = this.backgroundPictureUrl()
+    return url ? `url("${url.replaceAll('"', '%22')}")` : null
+  })
 
   protected getChoiceColorClass(index: number): string {
     const q = this.question()

@@ -26,6 +26,16 @@
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 50%);
 }
 
+@media (width >= 768px) {
+  .lobby-top-banner {
+    max-height: 26dvh;
+  }
+
+  .qr-box-compact {
+    max-height: 22dvh;
+  }
+}
+
 .podium-box {
   display: flex;
   align-items: flex-end;

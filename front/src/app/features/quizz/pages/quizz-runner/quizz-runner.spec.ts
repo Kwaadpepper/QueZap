@@ -203,4 +203,46 @@ describe('QuizzRunner', () => {
     expect(text).toContain('Tulipe / Tulipe rouge')
     expect(text).toContain('Bonne réponse !')
   })
+
+  it('should render timer in header without footer and lock voting root to 100dvh 0-scroll', () => {
+    const root = fixture.nativeElement.firstElementChild as HTMLElement
+    expect(root.classList.contains('h-dvh')).toBe(true)
+    expect(root.classList.contains('max-h-dvh')).toBe(true)
+    expect(root.classList.contains('overflow-hidden')).toBe(true)
+
+    const header = fixture.nativeElement.querySelector('header') as HTMLElement
+    expect(header.querySelector('quizz-timer')).toBeTruthy()
+    expect(fixture.nativeElement.querySelector('footer')).toBeNull()
+  })
+
+  it('should display the board-focused Reveal subtitle and apply custom question background with contrast veil', () => {
+    const mockQuestion = {
+      id: '018e3a2b-8888-7def-8123-000000000011',
+      type: component['QuestionType'].Quizz,
+      value: 'Question avec fond personnalisé',
+      backgroundPicture: '/quezap-public-images/bg-custom.webp',
+      limit: { seconds: 20 },
+      answers: [],
+    }
+    patchState(sessionStore, { question: mockQuestion as never })
+    fixture.detectChanges()
+
+    expect(component['backgroundPictureUrl']()).toBe('/quezap-public-images/bg-custom.webp')
+    expect(fixture.nativeElement.querySelector('.bg-cover.bg-center')).toBeTruthy()
+    expect(fixture.nativeElement.querySelector('.bg-slate-950\\/65')).toBeTruthy()
+
+    patchState(sessionStore, {
+      lastReveal: {
+        slideIndex: 1,
+        correctIndices: [0],
+        stats: [],
+      },
+    })
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Regarde le tableau pour voir la bonne réponse et écouter les explications du professeur.',
+    )
+    expect(fixture.nativeElement.querySelector('.bg-cover.bg-center')).toBeTruthy()
+  })
 })

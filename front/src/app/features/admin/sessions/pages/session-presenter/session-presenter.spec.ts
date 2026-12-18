@@ -393,7 +393,7 @@ describe('SessionPresenter', () => {
     expect(component['isPaused']()).toBe(false)
   })
 
-  it('should auto-advance after explanation countdown in AUTOMATIC mode during REVEAL', () => {
+  it('should auto-advance after explanation countdown and 2s transition in AUTOMATIC mode during REVEAL', () => {
     jest.useFakeTimers()
     mockSessionService.nextQuestion.mockClear()
     component['setProgressionMode']('AUTOMATIC')
@@ -409,17 +409,32 @@ describe('SessionPresenter', () => {
 
     expect(component['stage']()).toBe('REVEAL')
     expect(component['explanationTimer']()).toBe(5)
+    expect(component['isTransitioningNext']()).toBe(false)
 
     jest.advanceTimersByTime(3000)
     expect(component['explanationTimer']()).toBe(2)
+    expect(component['isTransitioningNext']()).toBe(false)
     expect(mockSessionService.nextQuestion).not.toHaveBeenCalled()
 
-    jest.advanceTimersByTime(2500)
+    jest.advanceTimersByTime(2000)
     expect(component['explanationTimer']()).toBe(0)
-    expect(mockSessionService.nextQuestion).toHaveBeenCalled()
+    expect(component['isTransitioningNext']()).toBe(true)
+    expect(mockSessionService.nextQuestion).not.toHaveBeenCalled()
+
+    // Pause freezes the 2s transition
+    component['isPaused'].set(true)
+    jest.advanceTimersByTime(1500)
+    expect(component['isTransitioningNext']()).toBe(true)
+    expect(mockSessionService.nextQuestion).not.toHaveBeenCalled()
+
+    // Resume completes the 2s transition and triggers nextQuestion
+    component['isPaused'].set(false)
+    jest.advanceTimersByTime(2000)
+    expect(component['isTransitioningNext']()).toBe(false)
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(1)
   })
 
-  it('should auto-advance after countdown in AUTOMATIC mode when viewing LEADERBOARD', () => {
+  it('should auto-advance after countdown and 2s transition in AUTOMATIC mode when viewing LEADERBOARD', () => {
     jest.useFakeTimers()
     mockSessionService.nextQuestion.mockClear()
     component['setProgressionMode']('AUTOMATIC')
@@ -443,9 +458,14 @@ describe('SessionPresenter', () => {
     component['showIntermediateLeaderboard']()
     expect(component['stage']()).toBe('LEADERBOARD')
 
-    jest.advanceTimersByTime(3500)
+    jest.advanceTimersByTime(3000)
     expect(component['explanationTimer']()).toBe(0)
-    expect(mockSessionService.nextQuestion).toHaveBeenCalled()
+    expect(component['isTransitioningNext']()).toBe(true)
+    expect(mockSessionService.nextQuestion).not.toHaveBeenCalled()
+
+    jest.advanceTimersByTime(2000)
+    expect(component['isTransitioningNext']()).toBe(false)
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(1)
   })
 
   it('should store class metrics on SESSION_ENDED event', () => {
@@ -660,5 +680,133 @@ describe('SessionPresenter', () => {
     document.body.click()
     fixture.detectChanges()
     expect(component['optionsOpen']()).toBe(false)
+  })
+
+  it('should expose Options & Mode Auto from LOBBY and enforce autoReveal in AUTOMATIC mode', () => {
+    expect(component['stage']()).toBe('LOBBY')
+    const optionsBtn = fixture.nativeElement.querySelector('button[aria-label="Options de session"]')
+    expect(optionsBtn).toBeTruthy()
+
+    component['autoReveal'].set(false)
+    component['setProgressionMode']('AUTOMATIC')
+    fixture.detectChanges()
+
+    expect(component['autoReveal']()).toBe(true)
+    expect(fixture.nativeElement.textContent).toContain('Mode Auto (15s)')
+
+    // Cannot disable autoReveal while in AUTOMATIC mode
+    component['toggleAutoReveal']()
+    expect(component['autoReveal']()).toBe(true)
+  })
+
+  it('should compute lobbyCardDensity adaptively and render full-width lobby without max-w-4xl', () => {
+    component['participants'].set(Array.from({ length: 8 }, (_, i) => ({ name: `P${i}` })))
+    expect(component['lobbyCardDensity']()).toBe('xl')
+
+    component['participants'].set(Array.from({ length: 18 }, (_, i) => ({ name: `P${i}` })))
+    expect(component['lobbyCardDensity']()).toBe('lg')
+
+    component['participants'].set(Array.from({ length: 30 }, (_, i) => ({ name: `P${i}` })))
+    expect(component['lobbyCardDensity']()).toBe('md')
+
+    fixture.detectChanges()
+    const main = fixture.nativeElement.querySelector('main') as HTMLElement
+    expect(main.querySelector('.max-w-4xl')).toBeNull()
+  })
+
+  it('should trigger early reveal on 100% answers, cancel on pause, and guard against duplicates', () => {
+    jest.useFakeTimers()
+    mockSessionService.revealAnswers.mockClear()
+    component['setProgressionMode']('AUTOMATIC')
+
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 2,
+        timerSeconds: 30,
+        question: { id: 'q1', type: 'QUIZZ', label: 'Q1', answers: [{ id: 'a1', label: 'A' }] },
+      },
+    })
+
+    // 2 of 3 answered -> no early reveal
+    component['handleEvent']({
+      type: 'ANSWER_RECEIVED',
+      payload: { slideIndex: 1, answeredCount: 2, totalCount: 3 },
+    })
+    jest.advanceTimersByTime(1500)
+    expect(mockSessionService.revealAnswers).not.toHaveBeenCalled()
+
+    // 3 of 3 answered -> scheduled for 1s, then cancelled by pause
+    component['handleEvent']({
+      type: 'ANSWER_RECEIVED',
+      payload: { slideIndex: 1, answeredCount: 3, totalCount: 3 },
+    })
+    jest.advanceTimersByTime(500)
+    component['togglePause']()
+    jest.advanceTimersByTime(1500)
+    expect(mockSessionService.revealAnswers).not.toHaveBeenCalled()
+
+    // Unpause -> re-schedules and triggers reveal once
+    component['togglePause']()
+    jest.advanceTimersByTime(1000)
+    expect(mockSessionService.revealAnswers).toHaveBeenCalledTimes(1)
+    expect(component['stage']()).toBe('REVEAL')
+
+    // Duplicate reveal call on same slide is ignored
+    component['revealAnswers']()
+    expect(mockSessionService.revealAnswers).toHaveBeenCalledTimes(1)
+  })
+
+  it('should guard nextStep against duplicate in-flight calls until next slide starts', () => {
+    mockSessionService.nextQuestion.mockClear()
+    component['nextStep']()
+    component['nextStep']()
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(1)
+
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 2,
+        totalSlides: 2,
+        timerSeconds: 20,
+        question: { id: 'q2', type: 'QUIZZ', label: 'Q2', answers: [] },
+      },
+    })
+    component['nextStep']()
+    expect(mockSessionService.nextQuestion).toHaveBeenCalledTimes(2)
+  })
+
+  it('should render custom backgroundPictureUrl with contrast veil during QUESTION and REVEAL only', () => {
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 2,
+        timerSeconds: 20,
+        question: {
+          id: 'q1',
+          type: 'QUIZZ',
+          label: 'Background Test',
+          backgroundPictureUrl: '/quezap-public-images/bg-space.webp',
+          answers: [{ id: 'a1', label: 'A' }],
+        },
+      },
+    })
+    fixture.detectChanges()
+
+    expect(component['activeBackgroundPictureUrl']()).toBe('/quezap-public-images/bg-space.webp')
+    const bgLayer = fixture.nativeElement.querySelector('.bg-cover.bg-center') as HTMLElement | null
+    const veil = fixture.nativeElement.querySelector('.bg-slate-950\\/65') as HTMLElement | null
+    expect(bgLayer).toBeTruthy()
+    expect(veil).toBeTruthy()
+
+    component['stage'].set('REVEAL')
+    fixture.detectChanges()
+    expect(component['activeBackgroundPictureUrl']()).toBe('/quezap-public-images/bg-space.webp')
+
+    component['stage'].set('PODIUM')
+    fixture.detectChanges()
+    expect(component['activeBackgroundPictureUrl']()).toBeUndefined()
   })
 })

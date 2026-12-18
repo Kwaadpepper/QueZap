@@ -17,7 +17,7 @@
 }
 
 .question-phrase {
-  @apply font-body text-color-emphasis mb-0 px-4 py-3 sm:px-6 sm:py-5 text-center font-bold leading-snug break-words;
+  @apply font-body text-color-emphasis mb-0 px-3 py-2 sm:px-6 sm:py-4 text-center font-bold leading-snug break-words;
 
   font-size: var(--fs-question);
   letter-spacing: normal;

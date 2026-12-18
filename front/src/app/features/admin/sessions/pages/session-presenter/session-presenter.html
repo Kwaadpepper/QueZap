@@ -1,9 +1,21 @@
 <div class="presenter-container h-screen max-h-screen overflow-hidden flex flex-col p-3 md:p-5 relative select-none">
+  @if (activeBackgroundImageStyle(); as bgStyle) {
+    <div
+      class="pointer-events-none absolute inset-0 z-0 bg-cover bg-center transition-opacity duration-500"
+      aria-hidden="true"
+      [style.background-image]="bgStyle"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-0 z-0 bg-slate-950/65"
+      aria-hidden="true"
+    ></div>
+  }
+
   <div class="sr-only" aria-live="polite" aria-atomic="true">
     {{ liveAnnouncement() }}
   </div>
   <!-- Top bar -->
-  <header class="flex justify-between items-center gap-3 pb-2.5 border-b border-slate-700/50 relative z-20 shrink-0">
+  <header class="flex justify-between items-center gap-3 pb-2.5 border-b border-slate-700/50 relative z-40 shrink-0">
     <div class="flex items-center gap-3 min-w-0">
       <span class="text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300 shrink-0">QUEZAP</span>
       <span class="px-4 py-1.5 bg-slate-800/90 border border-slate-700 rounded-full text-sm font-bold text-slate-200 shadow-md truncate max-w-52 lg:max-w-sm">
@@ -20,6 +32,17 @@
         <span class="text-xl font-black text-white">{{ participants().length }}</span>
         <span class="text-slate-400 text-xs font-semibold">{{ participants().length === 1 ? 'joueur' : 'joueurs' }}</span>
       </div>
+
+      <!-- Indicateur Mode Auto visible dès le LOBBY -->
+      @if (stage() !== 'PODIUM' && progressionMode() === 'AUTOMATIC') {
+        <div
+          class="flex items-center gap-1.5 px-3 py-1.5 min-h-10 rounded-2xl border border-indigo-400/60 bg-indigo-950/85 text-indigo-200 text-xs font-extrabold whitespace-nowrap shadow-md"
+          title="Progression automatique active"
+        >
+          <i class="pi pi-bolt text-amber-300"></i>
+          <span>Mode Auto ({{ explanationDurationSeconds() }}s)</span>
+        </div>
+      }
 
       <!-- In-game controls (active during quiz stages, hidden in lobby / podium) -->
       @if (stage() !== 'LOBBY' && stage() !== 'PODIUM') {
@@ -54,8 +77,10 @@
           <i class="pi" [class.pi-play]="isPaused()" [class.pi-pause]="!isPaused()"></i>
           <span>{{ isPaused() ? '▶️ Reprendre' : '⏸️ Mettre en pause' }}</span>
         </button>
+      }
 
-        <!-- Menu options secondaires -->
+      <!-- Menu options secondaires (accessible dès le LOBBY) -->
+      @if (stage() !== 'PODIUM') {
         <div
           #optionsMenuContainer
           class="relative"
@@ -124,16 +149,19 @@
               <!-- Auto-révélation -->
               <button
                 type="button"
-                class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md cursor-pointer active:scale-95"
-                title="Révéler automatiquement la bonne réponse quand le compte à rebours atteint 0s"
-                [class.bg-emerald-950/80]="autoReveal()"
-                [class.border-emerald-500/60]="autoReveal()"
-                [class.text-emerald-300]="autoReveal()"
-                [class.bg-slate-800/90]="!autoReveal()"
-                [class.border-slate-700]="!autoReveal()"
-                [class.text-slate-300]="!autoReveal()"
+                class="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl border text-xs font-bold transition shadow-md active:scale-95"
+                [title]="progressionMode() === 'AUTOMATIC' ? 'Toujours active en Mode Automatique' : 'Révéler automatiquement la bonne réponse quand le compte à rebours atteint 0s ou que tous les joueurs ont répondu'"
+                [disabled]="progressionMode() === 'AUTOMATIC'"
+                [class.cursor-not-allowed]="progressionMode() === 'AUTOMATIC'"
+                [class.cursor-pointer]="progressionMode() !== 'AUTOMATIC'"
+                [class.bg-emerald-950/80]="autoReveal() || progressionMode() === 'AUTOMATIC'"
+                [class.border-emerald-500/60]="autoReveal() || progressionMode() === 'AUTOMATIC'"
+                [class.text-emerald-300]="autoReveal() || progressionMode() === 'AUTOMATIC'"
+                [class.bg-slate-800/90]="!autoReveal() && progressionMode() !== 'AUTOMATIC'"
+                [class.border-slate-700]="!autoReveal() && progressionMode() !== 'AUTOMATIC'"
+                [class.text-slate-300]="!autoReveal() && progressionMode() !== 'AUTOMATIC'"
                 (click)="toggleAutoReveal()">
-                <i class="pi" [class.pi-check-circle]="autoReveal()" [class.pi-circle]="!autoReveal()"></i>
+                <i class="pi" [class.pi-check-circle]="autoReveal() || progressionMode() === 'AUTOMATIC'" [class.pi-circle]="!autoReveal() && progressionMode() !== 'AUTOMATIC'"></i>
                 <span>Auto-révélation (0s)</span>
               </button>
             </div>
@@ -149,6 +177,30 @@
       </button>
     </div>
   </header>
+
+  <!-- OVERLAY TRANSITION AUTOMATIQUE 2S (PAUSABLE) -->
+  @if (isTransitioningNext()) {
+    <div
+      class="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-md p-6"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="w-full max-w-md rounded-3xl border border-indigo-400/50 bg-slate-900/95 p-6 text-center shadow-2xl">
+        <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-indigo-300 mb-2">
+          {{ isPaused() ? 'Transition en pause' : 'Transition automatique' }}
+        </p>
+        <h3 class="text-2xl md:text-3xl font-black text-white mb-4">
+          {{ isLastQuestion() ? 'Direction le Podium Final…' : 'Question suivante…' }}
+        </h3>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800 border border-slate-700">
+          <div
+            class="h-full rounded-full bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 transition-[width] duration-75 ease-linear"
+            [style.width.%]="transitionProgressPercent()"
+          ></div>
+        </div>
+      </div>
+    </div>
+  }
 
   <!-- BANDEAU EN PAUSE -->
   @if (isPaused() && !showJoinOverlay()) {
@@ -222,37 +274,49 @@
     </div>
   }
 
-  <!-- LOBBY SCREEN -->
+  <!-- LOBBY SCREEN (Kahoot-style full-width landscape layout) -->
   @if (stage() === 'LOBBY') {
-    <main class="flex-1 min-h-0 flex flex-col items-center justify-between text-center py-2 relative z-20 overflow-hidden">
-      <p class="text-slate-300 text-xl md:text-2xl mb-1 font-semibold tracking-wide shrink-0">
-        Rejoignez la partie sur <strong class="text-indigo-400 font-extrabold text-2xl md:text-3xl underline decoration-indigo-500/50 underline-offset-4">{{ displayJoinUrl() }}</strong>
-      </p>
-
-      <!-- Giant PIN and QR Code Card Container -->
-      <div class="my-2 flex flex-col md:flex-row items-stretch justify-center gap-6 max-w-4xl w-full shrink-0">
-        <!-- Giant PIN Card -->
-        <div class="flex-1 flex flex-col justify-center bg-slate-900/90 border-2 border-indigo-500/40 p-4 sm:p-6 rounded-3xl shadow-2xl backdrop-blur-xl">
-          <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-1">Code PIN de session</p>
-          <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.15em] select-all">{{ formattedSessionCode() }}</p>
-          <p class="text-xs text-slate-400 mt-1 font-medium">Saisissez ce code sur votre smartphone pour entrer</p>
+    <main class="flex-1 min-h-0 flex flex-col w-full gap-2.5 md:gap-3 py-2 relative z-20 overflow-hidden">
+      <!-- Bandeau supérieur compact (~22-26% hauteur) : URL + PIN géant + QR code zoomable -->
+      <section class="lobby-top-banner w-full shrink-0 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4 px-4 md:px-5 py-2.5 md:py-3 rounded-3xl bg-slate-900/90 border-2 border-indigo-500/40 shadow-2xl backdrop-blur-xl">
+        <!-- URL de connexion -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left min-w-0 flex-1">
+          <span class="text-xs uppercase tracking-[0.25em] font-extrabold text-slate-400">
+            Rejoignez la partie sur
+          </span>
+          <strong class="text-indigo-400 font-extrabold text-lg md:text-xl xl:text-2xl underline decoration-indigo-500/50 underline-offset-4 break-words max-w-full">
+            {{ displayJoinUrl() }}
+          </strong>
+          <span class="text-xs text-slate-400 mt-1 hidden 2xl:inline font-medium">
+            Saisissez le code PIN ou scannez le QR code sur votre smartphone
+          </span>
         </div>
 
-        <!-- Stylized QR Code Visual Card (Click to zoom) -->
+        <!-- Code PIN géant -->
+        <div class="flex flex-col items-center justify-center text-center shrink-0 px-2">
+          <p class="text-[11px] uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-0.5">Code PIN de session</p>
+          <p class="glow-pin text-5xl sm:text-6xl lg:text-7xl 2xl:text-8xl font-black text-white font-mono tracking-[0.12em] leading-none select-all">{{ formattedSessionCode() }}</p>
+        </div>
+
+        <!-- QR Code compact cliquable (zoom) -->
         <button
           type="button"
-          class="qr-box w-52 sm:w-56 shrink-0 flex flex-col items-center justify-center bg-white rounded-3xl p-3 shadow-2xl cursor-pointer hover:scale-105 transition-all group text-left border-0"
+          class="qr-box-compact shrink-0 flex items-center gap-2.5 bg-white rounded-2xl p-2 shadow-xl cursor-pointer hover:scale-105 transition-transform group border-2 border-indigo-400/60"
           title="Cliquez pour agrandir le QR code"
+          aria-label="Agrandir le QR code de la session"
           (click)="toggleQrZoom()">
-          <div class="w-full flex flex-col items-center justify-center p-2.5 border-4 border-slate-900 rounded-2xl bg-slate-50 relative">
-            <qrcode [qrdata]="joinUrl()" [width]="148" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
-            <span class="text-sm font-black uppercase tracking-wider text-slate-900 mt-1.5 flex items-center gap-1 group-hover:text-indigo-600 transition">
+          <div class="rounded-xl border-2 border-slate-900 bg-slate-50 p-1">
+            <qrcode [qrdata]="joinUrl()" [width]="108" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
+          </div>
+          <div class="hidden xl:flex flex-col items-start pr-2 text-left">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-indigo-600 transition flex items-center gap-1">
               <i class="pi pi-search-plus text-xs"></i>
-              Scanner pour jouer
+              Scanner
             </span>
+            <span class="text-[11px] font-semibold text-slate-500">Cliquer pour zoomer</span>
           </div>
         </button>
-      </div>
+      </section>
 
       <!-- High-definition Zoomed QR Code Modal -->
       @if (qrZoomed()) {
@@ -274,6 +338,7 @@
             <p class="text-slate-900 font-black text-2xl mt-4 text-center">Scannez pour rejoindre la partie</p>
             <p class="text-indigo-600 font-mono font-bold text-lg mt-1 text-center select-all">{{ joinUrl() }}</p>
             <button
+              type="button"
               class="mt-6 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition text-sm cursor-pointer"
               (click)="toggleQrZoom()">
               Fermer le zoom ✕
@@ -282,23 +347,34 @@
         </div>
       }
 
-      <!-- Connected Players Area -->
-      <div class="w-full max-w-4xl flex-1 min-h-0 flex flex-col overflow-hidden my-2">
-        <div class="flex justify-between items-center mb-2 px-2 shrink-0">
+      <!-- Grande scène joueurs (~65% hauteur) pleine largeur avec cartes XXL adaptatives -->
+      <section class="w-full flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="flex justify-between items-center mb-1.5 px-2 shrink-0">
           <h3 class="text-lg md:text-xl font-extrabold text-slate-200">
             Joueurs connectés ({{ participants().length }})
           </h3>
         </div>
 
-        <div class="flex flex-wrap justify-center gap-2.5 p-4 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
+        <div class="flex flex-wrap content-start justify-center gap-3 md:gap-4 p-4 md:p-5 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
           @for (p of participants(); track p.name) {
-            <div class="player-card-anim flex items-center gap-2.5 bg-slate-800/90 px-3.5 py-2 rounded-2xl border border-slate-700/80 text-lg font-bold shadow-md transition-all hover:scale-105 group">
+            <div
+              class="player-card-anim flex items-center bg-slate-800/90 rounded-2xl border border-slate-700/80 font-extrabold shadow-lg transition-transform hover:scale-105 group"
+              [ngClass]="{
+                'gap-3.5 px-5 py-3 text-2xl lg:text-3xl': lobbyCardDensity() === 'xl',
+                'gap-3 px-4 py-2.5 text-xl lg:text-2xl': lobbyCardDensity() === 'lg',
+                'gap-2.5 px-3.5 py-2 text-lg lg:text-xl': lobbyCardDensity() === 'md',
+              }">
               <quizz-participant-icon
-                class="h-9 w-9 shrink-0 rounded-full ring-2 ring-slate-600/80 shadow-inner"
+                class="shrink-0 rounded-full ring-2 ring-slate-600/80 shadow-inner"
+                [ngClass]="{
+                  'h-12 w-12 lg:h-14 lg:w-14': lobbyCardDensity() === 'xl',
+                  'h-10 w-10 lg:h-12 lg:w-12': lobbyCardDensity() === 'lg',
+                  'h-9 w-9': lobbyCardDensity() === 'md',
+                }"
                 [avatarId]="p.avatarId"
                 [nickname]="p.name"
               />
-              <span class="text-white">{{ p.name }}</span>
+              <span class="text-white leading-tight">{{ p.name }}</span>
               <button
                 type="button"
                 class="ml-1 text-slate-400 hover:text-red-400 focus:text-red-400 opacity-70 md:opacity-0 md:group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 transition cursor-pointer p-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
@@ -309,13 +385,13 @@
               </button>
             </div>
           } @empty {
-            <div class="flex flex-col items-center justify-center my-auto py-4">
-              <i class="pi pi-users text-3xl text-slate-600 mb-1"></i>
-              <p class="text-slate-400 text-base italic">En attente des premiers participants...</p>
+            <div class="flex flex-col items-center justify-center my-auto py-6">
+              <i class="pi pi-users text-4xl text-slate-600 mb-2"></i>
+              <p class="text-slate-400 text-lg italic">En attente des premiers participants...</p>
             </div>
           }
         </div>
-      </div>
+      </section>
 
       <!-- Accessible Kick Confirmation Modal -->
       @if (playerToKick(); as targetPlayer) {
@@ -380,8 +456,8 @@
         </div>
       }
 
-      <!-- Action Bar on Lobby Bottom -->
-      <div class="w-full max-w-4xl shrink-0 py-2.5 px-6 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-between z-30 shadow-2xl rounded-2xl mt-1">
+      <!-- Action Bar on Lobby Bottom (full width) -->
+      <div class="w-full shrink-0 py-2.5 px-6 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-between z-30 shadow-2xl rounded-2xl">
         <div class="flex items-center gap-3">
           <i class="pi pi-users text-xl text-emerald-400"></i>
           <span class="text-lg font-bold text-white">
@@ -390,6 +466,7 @@
         </div>
         @if (participants().length >= 1) {
           <button
+            type="button"
             class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-lg rounded-2xl shadow-[0_0_25px_rgba(16,185,129,0.5)] transition transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2"
             (click)="startQuiz()">
             <span>Démarrer le Quizz</span>

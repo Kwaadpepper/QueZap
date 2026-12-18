@@ -90,6 +90,13 @@ export const ActiveSessionStore = signalStore(
         e => e.participantName.trim().toLowerCase() === myName.trim().toLowerCase(),
       )
     }),
+    currentBackgroundPicture: computed(() => {
+      const q = store.question()
+      if (q && 'backgroundPicture' in q) {
+        return q.backgroundPicture
+      }
+      return undefined
+    }),
   })),
 
   withMethods((

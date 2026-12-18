@@ -45,6 +45,7 @@ interface SsePayloadQuestion {
   picture?: string
   pictureUrl?: string
   pictureFilename?: string
+  backgroundPictureUrl?: string
   timerSeconds?: number
   answers?: SsePayloadAnswer[]
 }
@@ -69,6 +70,7 @@ interface SsePayload {
   picture?: string
   pictureUrl?: string
   pictureFilename?: string
+  backgroundPictureUrl?: string
   question?: SsePayloadQuestion
   theme?: {
     id: string
@@ -414,6 +416,9 @@ export class SessionObserverSseService implements SessionObserverService {
             || q.picture
             || payload.pictureUrl
             || payload.picture) as PictureUrl | undefined,
+          backgroundPicture: (q.backgroundPictureUrl
+            || payload.backgroundPictureUrl
+            || undefined) as PictureUrl | undefined,
           limit: { seconds, deadline: payload.deadline },
           answers: rawAnswers.map((a, idx) => ({
             index: typeof a.index === 'number' ? a.index : idx,
