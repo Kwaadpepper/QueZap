@@ -8,7 +8,7 @@ import com.quezap.domain.models.valueobjects.identifiers.ThemeId;
 import org.jspecify.annotations.Nullable;
 
 @Component
-public class StringToThemeId implements Converter<String, ThemeId> {
+public class StringToThemeId implements Converter<String, @Nullable ThemeId> {
 
   @Override
   public @Nullable ThemeId convert(@Nullable String source) {

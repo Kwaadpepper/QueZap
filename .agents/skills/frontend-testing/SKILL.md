@@ -1,13 +1,13 @@
 ---
 name: frontend-testing
 description: >-
-  Procedures, best practices, and fast commands for testing the QueZap Angular 21 frontend
+  Procedures, best practices, and fast commands for testing the QueZap Angular 22 frontend
   with Jest, NgRx Signal Stores, Zod, ESLint, and Stylelint.
 ---
 
 # Frontend Testing Guide (QueZap)
 
-This skill provides guidelines and fast commands to test and validate the Angular 21 frontend.
+This skill provides guidelines and fast commands to test and validate the Angular 22 frontend.
 
 ## ⚡ Fast Feedback Loop (Targeted Jest Testing)
 
@@ -51,7 +51,7 @@ bun run build
 
 ---
 
-## 🧩 Angular 21 & Testing Conventions
+## 🧩 Angular 22 & Testing Conventions
 
 1. **Standalone Components & Signal Inputs**:
    - Use `TestBed.configureTestingModule({ imports: [MyComponent] })`.

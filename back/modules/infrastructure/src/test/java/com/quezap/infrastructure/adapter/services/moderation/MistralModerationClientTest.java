@@ -12,11 +12,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.quezap.infrastructure.adapter.services.moderation.ExternalNicknameModerator.Verdict;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 class MistralModerationClientTest {
 

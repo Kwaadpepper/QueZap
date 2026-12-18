@@ -7,7 +7,7 @@ Real-time interactive classroom quiz application (projector/host screen + mobile
 ## 🚀 Production Deployment (Docker + GraalVM Native + RustFS)
 
 [docker-compose.yml](docker-compose.yml) provides a production-ready stack:
-- **Pre-built `linux/amd64` images** published to GitHub Container Registry (`ghcr.io/kwaadpepper/quezap-backend` & `ghcr.io/kwaadpepper/quezap-frontend`) on every `v*` release tag.
+- **Pre-built `linux/amd64` images** published to GitHub Container Registry (`ghcr.io/kwaadpepper/quezap-backend`, `ghcr.io/kwaadpepper/quezap-cli`, & `ghcr.io/kwaadpepper/quezap-frontend`) on every `v*` release tag.
 - **GraalVM 25 native backend** (`back/Dockerfile.native`): instant startup and low memory footprint.
 - **RustFS S3-compatible object storage** with automatic public bucket creation and UID `10001` volume permission setup.
 - **Persistent storage** via named Docker volumes (`quezap_postgres_data`, `quezap_rustfs_data`, `quezap_rustfs_logs`).
@@ -37,7 +37,7 @@ docker compose pull
 docker compose up -d
 ```
 
-> **Database migrations (Flyway)**: `quezap-backend` automatically runs versioned SQL migrations (`db/migration/V*__*.sql`) at startup and validates the schema with Hibernate (`ddl-auto=validate`). Upgrading an existing `v2.0.0` production database is seamless thanks to `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` (baselines existing tables at `V1` without data loss). Always take a PostgreSQL backup (`pg_dump`) before upgrading production.
+> **Database migrations (Flyway)**: `quezap-backend` automatically runs versioned SQL migrations (`db/migration/V1`–`V5`) at startup and validates the schema with Hibernate (`ddl-auto=validate`). Upgrading an existing `v2.x` production database is seamless thanks to `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` (baselines existing tables at `V1` without data loss). Always take a PostgreSQL backup (`pg_dump`) before upgrading production.
 
 To build locally instead of pulling from GHCR, run `docker compose up -d --build` (allow 6–8 GB of RAM for the GraalVM native compilation in `back/Dockerfile.native`, or switch `dockerfile` to `Dockerfile` to run on the JVM).
 
@@ -122,7 +122,7 @@ docker compose --profile cli pull cli
 docker compose --profile cli run --rm cli
 ```
 
-Available user CRUD commands inside Spring Shell:
+Available commands inside Spring Shell 4:
 ```text
 users list
 users show --user <name-or-uuid>
@@ -131,6 +131,10 @@ users rename --user <name-or-uuid> --new-name <new-name>
 users reset-password --user <name-or-uuid> [--password <password>]
 users activate --user <name-or-uuid>
 users delete --user <name-or-uuid>
+
+moderation list
+moderation block --word <term> [--category <category>]
+moderation unblock --word <term>
 ```
 
 ---
@@ -160,7 +164,7 @@ docker compose down -v
 
 ## 🛠️ Tech Stack & Module Documentation
 
-- **Backend**: Spring Boot 3.5.16 (Java 25 / GraalVM 25 Native), DDD & Hexagonal Architecture, Spring Security (JWT + Argon2), RustFS S3, PostgreSQL 17 → [back/README.md](back/README.md)
+- **Backend**: Spring Boot 4.2.1 (Java 25 / GraalVM 25 Native, Hibernate ORM 7, Jackson 3, Flyway 12, Spring Shell 4), DDD & Hexagonal Architecture, Spring Security (JWT + Argon2), automatic WebP image optimization (`cwebp`), customizable quiz/question backgrounds, RustFS S3, PostgreSQL 17 → [back/README.md](back/README.md)
 - **Frontend**: Angular 22 (Standalone, Zoneless, Signals), `@ngrx/signals`, OpenNG Optimus UI v2 (MIT), Tailwind CSS v4, PWA Service Worker, SSE → [front/README.md](front/README.md)
 
 ## 🌍 Self-Hosting

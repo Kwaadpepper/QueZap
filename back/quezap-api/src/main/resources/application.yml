@@ -33,8 +33,6 @@ spring:
   shell:
     interactive:
       enabled: false
-    script:
-      enabled: false
     history:
       enabled: false
       name:

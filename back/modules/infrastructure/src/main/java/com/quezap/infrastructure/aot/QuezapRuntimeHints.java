@@ -122,7 +122,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
               TypeReference.of(className),
               MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
               MemberCategory.INVOKE_DECLARED_METHODS,
-              MemberCategory.DECLARED_FIELDS);
+              MemberCategory.ACCESS_DECLARED_FIELDS);
     }
     hints.resources().registerPattern("META-INF/services/io.jsonwebtoken.*");
     logger.info(
@@ -183,7 +183,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
               TypeReference.of(className),
               MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
               MemberCategory.INVOKE_DECLARED_METHODS,
-              MemberCategory.DECLARED_FIELDS);
+              MemberCategory.ACCESS_DECLARED_FIELDS);
     }
 
     logger.info(
@@ -220,7 +220,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
             entityClass,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS,
-            MemberCategory.DECLARED_FIELDS);
+            MemberCategory.ACCESS_DECLARED_FIELDS);
   }
 
   private void findAndRegisterForSpringAopProxy(

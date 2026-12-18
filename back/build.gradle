@@ -1,7 +1,6 @@
 plugins {
   alias(libs.plugins.springBoot) apply false
   alias(libs.plugins.dependencyManagement) apply false
-  alias(libs.plugins.hibernateOrm) apply false
   alias(libs.plugins.graalvmNative) apply false
   alias(libs.plugins.errorProne) apply false
   alias(libs.plugins.nullaway) apply false
@@ -16,6 +15,7 @@ version = '0.0.1-SNAPSHOT'
 description = 'Quizz application backend'
 
 def applicationProjects = [':quezap-api', ':quezap-cli']
+def rootLibs = libs
 
 subprojects {
   var projectIsAnApplication = applicationProjects.contains(project.path)
@@ -23,18 +23,16 @@ subprojects {
     apply plugin: 'java'
   } else {
     apply plugin: 'java-library'
-    apply plugin: libs.plugins.dependencyManagement.get().pluginId
+    apply plugin: rootLibs.plugins.dependencyManagement.get().pluginId
   }
-  apply plugin: libs.plugins.errorProne.get().pluginId
-  apply plugin: libs.plugins.nullaway.get().pluginId
+  apply plugin: rootLibs.plugins.errorProne.get().pluginId
+  apply plugin: rootLibs.plugins.nullaway.get().pluginId
   apply plugin: 'jacoco'
 
-  repositories { mavenCentral() }
-
   java {
-    sourceCompatibility = libs.versions.javaLts.get() as String
-    targetCompatibility = libs.versions.javaLts.get() as String
-    toolchain { languageVersion = JavaLanguageVersion.of(libs.versions.javaLts.get() as String) }
+    toolchain {
+      languageVersion = JavaLanguageVersion.of(rootLibs.versions.javaLts.get())
+    }
   }
 
   configurations {
@@ -44,10 +42,11 @@ subprojects {
 
   // Security BOM overrides for Spring Boot managed transitive dependencies
   // (Tomcat CVE-2026-86248 / CVE-2026-133325, Jackson CVE-2026-110879 / CVE-2026-68497 / CVE-2026-91776)
-  ext['tomcat.version'] = libs.versions.tomcat.get()
-  ext['jackson-bom.version'] = libs.versions.jacksonBom.get()
-  ext['postgresql.version'] = libs.versions.postgresql.get()
-  ext['netty.version'] = libs.versions.netty.get()
+  ext['tomcat.version'] = rootLibs.versions.tomcat.get()
+  ext['jackson-bom.version'] = rootLibs.versions.jacksonBom.get()
+  ext['jackson-2-bom.version'] = rootLibs.versions.jackson2Bom.get()
+  ext['postgresql.version'] = rootLibs.versions.postgresql.get()
+  ext['netty.version'] = rootLibs.versions.netty.get()
 
   // BOM Spring Boot only to libraries (apps inherit via Spring Boot plugin)
   if (!projectIsAnApplication) {
@@ -57,20 +56,20 @@ subprojects {
   }
 
   // Override Guava version to avoid conflicts
-  configurations.all { resolutionStrategy { force "com.google.guava:guava:${libs.versions.guava.get()}" } }
+  configurations.all { resolutionStrategy { force "com.google.guava:guava:${rootLibs.versions.guava.get()}" } }
 
   // All modules dependencies
   dependencies {
-    errorprone libs.error.prone.core
-    errorprone libs.nullaway
+    errorprone rootLibs.error.prone.core
+    errorprone rootLibs.nullaway
 
-    compileOnly libs.jspecify
-    testCompileOnly libs.jspecify
+    compileOnly rootLibs.jspecify
+    testCompileOnly rootLibs.jspecify
 
-    testImplementation libs.spring.boot.starter.test
-    testRuntimeOnly libs.junit.platform.launcher
+    testImplementation rootLibs.spring.boot.starter.test
+    testRuntimeOnly rootLibs.junit.platform.launcher
 
-    mockitoAgent(libs.mockito.core)
+    mockitoAgent(rootLibs.mockito.core)
   }
 
   // --- Error Prone / NullAway ---
@@ -93,12 +92,13 @@ subprojects {
     }
     if (enableNullAway && !isAotTask) { options.compilerArgs << '-Werror' }
     options.compilerArgs << '-Xlint:deprecation'
+    options.compilerArgs << '-parameters'
   }
 
   // --- Checkstyle ---
   apply plugin: 'checkstyle'
   checkstyle {
-    toolVersion = libs.versions.checkstyle.get()
+    toolVersion = rootLibs.versions.checkstyle.get()
     configFile = file("${rootDir}/checkstyle/checkstyle.xml")
     configProperties = [
       'org.checkstyle.google.suppressionfilter.config': file("${rootDir}/checkstyle/checkstyle-suppressions.xml"),
@@ -129,21 +129,11 @@ subprojects {
 
 // Dependencies specific to modules
 project(":modules:shared") {
-  dependencies {
-    compileOnly(libs.jspecify)
-
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
-  }
 }
 
 project(":modules:domain") {
   dependencies {
     api(project(":modules:shared"))
-    compileOnly(libs.jspecify)
-
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
   }
 }
 
@@ -152,18 +142,15 @@ project(":modules:application") {
     api(project(":modules:domain"))
     api(project(":modules:shared"))
 
-    implementation("org.springframework.boot:spring-boot-starter")
-    implementation(libs.spring.boot.starter.web)
-    implementation("org.springframework.boot:spring-boot-starter-aop")
-    implementation("org.springframework:spring-tx")
-    implementation(libs.spring.boot.starter.validation)
-    implementation(libs.spring.boot.starter.security)
-    implementation("com.fasterxml.jackson.core:jackson-databind")
-    implementation(libs.tika.core)
-    implementation(libs.tika.parser)
-
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    implementation(rootLibs.spring.boot.starter)
+    implementation(rootLibs.spring.boot.starter.web)
+    implementation(rootLibs.spring.boot.starter.aspectj)
+    implementation(rootLibs.spring.tx)
+    implementation(rootLibs.spring.boot.starter.validation)
+    implementation(rootLibs.spring.boot.starter.security)
+    implementation(rootLibs.jackson.databind)
+    implementation(rootLibs.tika.core)
+    implementation(rootLibs.tika.parser)
   }
 }
 
@@ -173,7 +160,7 @@ project(":modules:infrastructure") {
       // Build-time Hibernate bytecode enhancement (Gradle 9 compatible replacement for
       // org.hibernate.orm plugin) so GraalVM native images never need runtime HibernateProxy.
       def classesDir = destinationDirectory.get().asFile
-      def urls = ([classesDir] + configurations.compileClasspath.files).collect { it.toURI().toURL() } as URL[]
+      def urls = ([classesDir] + configurations.compileClasspath.files + configurations.runtimeClasspath.files).collect { it.toURI().toURL() } as URL[]
       def cl = new URLClassLoader(urls, Thread.currentThread().contextClassLoader)
       try {
         def providerClass = cl.loadClass('org.hibernate.bytecode.internal.bytebuddy.BytecodeProviderImpl')
@@ -220,33 +207,30 @@ project(":modules:infrastructure") {
     api(project(":modules:application"))
     implementation(project(":modules:domain"))
 
-    implementation("org.springframework.boot:spring-boot-starter")
-    implementation(libs.spring.boot.starter.data.jpa)
-    implementation(libs.flyway.core)
-    runtimeOnly(libs.flyway.database.postgresql)
-    implementation("org.springframework:spring-tx")
-    implementation("org.springframework.security:spring-security-crypto")
-    implementation(libs.tika.core)
-    implementation(libs.tika.parser)
-    implementation(platform(libs.aws.bom))
-    implementation(libs.s3)
-    implementation(libs.auth)
-    implementation(libs.bouncy.castle)
-    implementation(libs.jjwt.api)
-    implementation(libs.jjwt.impl)
-    implementation(libs.jjwt.jackson)
-    implementation("com.fasterxml.jackson.core:jackson-databind")
-    implementation(libs.serial.int.caster)
-
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    implementation(rootLibs.spring.boot.starter)
+    implementation(rootLibs.spring.boot.starter.data.jpa)
+    implementation(rootLibs.spring.boot.starter.flyway)
+    runtimeOnly(rootLibs.flyway.database.postgresql)
+    implementation(rootLibs.spring.tx)
+    implementation(rootLibs.spring.security.crypto)
+    implementation(rootLibs.tika.core)
+    implementation(rootLibs.tika.parser)
+    implementation(platform(rootLibs.aws.bom))
+    implementation(rootLibs.s3)
+    implementation(rootLibs.auth)
+    implementation(rootLibs.bouncy.castle)
+    implementation(rootLibs.jjwt.api)
+    implementation(rootLibs.jjwt.impl)
+    implementation(rootLibs.jjwt.jackson)
+    implementation(rootLibs.jackson.databind)
+    implementation(rootLibs.serial.int.caster)
   }
 }
 
 project(":quezap-api") {
-  apply plugin: libs.plugins.springBoot.get().pluginId
-  apply plugin: libs.plugins.dependencyManagement.get().pluginId
-  apply plugin: libs.plugins.graalvmNative.get().pluginId
+  apply plugin: rootLibs.plugins.springBoot.get().pluginId
+  apply plugin: rootLibs.plugins.dependencyManagement.get().pluginId
+  apply plugin: rootLibs.plugins.graalvmNative.get().pluginId
 
   dependencyManagement {
     imports { mavenBom(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES) }
@@ -257,22 +241,21 @@ project(":quezap-api") {
     implementation(project(":modules:domain"))
     implementation(project(":modules:infrastructure"))
 
-    implementation(libs.spring.boot.starter.web)
-    implementation(libs.spring.boot.starter.validation)
-    implementation(libs.spring.boot.starter.actuator)
-    implementation(libs.spring.boot.starter.data.jpa)
-    implementation(libs.flyway.core)
-    implementation(libs.spring.boot.starter.mail)
-    implementation(libs.spring.boot.starter.security)
-    implementation(libs.springdoc.openapi)
-    developmentOnly(libs.spring.boot.devtools)
-    runtimeOnly(libs.h2)
-    runtimeOnly(libs.postgresql)
-    annotationProcessor(libs.spring.boot.config.processor)
+    implementation(rootLibs.spring.boot.starter.web)
+    implementation(rootLibs.spring.boot.starter.validation)
+    implementation(rootLibs.spring.boot.starter.actuator)
+    implementation(rootLibs.spring.boot.starter.data.jpa)
+    implementation(rootLibs.spring.boot.starter.flyway)
+    implementation(rootLibs.spring.boot.starter.mail)
+    implementation(rootLibs.spring.boot.starter.security)
+    implementation(rootLibs.springdoc.openapi)
+    developmentOnly(rootLibs.spring.boot.devtools)
+    runtimeOnly(rootLibs.h2)
+    runtimeOnly(rootLibs.postgresql)
+    annotationProcessor(rootLibs.spring.boot.config.processor)
 
-    testImplementation(libs.spring.boot.starter.test)
-    testImplementation(libs.spring.security.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(rootLibs.spring.boot.starter.security.test)
+    testImplementation(rootLibs.spring.boot.starter.webmvc.test)
   }
 
   graalvmNative {
@@ -295,15 +278,19 @@ project(":quezap-api") {
     }
   }
 
+  tasks.named('bootJar') {
+    archiveFileName.set('quezap-api.jar')
+  }
+
   tasks.named('bootRun') {
     outputs.upToDateWhen { false }
   }
 }
 
 project(":quezap-cli") {
-  apply plugin: libs.plugins.springBoot.get().pluginId
-  apply plugin: libs.plugins.dependencyManagement.get().pluginId
-  apply plugin: libs.plugins.graalvmNative.get().pluginId
+  apply plugin: rootLibs.plugins.springBoot.get().pluginId
+  apply plugin: rootLibs.plugins.dependencyManagement.get().pluginId
+  apply plugin: rootLibs.plugins.graalvmNative.get().pluginId
 
   dependencyManagement {
     imports { mavenBom(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES) }
@@ -314,15 +301,17 @@ project(":quezap-cli") {
     implementation(project(":modules:domain"))
     implementation(project(":modules:infrastructure"))
     implementation(project(":modules:shared"))
-    implementation("org.springframework.boot:spring-boot-starter-aop")
-    implementation(libs.spring.boot.starter.data.jpa)
-    runtimeOnly(libs.postgresql)
-    runtimeOnly(libs.h2)
-    implementation(libs.spring.shell.starter)
-    annotationProcessor(libs.spring.boot.config.processor)
+    implementation(rootLibs.spring.boot.starter.aspectj)
+    implementation(rootLibs.spring.boot.starter.data.jpa)
+    runtimeOnly(rootLibs.postgresql)
+    runtimeOnly(rootLibs.h2)
+    implementation(rootLibs.spring.shell.starter)
+    implementation(rootLibs.spring.shell.jline)
+    annotationProcessor(rootLibs.spring.boot.config.processor)
+  }
 
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
+  tasks.named('bootJar') {
+    archiveFileName.set('quezap-cli.jar')
   }
 
   // Allow bootRun to accept input from console

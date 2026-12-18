@@ -10,3 +10,10 @@ yarn-error.log*
 .npm/
 .yarn/
 *.log
+playwright-report/
+test-results/
+coverage/
+e2e/
+*.spec.ts
+.env*
+.husky/

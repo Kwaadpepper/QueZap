@@ -423,7 +423,7 @@ export type SessionReportDto = {
 };
 
 export type SseEmitter = {
-    timeout?: number | null;
+    timeout?: number;
 };
 
 export type PageOfDtoQuezapSummaryDto = {

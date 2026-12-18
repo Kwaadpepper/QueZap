@@ -1,25 +1,24 @@
 package com.quezap.api.v1.deserializers;
 
-import java.io.IOException;
-
 import com.quezap.domain.models.valueobjects.ThemeName;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-public class ThemeNameDeserializer extends JsonDeserializer<ThemeName> {
+public class ThemeNameDeserializer extends ValueDeserializer<ThemeName> {
 
   @Override
   public ThemeName deserialize(@Nullable JsonParser p, @Nullable DeserializationContext ctxt)
-      throws IOException {
+      throws JacksonException {
 
     if (p == null) {
-      throw new IOException("JsonParser is null");
+      throw new IllegalArgumentException("JsonParser is null");
     }
 
-    final var nameValue = p.getText();
+    final var nameValue = p.getString();
 
     return new ThemeName(nameValue);
   }

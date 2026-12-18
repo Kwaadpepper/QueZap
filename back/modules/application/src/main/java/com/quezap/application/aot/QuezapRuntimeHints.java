@@ -10,11 +10,11 @@ import org.springframework.core.type.filter.AssignableTypeFilter;
 
 import com.quezap.lib.ddd.usecases.UsecaseHandler;
 
-import com.fasterxml.jackson.databind.JsonDeserializer;
 import jakarta.validation.ConstraintValidator;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.ValueDeserializer;
 
 @ImportRuntimeHints(QuezapRuntimeHints.class)
 public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
@@ -48,7 +48,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
     findAndRegisterForReflection(
         hints,
         BASE_PACKAGE,
-        JsonDeserializer.class,
+        ValueDeserializer.class,
         "Hint reflection for JsonDeserializer:",
         MemberCategory.INVOKE_DECLARED_CONSTRUCTORS);
 
@@ -67,7 +67,7 @@ public class QuezapRuntimeHints implements RuntimeHintsRegistrar {
         "Hint reflection for Record:",
         MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
         MemberCategory.INVOKE_DECLARED_METHODS,
-        MemberCategory.DECLARED_FIELDS);
+        MemberCategory.ACCESS_DECLARED_FIELDS);
 
     logger.info("Finished registration of custom AOT hints.");
   }

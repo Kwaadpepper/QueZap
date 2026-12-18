@@ -1,6 +1,6 @@
 # QueZap — Backend
 
-Spring Boot 3.5.16 (Java 25) backend built with Domain-Driven Design (DDD) and Hexagonal Architecture. Exposes:
+Spring Boot 4.2.1 (Java 25, Spring Framework 7, Spring Security 7, Hibernate ORM 7, Jackson 3, Flyway 12, Spring Shell 4) backend built with Domain-Driven Design (DDD) and Hexagonal Architecture. Exposes:
 - a stateless REST API (`quezap-api`) with Server-Sent Events (SSE)
 - an interactive Spring Shell admin CLI (`quezap-cli`)
 - GraalVM 25 native executables
@@ -13,6 +13,7 @@ Spring Boot 3.5.16 (Java 25) backend built with Domain-Driven Design (DDD) and H
 
 - **Java 25 JDK** (`>= 25.0.5.1` recommended for security fixes) — the Gradle toolchain targets Java 25
 - **GraalVM 25** (optional, required for `nativeCompile`)
+- **`cwebp`** (`webp` / `libwebp-tools`, optional for local dev; pre-installed in Docker images for automatic WebP image optimization)
 - PostgreSQL 17 and RustFS (start both locally with `docker compose -f ../docker-compose.dev.yml up -d postgres rustfs rustfs-init`)
 
 ---
@@ -111,9 +112,9 @@ Run the compiled native binaries:
 ### AOT Runtime Hints & GraalVM Agent
 
 - **Programmatic hints**:
-  - `com.quezap.application.aot.QuezapRuntimeHints` — reflection hints for `ConstraintValidator`, `Converter`, `JsonDeserializer`, DTO records, and use case handlers
+  - `com.quezap.application.aot.QuezapRuntimeHints` — reflection hints for `ConstraintValidator`, `Converter`, `ValueDeserializer`, DTO records, and use case handlers
   - `com.quezap.infrastructure.aot.QuezapRuntimeHints` — JDK dynamic proxies for Spring AOP (`Repository`, `DataSource`), JPA entities, JJWT `KeysBridge`, nickname moderation dictionaries & Mistral DTOs, and Apache Tika resources
-  - `com.quezap.api.aot.QuezapApiRuntimeHints` — API-level DTO and Jackson hints
+  - `com.quezap.api.v1.aot.QuezapApiRuntimeHints` — API-level DTO and Jackson hints
 - **GraalVM Tracing Agent**: configured in conditional mode (`user-code-filter.json`) to merge runtime metadata captured during tests into `src/main/resources/META-INF/native-image`.
 
 ---
@@ -125,7 +126,8 @@ Configuration files live in `quezap-api/src/main/resources/application.yml` (+ p
 Key environment variables:
 - **Database**: `APP_DB_URL`, `APP_DB_USERNAME`, `APP_DB_PASSWORD`, `SPRING_FLYWAY_ENABLED` (`true` on API, `false` on CLI), `SPRING_FLYWAY_BASELINE_ON_MIGRATE` (`true`), `SPRING_JPA_HIBERNATE_DDL_AUTO` (`validate`)
 - **Object Storage (S3 / RustFS)**: `APP_S3_HOST`, `APP_S3_PORT`, `APP_S3_PUBLIC_ENDPOINT`, `APP_S3_BUCKET_NAME`, `APP_S3_ACCESS_KEY_ID`, `APP_S3_SECRET_ACCESS_KEY`
-- **JWT**: `APP_JWT_SECRET_KEY` (hex key ≥ 32 bytes), `APP_JWT_ISSUER`
+- **JWT & Security**: `APP_JWT_SECRET_KEY` (hex key ≥ 32 bytes), `APP_JWT_ISSUER`, `APP_IDENTIFIER_PEPPER`, `APP_COOKIE_SECURE`, `APP_CORS_ALLOWED_ORIGINS`, `APP_TURNSTILE_SECRET_KEY`
+- **Moderation**: `APP_MODERATION_CUSTOM_WORDS`, `APP_MODERATION_MISTRAL_ENABLED`, `APP_MODERATION_MISTRAL_API_KEY`, `APP_MODERATION_MISTRAL_MODEL`, `APP_MODERATION_MISTRAL_TIMEOUT_MS`, `APP_MODERATION_MISTRAL_SCORE_THRESHOLD`
 
 ### Schema Migrations Workflow
 - SQL migrations live in `modules/infrastructure/src/main/resources/db/migration/` (`V1__init_schema.sql`, `V2__<description>.sql`, …).
@@ -142,7 +144,8 @@ Key environment variables:
 - **CLI commands**:
   - List users: `users list`
   - Add user: `users add --name <name> --email <email>`
-  - Delete user: `users delete --loginOrId <id-or-email>`
+  - Delete user: `users delete --user <id-or-email>`
+  - Moderation blocklist: `moderation list`, `moderation block --word <term>`, `moderation unblock --word <term>`
 
 ---
 

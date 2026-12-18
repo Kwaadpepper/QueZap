@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Multi-stage Dockerfile for QueZap Backend compiled to a GraalVM 25 Native Image
 # Usage: docker build -f back/Dockerfile.native ./back
 
@@ -9,7 +10,6 @@ WORKDIR /workspace
 COPY gradlew gradlew
 COPY gradle gradle
 COPY build.gradle settings.gradle ./
-COPY gradle/libs.versions.toml gradle/
 COPY checkstyle checkstyle
 COPY user-code-filter.json ./
 
@@ -20,7 +20,9 @@ COPY quezap-cli quezap-cli
 
 # Compile the Spring Boot AOT + GraalVM native executable
 # (-march=compatibility is configured in build.gradle for broad x86_64/NUC CPU compatibility)
-RUN chmod +x gradlew && ./gradlew :quezap-api:nativeCompile -x test --no-daemon
+RUN --mount=type=cache,target=/root/.gradle/caches \
+    --mount=type=cache,target=/root/.gradle/wrapper \
+    chmod +x gradlew && ./gradlew :quezap-api:nativeCompile -x test --no-daemon
 
 # Minimal Oracle Linux 9 runtime matching the builder's glibc & zlib
 FROM oraclelinux:9-slim AS runtime

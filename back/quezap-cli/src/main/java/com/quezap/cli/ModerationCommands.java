@@ -1,13 +1,13 @@
 package com.quezap.cli;
 
-import org.springframework.shell.command.CommandRegistration;
-import org.springframework.shell.command.annotation.Command;
-import org.springframework.shell.command.annotation.Option;
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.core.command.annotation.CommandGroup;
+import org.springframework.shell.core.command.annotation.Option;
 
 import com.quezap.infrastructure.adapter.services.moderation.BlockedNicknameStore;
 import com.quezap.infrastructure.adapter.services.moderation.NicknameNormalizer;
 
-@Command(command = "moderation", description = "Nickname moderation blocklist management")
+@CommandGroup(prefix = "moderation", description = "Nickname moderation blocklist management")
 public class ModerationCommands {
   private static final String SOURCE_MANUAL_ADMIN = "MANUAL_ADMIN";
   private static final String DEFAULT_CATEGORY = "manual";
@@ -20,7 +20,7 @@ public class ModerationCommands {
     this.normalizer = new NicknameNormalizer();
   }
 
-  @Command(command = "list", description = "List permanently blocked nicknames stored in DB")
+  @Command(name = "list", description = "List permanently blocked nicknames stored in DB")
   public String listBlocked() {
     final var entries = blockedNicknameStore.listAll();
     if (entries.isEmpty()) {
@@ -42,20 +42,14 @@ public class ModerationCommands {
     return sb.toString();
   }
 
-  @Command(command = "block", description = "Permanently block a nickname or term")
+  @Command(name = "block", description = "Permanently block a nickname or term")
   public String blockNickname(
+      @Option(longName = "word", shortName = 'w', required = true) String word,
       @Option(
-              longNames = {"word", "nickname"},
-              shortNames = 'w',
-              required = true,
-              arity = CommandRegistration.OptionArity.EXACTLY_ONE)
-          String word,
-      @Option(
-              longNames = "category",
-              shortNames = 'c',
+              longName = "category",
+              shortName = 'c',
               required = false,
-              defaultValue = DEFAULT_CATEGORY,
-              arity = CommandRegistration.OptionArity.EXACTLY_ONE)
+              defaultValue = DEFAULT_CATEGORY)
           String category) {
     final var analyzed = normalizer.analyze(word);
     if (analyzed.normalizedKey().isBlank()) {
@@ -74,14 +68,9 @@ public class ModerationCommands {
         analyzed.compactKey() != null ? analyzed.compactKey() : "-");
   }
 
-  @Command(command = "unblock", description = "Remove a nickname from the permanent DB blocklist")
+  @Command(name = "unblock", description = "Remove a nickname from the permanent DB blocklist")
   public String unblockNickname(
-      @Option(
-              longNames = {"word", "nickname"},
-              shortNames = 'w',
-              required = true,
-              arity = CommandRegistration.OptionArity.EXACTLY_ONE)
-          String word) {
+      @Option(longName = "word", shortName = 'w', required = true) String word) {
     final var analyzed = normalizer.analyze(word);
     final var removed = blockedNicknameStore.removeBlocked(analyzed.normalizedKey());
     if (!removed) {

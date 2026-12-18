@@ -9,7 +9,7 @@ Ce document définit les règles d'architecture, les conventions de code, les co
 ## 🎯 Architecture Générale du Projet
 
 Le dépôt est un monorepo structuré en deux sous-projets principaux :
-- **`back/`** : Backend Spring Boot 3.5.16 (Java 25 >= 25.0.5.1 / GraalVM 25) en Domain-Driven Design (DDD) et architecture hexagonale multi-modules Gradle.
+- **`back/`** : Backend Spring Boot 4.2.1 (Java 25 >= 25.0.5.1 / GraalVM 25, Hibernate ORM 7, Jackson 3, Flyway 12, Spring Shell 4) en Domain-Driven Design (DDD) et architecture hexagonale multi-modules Gradle.
 - **`front/`** : Frontend Angular 22 (Standalone Components, Zoneless, Signals, `@ngrx/signals`, Tailwind CSS v4, OpenNG Optimus UI v2 MIT).
 
 ### Infrastructure locale (Docker / Podman Compose)
@@ -87,7 +87,7 @@ Le dépôt est un monorepo structuré en deux sous-projets principaux :
 
 ---
 
-## 🎨 Règles Frontend (Angular 21 / Tailwind CSS v4)
+## 🎨 Règles Frontend (Angular 22 / Tailwind CSS v4)
 
 ### 1. Composants, Signals & Réactivité
 - **Standalone Components** systématiques (aucun NgModule).
@@ -123,7 +123,7 @@ Le dépôt est un monorepo structuré en deux sous-projets principaux :
 ### 5. Résilience Élève, États & Erreurs
 - **Persistance élève via `localStorage` scopé par `sessionId`** : Ne jamais stocker la reprise élève (`submittedChoice`, `finalResults`, `participantName`) uniquement dans `sessionStorage`. Utiliser un `localStorage` préfixé par l'identifiant de session, avec nettoyage explicite à la fin ou lors du changement de session, pour survivre aux fermetures accidentelles d'onglets.
 - **Zéro KPI synthétique codé en dur** : Ne jamais générer de métriques artificielles ou calculs fictifs dans l'interface (ex. `count * 24` ou `78%`). Les tableaux de bord et bilans doivent refléter fidèlement les données réelles du backend.
-- **Zéro erreur silencieuse** : Ne jamais ignorer les échecs utilisateur (`isFailure(output)`, codes HTTP 4xx/5xx). Fournir un feedback explicite (toast PrimeNG `error`, message d'état clair) et stopper les animations d'attente (spinners).
+- **Zéro erreur silencieuse** : Ne jamais ignorer les échecs utilisateur (`isFailure(output)`, codes HTTP 4xx/5xx). Fournir un feedback explicite (toast Optimus UI `error`, message d'état clair) et stopper les animations d'attente (spinners).
 
 ### 6. PWA & Configuration de Build
 - **Service Worker PWA (`ngsw-config.json`)** :
@@ -216,5 +216,5 @@ Les commits sont contrôlés par Husky et Commitlint (`commitlint.config.cjs`) :
 - **`GlobalExceptionHandler`** : ignorer `AsyncRequestNotUsableException`/SSE `Broken pipe` ; mapper `BadPaginationException` et `InvalidFileException` en `400`.
 - **Nginx** : `docker-compose restart frontend` après recréation de `backend` (cache DNS Nginx).
 - **Angular 22 + OpenNG Optimus UI v2 (MIT)** : utiliser `@openng/optimus-ui/*` (jamais PrimeNG 22 commercial), sélecteurs kebab-case (`<p-fileupload>`, `<p-progress-spinner>`, `<p-toggleswitch>`), `inplaceRef.deactivate($event)` (sans `$event`, `onDeactivate` ne se déclenche pas), tests Jest zoneless (`setupZonelessTestEnv()`, `jest.useFakeTimers()` au lieu de `fakeAsync`, `setInput(...)` avant `whenStable()`), et `p-toast .p-toast-message` en E2E.
-- **Backend Java 25 & Sécurité** : conserver `googleJavaFormat` sur `1.34.1` avec JDK 25 (`1.35+` échoue en réflexion), utiliser `Objects.hashCode(singleArg)` (ErrorProne `2.53+`), et maintenir les overrides BOM sécurité dans `back/build.gradle` (`tomcat.version`, `jackson-bom.version`, `postgresql.version`, `netty.version`) + image `eclipse-temurin:25-jdk` >= `25.0.5.1` (`CVE-2026-114938`).
-- **GraalVM 25 Native Image** : conserver le bytecode enhancement Hibernate build-time (`compileJava.doLast` dans `back/build.gradle`, compatible Gradle 9), enregistrer toutes les interfaces implémentées (`ClassUtils.getAllInterfacesForClass`, variantes CGLIB + JDK direct), les 23 classes SPI/Supplier JJWT 0.13 et les hints Flyway (`registerFlywayHints` pour `db/migration/*` et `META-INF/services/org.flywaydb.*`) dans `modules:infrastructure` `QuezapRuntimeHints`, noter que `spring.flyway.enabled` est évalué au build-time AOT (`true` pour `quezap-api`, `false` pour `quezap-cli`), copier tout le dossier `nativeCompile/` dans `Dockerfile.native` (pour `libawt*.so`/`libjavajpeg.so`), et toujours tester le binaire natif en local avant de tagger une release.
+- **Backend Java 25 & Sécurité** : conserver `googleJavaFormat` sur `1.34.1` avec JDK 25 (`1.35+` échoue en réflexion), utiliser `Objects.hashCode(singleArg)` (ErrorProne `2.53+`), conserver `-parameters` dans `compilerArgs` (requis par Spring Data 4.0 AOT), et maintenir les overrides BOM sécurité dans `back/build.gradle` (`tomcat.version`, `jackson-bom.version`, `jackson-2-bom.version`, `postgresql.version`, `netty.version`) + image `eclipse-temurin:25-jdk` >= `25.0.5.1` (`CVE-2026-114938`).
+- **GraalVM 25 Native Image** : conserver le bytecode enhancement Hibernate build-time (`compileJava.doLast` dans `back/build.gradle`, compatible Gradle 9), enregistrer toutes les interfaces implémentées (`ClassUtils.getAllInterfacesForClass`, variantes CGLIB + JDK direct), utiliser `MemberCategory.ACCESS_DECLARED_FIELDS` (et non `DECLARED_FIELDS` supprimé en Boot 4.2), conserver le plugin GraalVM Native `1.1.21+`, les 23 classes SPI/Supplier JJWT 0.13 et les hints Flyway (`registerFlywayHints` pour `db/migration/*` et `META-INF/services/org.flywaydb.*`) dans `modules:infrastructure` `QuezapRuntimeHints`, noter que `spring.flyway.enabled` est évalué au build-time AOT (`true` pour `quezap-api`, `false` pour `quezap-cli`), copier tout le dossier `nativeCompile/` dans `Dockerfile.native` (avec `cwebp` via `libwebp-tools`), et toujours tester le binaire natif en local avant de tagger une release.

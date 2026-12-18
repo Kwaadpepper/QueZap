@@ -12,10 +12,10 @@ L'inscription est ouverte directement depuis la page d'accueil via le bouton **C
 
 Une fois connecté, vous pouvez :
 
-- Créer et organiser vos **quiz** par **thèmes** (QCM, Vrai/Faux et questions Cash avec images).
+- Créer et organiser vos **quiz** par **thèmes** (QCM, Vrai/Faux et questions Cash avec images optimisées et fonds d'écran personnalisables par quiz ou par question).
 - Lancer une **session** en direct en mode manuel ou automatique.
 - Projeter le **QR code** ou le **code PIN** sur un vidéoprojecteur.
-- Consulter les **bilans pédagogiques** et exporter les résultats au format **CSV**.
+- Consulter les **bilans pédagogiques** (analyse question par question avec images) et exporter les résultats au format **CSV**.
 
 ### 2. Accès Participant (sans compte)
 

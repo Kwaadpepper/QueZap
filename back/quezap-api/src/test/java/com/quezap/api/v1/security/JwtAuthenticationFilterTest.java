@@ -58,7 +58,7 @@ class JwtAuthenticationFilterTest {
 
     final var auth = SecurityContextHolder.getContext().getAuthentication();
     assertThat(auth).isNotNull();
-    assertThat(auth.getName()).isEqualTo(userId);
+    assertThat(java.util.Objects.requireNonNull(auth).getName()).isEqualTo(userId);
     verify(filterChain).doFilter(request, response);
   }
 

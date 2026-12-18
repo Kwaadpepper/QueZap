@@ -8,7 +8,7 @@ import com.quezap.domain.models.valueobjects.identifiers.QuestionId;
 import org.jspecify.annotations.Nullable;
 
 @Component
-public class StringToQuestionId implements Converter<String, QuestionId> {
+public class StringToQuestionId implements Converter<String, @Nullable QuestionId> {
 
   @Override
   public @Nullable QuestionId convert(@Nullable String source) {
