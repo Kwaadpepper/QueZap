@@ -12,7 +12,7 @@ COPY . .
 RUN bun run build
 
 # Unprivileged Nginx Alpine Runtime (UID/GID 101)
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.30-alpine
 
 USER root
 
