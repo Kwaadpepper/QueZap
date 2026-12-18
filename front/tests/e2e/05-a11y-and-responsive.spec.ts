@@ -98,6 +98,19 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     }))
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth)
 
+    // 1b. Zero vertical and horizontal scroll on compact mobile 375x667 (iPhone SE)
+    await student.page.setViewportSize({ width: 375, height: 667 })
+    await student.page.waitForTimeout(150)
+    const compactOverflow = await student.page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+    }))
+    expect(compactOverflow.scrollWidth).toBeLessThanOrEqual(compactOverflow.innerWidth)
+    expect(compactOverflow.scrollHeight).toBeLessThanOrEqual(compactOverflow.innerHeight + 2)
+    await student.page.setViewportSize({ width: 390, height: 844 })
+
     // 2. Hitboxes >= 44px on answer options & exit button
     const answerCount = await student.page.locator('quizz-question-answer').count()
     expect(answerCount).toBe(4)
