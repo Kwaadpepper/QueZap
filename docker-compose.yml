@@ -35,7 +35,7 @@ services:
       - quezap-net
 
   rustfs-perms:
-    image: alpine:3.21
+    image: alpine:3.25
     container_name: quezap-rustfs-perms
     user: "0:0"
     volumes:
