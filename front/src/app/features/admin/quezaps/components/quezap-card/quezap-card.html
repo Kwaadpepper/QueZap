@@ -1,10 +1,22 @@
 <p-card styleClass="h-full overflow-hidden border border-surface-200 dark:border-surface-700/80 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 w-full" [style]="{ '--p-card-body-padding': '1.125rem' }">
   <div class="flex h-full flex-col gap-3">
-    <div class="flex items-center justify-between gap-2 min-w-0">
-      <p-chip class="theme-chip max-w-full text-xs">
-        <quizz-icon name="theme" />
-        <span class="truncate font-bold">{{ quezap().theme.name }}</span>
-      </p-chip>
+    <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+        <i class="pi pi-list-check text-[11px]"></i>
+        <span>{{ questionCountLabel() }}</span>
+      </span>
+
+      @if (isPublic()) {
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <i class="pi pi-globe text-[11px]"></i>
+          <span>Public</span>
+        </span>
+      } @else {
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+          <i class="pi pi-lock text-[11px]"></i>
+          <span>Privé</span>
+        </span>
+      }
     </div>
 
     <h3
@@ -31,47 +43,46 @@
         styleClass="min-h-11 sm:min-h-9"
         title="Lancer une session en direct (nouvel onglet)"
         [ariaLabel]="'Lancer une session en direct pour le quiz ' + quezap().title"
+        [loading]="launchingSession()"
         [disabled]="launchingSession()"
         (onClick)="onQuezapLaunch()"
       />
 
       <div class="flex shrink-0 items-center gap-1">
-        @if (editable()) {
+        <p-button
+          icon="pi pi-copy"
+          size="small"
+          severity="secondary"
+          text
+          rounded
+          styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
+          title="Dupliquer ce quiz"
+          [ariaLabel]="'Dupliquer le quiz ' + quezap().title"
+          (onClick)="onQuezapDuplicate()"
+        />
+        @if (canEdit()) {
           <p-button
-            icon="pi pi-copy"
+            icon="pi pi-pencil"
             size="small"
             severity="secondary"
             text
             rounded
             styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
-            title="Dupliquer ce quiz"
-            [ariaLabel]="'Dupliquer le quiz ' + quezap().title"
-            (onClick)="onQuezapDuplicate()"
+            title="Modifier ce quiz"
+            [ariaLabel]="'Modifier le quiz ' + quezap().title"
+            (onClick)="onQuezapEdit()"
           />
-          @if (canEdit()) {
-            <p-button
-              icon="pi pi-pencil"
-              size="small"
-              severity="secondary"
-              text
-              rounded
-              styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
-              title="Modifier ce quiz"
-              [ariaLabel]="'Modifier le quiz ' + quezap().title"
-              (onClick)="onQuezapEdit()"
-            />
-            <p-button
-              icon="pi pi-trash"
-              size="small"
-              severity="danger"
-              text
-              rounded
-              styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
-              title="Supprimer ce quiz"
-              [ariaLabel]="'Supprimer le quiz ' + quezap().title"
-              (onClick)="onQuezapDelete($event)"
-            />
-          }
+          <p-button
+            icon="pi pi-trash"
+            size="small"
+            severity="danger"
+            text
+            rounded
+            styleClass="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
+            title="Supprimer ce quiz"
+            [ariaLabel]="'Supprimer le quiz ' + quezap().title"
+            (onClick)="onQuezapDelete($event)"
+          />
         }
       </div>
     </div>

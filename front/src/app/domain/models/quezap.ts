@@ -15,6 +15,8 @@ export interface Quezap {
   readonly backgroundPicture?: PictureUrl
   readonly authorId?: UserId
   readonly totalQuestions?: number
+  readonly isPublic?: boolean
+  readonly createdAt?: Date
 }
 
 export interface QuezapWithTheme extends Quezap {

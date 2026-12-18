@@ -135,19 +135,78 @@ describe('SessionReport', () => {
     clickSpy.mockRestore()
   })
 
-  it('should show error toast when CSV export fails', () => {
+  it('should show error toast without clearing report when CSV export fails', () => {
     mockSessionService.exportCsv.mockReturnValueOnce(
       of({ kind: 'failure', error: new NotFoundError('Erreur export CSV') }),
     )
 
     component['downloadCsv']()
 
-    expect(component['error']()).toBe('Erreur export CSV')
+    expect(component['error']()).toBeNull()
+    expect(component['report']()).toEqual(mockReport)
     expect(mockMessageService.add).toHaveBeenCalledWith({
       severity: 'error',
       summary: 'Erreur',
       detail: 'Erreur export CSV',
     })
+  })
+
+  it('should map question types to readable French badges and round averageScore', () => {
+    expect(component['getQuestionTypeLabel']('QUIZZ')).toBe('QCM')
+    expect(component['getQuestionTypeLabel']('BOOLEAN')).toBe('Vrai / Faux')
+    expect(component['getQuestionTypeLabel']('BINARY')).toBe('Deux options')
+    expect(component['getQuestionTypeLabel']('CASH')).toBe('Cash')
+
+    const reportWithDecimals: SessionReportDto = {
+      ...mockReport,
+      sessionCode: '123456',
+      averageScore: 642.78,
+    }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: reportWithDecimals }),
+    )
+    component['fetchReport'](sessionId)
+    fixture.detectChanges()
+
+    expect(component['formattedSessionCode']()).toBe('123 456')
+    expect(component['roundedAverageScore']()).toBe(643)
+  })
+
+  it('should filter questions needing review (< 60%)', () => {
+    const reportMulti: SessionReportDto = {
+      ...mockReport,
+      questions: [
+        { ...mockReport.questions![0], questionOrder: 1, successRate: 50 },
+        { ...mockReport.questions![0], questionOrder: 2, questionLabel: 'Easy Q', successRate: 85 },
+      ],
+    }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: reportMulti }),
+    )
+    component['fetchReport'](sessionId)
+    component['setQuestionFilter']('review')
+    fixture.detectChanges()
+
+    expect(component['filteredQuestions']().length).toBe(1)
+    expect(component['filteredQuestions']()[0].questionOrder).toBe(1)
+    expect(fixture.nativeElement.textContent).not.toContain('Easy Q')
+  })
+
+  it('should render accessible leaderboard table and empty participants state', () => {
+    const el = fixture.nativeElement as HTMLElement
+    expect(el.querySelector('[role="region"][aria-labelledby="leaderboard-heading"]')).toBeTruthy()
+    expect(el.querySelector('caption.sr-only')?.textContent).toContain('Classement des élèves')
+    expect(el.querySelectorAll('th[scope="col"]').length).toBe(5)
+
+    const emptyReport: SessionReportDto = { ...mockReport, participants: [], totalParticipants: 0 }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: emptyReport }),
+    )
+    component['fetchReport'](sessionId)
+    fixture.detectChanges()
+
+    expect(el.textContent).toContain('Aucun participant n\'a rejoint cette session')
+    expect(el.querySelector('table')).toBeNull()
   })
 
   it('should determine success badge severity based on rate', () => {

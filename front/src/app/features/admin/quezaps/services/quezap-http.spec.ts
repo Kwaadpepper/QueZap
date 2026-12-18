@@ -127,6 +127,47 @@ describe('QuezapHttpService', () => {
     })
   })
 
+  it('should forward search query and map isPublic, totalQuestions and createdAt in getQuezapPage', (done) => {
+    const isoDate = '2026-05-10T14:30:00Z'
+    const listSpy = jest.spyOn(sdk, 'list2').mockReturnValue(
+      of({
+        data: {
+          data: [
+            {
+              id: 'q-42',
+              title: 'Histoire moderne',
+              description: 'Révolution',
+              isPublic: false,
+              totalQuestions: 7,
+              createdAt: isoDate,
+            },
+          ],
+          totalElements: 1,
+          totalPages: 1,
+          page: 1,
+          pageSize: 25,
+          hasNext: false,
+          hasPrevious: false,
+        },
+        error: undefined,
+      }) as never,
+    )
+
+    service.getQuezapPage({ page: 1, pageSize: 25 }, '  Histoire  ').subscribe((output) => {
+      expect(isSuccess(output)).toBe(true)
+      const callArg = listSpy.mock.calls[0][0]
+      expect(callArg.query.search).toBe('Histoire')
+      const serialized = callArg.querySerializer?.(callArg.query)
+      expect(serialized).toContain('search=Histoire')
+      if (isSuccess(output)) {
+        expect(output.result.data[0].isPublic).toBe(false)
+        expect(output.result.data[0].totalQuestions).toBe(7)
+        expect(output.result.data[0].createdAt).toEqual(new Date(isoDate))
+      }
+      done()
+    })
+  })
+
   it('should cap perPage at 50 when pageSize exceeds 50', (done) => {
     const listSpy = jest.spyOn(sdk, 'list2').mockReturnValue(
       of({

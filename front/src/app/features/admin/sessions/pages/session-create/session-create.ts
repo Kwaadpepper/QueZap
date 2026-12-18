@@ -35,6 +35,7 @@ export class SessionCreate {
   private readonly destroyRef = inject(DestroyRef)
 
   readonly quezaps = signal<QuezapWithTheme[]>([])
+  readonly quezapsLoaded = signal(false)
 
   readonly quezapOptions = computed(() => {
     return this.quezaps().map(q => ({
@@ -72,15 +73,37 @@ export class SessionCreate {
     this.quezapService
       .getQuezapPage({ page: 1, pageSize: 50 } as Pagination)
       .pipe(takeUntilDestroyed())
-      .subscribe((res) => {
-        if (res.kind === 'success') {
-          this.quezaps.set(res.result.data)
-        }
+      .subscribe({
+        next: (res) => {
+          this.quezapsLoaded.set(true)
+          if (res.kind === 'success') {
+            this.quezaps.set(res.result.data)
+          }
+        },
+        error: () => {
+          this.quezapsLoaded.set(true)
+        },
       })
   }
 
+  private buildSuggestedSessionName(title: string): string {
+    const now = new Date()
+    const day = String(now.getDate()).padStart(2, '0')
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const hours = String(now.getHours()).padStart(2, '0')
+    const minutes = String(now.getMinutes()).padStart(2, '0')
+    return `${title} - ${day}/${month} ${hours}:${minutes}`
+  }
+
   updateQuezapId(quezapId: string) {
-    this.model.update(m => ({ ...m, quezapId }))
+    const selectedQuiz = this.quezaps().find(q => q.id === quezapId)
+    this.model.update(m => ({
+      ...m,
+      quezapId,
+      name: !m.name.trim() && selectedQuiz
+        ? this.buildSuggestedSessionName(selectedQuiz.title)
+        : m.name,
+    }))
     this.sessionForm.quezapId().markAsTouched()
     this.sessionForm.quezapId().markAsDirty()
   }

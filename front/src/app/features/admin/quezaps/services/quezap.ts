@@ -5,7 +5,7 @@ import { PageOf, Pagination, ServiceOutput } from '@quezap/core/types'
 import { Quezap, QuezapId, QuezapWithQuestionsAndAnswers, QuezapWithTheme } from '@quezap/domain/models'
 
 export interface QuezapService {
-  getQuezapPage(page: Pagination): ServiceOutput<PageOf<QuezapWithTheme>>
+  getQuezapPage(page: Pagination, search?: string): ServiceOutput<PageOf<QuezapWithTheme>>
 
   find(quezapId: QuezapId): ServiceOutput<QuezapWithQuestionsAndAnswers, NotFoundError>
 

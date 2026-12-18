@@ -5,8 +5,3 @@
 .theme-title {
   @apply text-left leading-snug;
 }
-
-.theme-chip {
-  @apply bg-surface-300! text-surface-700! dark:bg-surface-700! dark:text-surface-300!;
-  @apply text-sm  px-2.5 py-0.5;
-}

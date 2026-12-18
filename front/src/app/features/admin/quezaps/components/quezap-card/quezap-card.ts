@@ -7,11 +7,9 @@ import { Router } from '@angular/router'
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api'
 import { ButtonModule } from '@openng/optimus-ui/button'
 import { CardModule } from '@openng/optimus-ui/card'
-import { ChipModule } from '@openng/optimus-ui/chip'
 import { ConfirmPopupModule } from '@openng/optimus-ui/confirmpopup'
 
 import { QuezapWithTheme } from '@quezap/domain/models'
-import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user'
 
 import { SESSION_SERVICE } from '../../../sessions/services/session'
@@ -22,9 +20,7 @@ import { QuezapPageStore } from '../../stores'
   selector: 'quizz-quezap-card',
   imports: [
     CardModule,
-    ChipModule,
     ConfirmPopupModule,
-    IconFacade,
     ButtonModule,
   ],
   providers: [ConfirmationService],
@@ -57,6 +53,13 @@ export class QuezapCard {
   })
 
   protected readonly launchingSession = signal(false)
+
+  protected readonly questionCountLabel = computed(() => {
+    const count = this.quezap().totalQuestions ?? 0
+    return `${count} question${count > 1 ? 's' : ''}`
+  })
+
+  protected readonly isPublic = computed(() => (this.quezap().isPublic ?? true) === true)
 
   protected onQuezapLaunch(): void {
     this.launchingSession.set(true)

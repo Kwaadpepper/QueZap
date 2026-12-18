@@ -32,10 +32,11 @@ import { QuezapService } from './quezap'
 export class QuezapHttpService implements QuezapService {
   private readonly authStore = inject(AuthenticatedUserStore)
 
-  getQuezapPage(page: Pagination): ServiceOutput<PageOf<QuezapWithTheme>> {
+  getQuezapPage(page: Pagination, search?: string): ServiceOutput<PageOf<QuezapWithTheme>> {
     const p = toPageBasedPagination(page)
     const perPage = Math.min(Math.max(p.pageSize, 1), 50)
     const authorId = this.authStore.currentUser()?.id
+    const trimmedSearch = search?.trim()
 
     return from(
       list2({
@@ -45,6 +46,7 @@ export class QuezapHttpService implements QuezapService {
             perPage,
           },
           ...(authorId ? { authorId } : {}),
+          ...(trimmedSearch ? { search: trimmedSearch } : {}),
         },
         querySerializer: (rawQueryParams: Record<string, unknown>) => {
           const queryParams = rawQueryParams as List2Data['query']
@@ -82,6 +84,8 @@ export class QuezapHttpService implements QuezapService {
               description: q.description || '',
               authorId: q.authorId ? (q.authorId as UserId) : undefined,
               totalQuestions: q.totalQuestions ?? 0,
+              isPublic: q.isPublic ?? true,
+              createdAt: q.createdAt ? new Date(q.createdAt) : undefined,
               theme: {
                 id: '018e3a2b-8888-7def-8123-abcdef888888' as ThemeId,
                 name: 'Général',

@@ -20,10 +20,29 @@
         </span>
       }
 
-      @if (session().code) {
-        <span class="font-mono text-xs font-bold tracking-widest px-2.5 py-0.5 rounded-lg bg-surface-100 dark:bg-surface-800 text-slate-700 dark:text-slate-300 border border-surface-200 dark:border-surface-700">
-          {{ session().code }}
-        </span>
+      @if (formattedCode()) {
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-widest px-2.5 py-1 rounded-lg border transition cursor-pointer"
+          [class.bg-emerald-50]="copied()"
+          [class.text-emerald-800]="copied()"
+          [class.border-emerald-300]="copied()"
+          [class.dark:bg-emerald-950/80]="copied()"
+          [class.dark:text-emerald-300]="copied()"
+          [class.dark:border-emerald-700]="copied()"
+          [class.bg-surface-100]="!copied()"
+          [class.dark:bg-surface-800]="!copied()"
+          [class.text-slate-700]="!copied()"
+          [class.dark:text-slate-300]="!copied()"
+          [class.border-surface-200]="!copied()"
+          [class.dark:border-surface-700]="!copied()"
+          [title]="copied() ? 'Code PIN copié' : 'Copier le code PIN'"
+          [attr.aria-label]="copied() ? 'Code PIN copié' : 'Copier le code PIN ' + formattedCode()"
+          (click)="copyCode()"
+        >
+          <span>{{ copied() ? 'Copié !' : formattedCode() }}</span>
+          <i class="pi text-[11px]" [class.pi-check]="copied()" [class.pi-copy]="!copied()"></i>
+        </button>
       }
     </div>
 
@@ -40,27 +59,38 @@
     <!-- Action Buttons -->
     <div class="mt-auto flex items-center justify-between gap-2 pt-3 border-t border-surface-100 dark:border-surface-800">
       <div class="flex items-center gap-2 flex-wrap">
-        <p-button
-          label="Projeter"
-          icon="pi pi-external-link"
-          size="small"
-          severity="primary"
-          styleClass="min-h-11 sm:min-h-9"
-          title="Lancer la vue vidéoprojecteur (nouvel onglet)"
-          [ariaLabel]="'Projeter la session ' + session().name + ' sur grand écran'"
-          (onClick)="onSessionPresent()"
-        />
-
         @if (isEnded()) {
           <p-button
             label="Bilan"
             icon="pi pi-chart-bar"
             size="small"
-            severity="success"
+            severity="primary"
             styleClass="min-h-11 sm:min-h-9"
             title="Consulter le bilan complet de la session"
             [ariaLabel]="'Consulter le bilan de la session ' + session().name"
             (onClick)="onSessionReport()"
+          />
+          <p-button
+            label="Podium"
+            icon="pi pi-trophy"
+            size="small"
+            severity="secondary"
+            outlined
+            styleClass="min-h-11 sm:min-h-9"
+            title="Afficher le podium sur grand écran (nouvel onglet)"
+            [ariaLabel]="'Afficher le podium de la session ' + session().name"
+            (onClick)="onSessionPresent()"
+          />
+        } @else {
+          <p-button
+            label="Projeter"
+            icon="pi pi-external-link"
+            size="small"
+            severity="primary"
+            styleClass="min-h-11 sm:min-h-9"
+            title="Lancer la vue vidéoprojecteur (nouvel onglet)"
+            [ariaLabel]="'Projeter la session ' + session().name + ' sur grand écran'"
+            (onClick)="onSessionPresent()"
           />
         }
       </div>

@@ -16,9 +16,112 @@
   </div>
 </div>
 
+<!-- Search & Status Filter Bar -->
+<div class="mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+  <div class="relative flex-1 max-w-md">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 text-sm pointer-events-none"></i>
+    <input
+      pInputText
+      type="search"
+      placeholder="Rechercher par nom ou code PIN..."
+      aria-label="Rechercher une session par nom ou code PIN"
+      class="w-full pl-9 pr-9"
+      [value]="searchTerm()"
+      (input)="onSearchInput($event)"
+    />
+    @if (searchTerm()) {
+      <button
+        type="button"
+        aria-label="Effacer la recherche"
+        title="Effacer la recherche"
+        class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-100 dark:hover:bg-surface-800 transition cursor-pointer"
+        (click)="clearSearch()"
+      >
+        <i class="pi pi-times text-xs"></i>
+      </button>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrer par statut">
+    <button
+      type="button"
+      class="px-3 py-1.5 min-h-9 rounded-full text-xs font-semibold border transition cursor-pointer"
+      [class.bg-indigo-600]="statusFilter() === 'all'"
+      [class.text-white]="statusFilter() === 'all'"
+      [class.border-indigo-600]="statusFilter() === 'all'"
+      [class.bg-surface-0]="statusFilter() !== 'all'"
+      [class.dark:bg-surface-900]="statusFilter() !== 'all'"
+      [class.text-slate-700]="statusFilter() !== 'all'"
+      [class.dark:text-slate-300]="statusFilter() !== 'all'"
+      [class.border-surface-300]="statusFilter() !== 'all'"
+      [class.dark:border-surface-700]="statusFilter() !== 'all'"
+      [attr.aria-pressed]="statusFilter() === 'all'"
+      (click)="setStatusFilter('all')"
+    >
+      Toutes
+    </button>
+    <button
+      type="button"
+      class="px-3 py-1.5 min-h-9 rounded-full text-xs font-semibold border transition cursor-pointer inline-flex items-center gap-1.5"
+      [class.bg-emerald-600]="statusFilter() === 'live'"
+      [class.text-white]="statusFilter() === 'live'"
+      [class.border-emerald-600]="statusFilter() === 'live'"
+      [class.bg-surface-0]="statusFilter() !== 'live'"
+      [class.dark:bg-surface-900]="statusFilter() !== 'live'"
+      [class.text-slate-700]="statusFilter() !== 'live'"
+      [class.dark:text-slate-300]="statusFilter() !== 'live'"
+      [class.border-surface-300]="statusFilter() !== 'live'"
+      [class.dark:border-surface-700]="statusFilter() !== 'live'"
+      [attr.aria-pressed]="statusFilter() === 'live'"
+      (click)="setStatusFilter('live')"
+    >
+      <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      En direct
+    </button>
+    <button
+      type="button"
+      class="px-3 py-1.5 min-h-9 rounded-full text-xs font-semibold border transition cursor-pointer"
+      [class.bg-indigo-600]="statusFilter() === 'waiting'"
+      [class.text-white]="statusFilter() === 'waiting'"
+      [class.border-indigo-600]="statusFilter() === 'waiting'"
+      [class.bg-surface-0]="statusFilter() !== 'waiting'"
+      [class.dark:bg-surface-900]="statusFilter() !== 'waiting'"
+      [class.text-slate-700]="statusFilter() !== 'waiting'"
+      [class.dark:text-slate-300]="statusFilter() !== 'waiting'"
+      [class.border-surface-300]="statusFilter() !== 'waiting'"
+      [class.dark:border-surface-700]="statusFilter() !== 'waiting'"
+      [attr.aria-pressed]="statusFilter() === 'waiting'"
+      (click)="setStatusFilter('waiting')"
+    >
+      En attente
+    </button>
+    <button
+      type="button"
+      class="px-3 py-1.5 min-h-9 rounded-full text-xs font-semibold border transition cursor-pointer"
+      [class.bg-slate-700]="statusFilter() === 'ended'"
+      [class.text-white]="statusFilter() === 'ended'"
+      [class.border-slate-700]="statusFilter() === 'ended'"
+      [class.bg-surface-0]="statusFilter() !== 'ended'"
+      [class.dark:bg-surface-900]="statusFilter() !== 'ended'"
+      [class.text-slate-700]="statusFilter() !== 'ended'"
+      [class.dark:text-slate-300]="statusFilter() !== 'ended'"
+      [class.border-surface-300]="statusFilter() !== 'ended'"
+      [class.dark:border-surface-700]="statusFilter() !== 'ended'"
+      [attr.aria-pressed]="statusFilter() === 'ended'"
+      (click)="setStatusFilter('ended')"
+    >
+      Terminées
+    </button>
+  </div>
+</div>
+
 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
   <span class="text-sm text-surface-500 dark:text-surface-400 font-medium">
-    {{ pageInfo().totalElements }} session{{ pageInfo().totalElements > 1 ? 's' : '' }} créée{{ pageInfo().totalElements > 1 ? 's' : '' }}
+    @if (hasActiveFilters()) {
+      {{ filteredSessions().length }} session{{ filteredSessions().length > 1 ? 's' : '' }} affichée{{ filteredSessions().length > 1 ? 's' : '' }} sur {{ pageInfo().totalElements }}
+    } @else {
+      {{ pageInfo().totalElements }} session{{ pageInfo().totalElements > 1 ? 's' : '' }} créée{{ pageInfo().totalElements > 1 ? 's' : '' }}
+    }
   </span>
   <quizz-paginator [pageInfo]="pageInfo()" (paginationChanged)="onPaginationChanged($event)" />
 </div>
@@ -26,11 +129,41 @@
 <div
   class="min-h-[300px] p-0 border-0 bg-transparent sm:rounded-2xl sm:border sm:border-surface-200 sm:dark:border-surface-800 sm:bg-surface-50/50 sm:dark:bg-surface-900/40 sm:p-6"
 >
-  @if (pageInfo().totalElements === 0) {
-    <div class="py-16 text-center text-surface-500 dark:text-surface-400">Aucune session trouvée.</div>
+  @if (isLoading()) {
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(275px,1fr))] gap-4" aria-busy="true" aria-label="Chargement des sessions">
+      @for (s of [1, 2, 3, 4]; track s) {
+        <div class="h-40 rounded-2xl bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 animate-pulse"></div>
+      }
+    </div>
+  } @else if (filteredSessions().length === 0) {
+    <div class="py-16 px-4 text-center flex flex-col items-center justify-center gap-3">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+        <i class="pi pi-play-circle text-2xl"></i>
+      </div>
+      @if (hasActiveFilters()) {
+        <p class="text-base font-bold text-slate-900 dark:text-white">Aucune session ne correspond à vos filtres</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">Modifiez votre recherche ou changez de statut pour retrouver vos sessions.</p>
+        <p-button
+          label="Réinitialiser les filtres"
+          icon="pi pi-filter-slash"
+          severity="secondary"
+          outlined
+          (onClick)="resetFilters()"
+        />
+      } @else {
+        <p class="text-base font-bold text-slate-900 dark:text-white">Aucune session créée pour le moment</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">Lancez votre première session interactive avec code PIN et projection pour votre classe.</p>
+        <p-button
+          label="Nouvelle session"
+          icon="pi pi-plus"
+          severity="primary"
+          (onClick)="onCreateSession()"
+        />
+      }
+    </div>
   } @else {
     <div class="grid grid-cols-[repeat(auto-fill,minmax(275px,1fr))] gap-4">
-      @for (session of sessions(); track session.id) {
+      @for (session of filteredSessions(); track session.id) {
         <quizz-session-card [session]="session" />
       }
     </div>

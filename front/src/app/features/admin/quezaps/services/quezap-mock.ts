@@ -16,14 +16,24 @@ export class QuezapMockService implements QuezapService {
 
   private readonly mockedQuezaps = signal(MOCK_QUEZAPS)
 
-  getQuezapPage(page: Pagination): ServiceOutput<PageOf<QuezapWithTheme>> {
+  getQuezapPage(page: Pagination, search?: string): ServiceOutput<PageOf<QuezapWithTheme>> {
     const pagination = toPageBasedPagination(page)
-    const quezaps: QuezapWithTheme[] = this.mockedQuezaps().map(quezap => ({
+    const normalizedSearch = search?.trim().toLowerCase() ?? ''
+    const allQuezaps: QuezapWithTheme[] = this.mockedQuezaps().map(quezap => ({
       id: quezap.id,
       title: quezap.title,
       description: quezap.description,
+      totalQuestions: quezap.questionWithAnswersAndResponses.length,
+      isPublic: quezap.isPublic ?? true,
+      createdAt: quezap.createdAt,
       theme: quezap.theme,
     }))
+    const quezaps = normalizedSearch
+      ? allQuezaps.filter(q =>
+          q.title.toLowerCase().includes(normalizedSearch)
+          || q.description.toLowerCase().includes(normalizedSearch),
+        )
+      : allQuezaps
 
     const startIndex = (pagination.page - 1) * pagination.pageSize
     const endIndex = startIndex + pagination.pageSize

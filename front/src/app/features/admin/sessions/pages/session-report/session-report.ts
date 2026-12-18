@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common'
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal,
+  ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, RouterLink } from '@angular/router'
@@ -12,10 +12,21 @@ import { Message } from '@openng/optimus-ui/message'
 import { TableModule } from '@openng/optimus-ui/table'
 
 import { SessionReportDto } from '@quezap/core/api-client'
+import { formatSessionCode } from '@quezap/domain/models'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
 
 import { SESSION_SERVICE } from '../../services/session'
+
+export type QuestionReportFilter = 'all' | 'review'
+
+const QUESTION_TYPE_LABELS: Record<string, string> = {
+  QUIZZ: 'QCM',
+  BOOLEAN: 'Vrai / Faux',
+  AFFIRMATION: 'Vrai / Faux',
+  BINARY: 'Deux options',
+  CASH: 'Cash',
+}
 
 @Component({
   selector: 'quizz-session-report',
@@ -42,6 +53,27 @@ export class SessionReport implements OnInit {
   protected readonly report = signal<SessionReportDto | null>(null)
   protected readonly loading = signal<boolean>(true)
   protected readonly error = signal<string | null>(null)
+  protected readonly questionFilter = signal<QuestionReportFilter>('all')
+
+  protected readonly formattedSessionCode = computed(() =>
+    formatSessionCode(this.report()?.sessionCode),
+  )
+
+  protected readonly roundedAverageScore = computed(() =>
+    Math.round(this.report()?.averageScore ?? 0),
+  )
+
+  protected readonly reviewQuestionsCount = computed(() =>
+    (this.report()?.questions ?? []).filter(q => (q.successRate ?? 0) < 60).length,
+  )
+
+  protected readonly filteredQuestions = computed(() => {
+    const questions = this.report()?.questions ?? []
+    if (this.questionFilter() === 'review') {
+      return questions.filter(q => (q.successRate ?? 0) < 60)
+    }
+    return questions
+  })
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') || ''
@@ -72,6 +104,20 @@ export class SessionReport implements OnInit {
       })
   }
 
+  protected setQuestionFilter(filter: QuestionReportFilter): void {
+    this.questionFilter.set(filter)
+  }
+
+  protected getQuestionTypeLabel(rawType: string | undefined): string {
+    if (!rawType) return 'QCM'
+    const normalized = rawType.toUpperCase()
+    return QUESTION_TYPE_LABELS[normalized] ?? rawType
+  }
+
+  protected printReport(): void {
+    window.print()
+  }
+
   protected downloadCsv(): void {
     this.sessionService.exportCsv(this.sessionId())
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -81,13 +127,12 @@ export class SessionReport implements OnInit {
             const url = window.URL.createObjectURL(output.result)
             const a = document.createElement('a')
             a.href = url
-            a.download = `session-${this.report()?.sessionNumber || this.sessionId()}-resultats.csv`
+            a.download = `session-${this.report()?.sessionNumber ?? this.sessionId()}-resultats.csv`
             a.click()
             window.URL.revokeObjectURL(url)
           }
           else {
             const detail = output.error.message || 'Échec du téléchargement du fichier CSV'
-            this.error.set(detail)
             this.messageService?.add({
               severity: 'error',
               summary: 'Erreur',
@@ -97,7 +142,6 @@ export class SessionReport implements OnInit {
         },
         error: () => {
           const detail = 'Échec du téléchargement du fichier CSV'
-          this.error.set(detail)
           this.messageService?.add({
             severity: 'error',
             summary: 'Erreur',

@@ -63,13 +63,31 @@ describe('QuezapCard', () => {
       id: '1',
       title: 'Plantes caducs',
       description: 'Test description',
-      theme: { id: 't1', name: 'Plantes' },
+      totalQuestions: 4,
+      isPublic: false,
+      theme: { id: 't1', name: 'Général' },
     })
     fixture.detectChanges()
   })
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  it('should render question count and visibility badge instead of theme placeholder', () => {
+    const compiled = fixture.nativeElement as HTMLElement
+    expect(compiled.textContent).toContain('4 questions')
+    expect(compiled.textContent).toContain('Privé')
+    expect(compiled.textContent).not.toContain('Général')
+  })
+
+  it('should allow duplicating a non-editable quiz while hiding edit and delete', () => {
+    fixture.componentRef.setInput('editable', false)
+    fixture.detectChanges()
+    const compiled = fixture.nativeElement as HTMLElement
+    expect(compiled.querySelector('[title="Dupliquer ce quiz"]')).toBeTruthy()
+    expect(compiled.querySelector('[title="Modifier ce quiz"]')).toBeNull()
+    expect(compiled.querySelector('[title="Supprimer ce quiz"]')).toBeNull()
   })
 
   it('should create a session and open presenter on onQuezapLaunch', () => {

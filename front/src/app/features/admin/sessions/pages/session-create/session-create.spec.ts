@@ -128,4 +128,24 @@ describe('SessionCreate', () => {
       explanationDurationSeconds: 20,
     })
   })
+
+  it('should auto-suggest session name when selecting a quiz if name is empty', () => {
+    expect(component.model().name).toBe('')
+    component.updateQuezapId('quiz-1')
+    expect(component.model().name).toMatch(/^Maths - \d{2}\/\d{2} \d{2}:\d{2}$/)
+  })
+
+  it('should show progression mode helper text for both modes', () => {
+    expect(fixture.nativeElement.textContent).toContain('vous contrôlez chaque étape')
+    component.updateProgressionMode('AUTOMATIC')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain('enchaînement chronométré après le temps d\'explication')
+  })
+
+  it('should display helper link to create a quiz when no quiz exists', () => {
+    component.quezaps.set([])
+    component.quezapsLoaded.set(true)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('a[href="/admin/quezaps/create"]')).toBeTruthy()
+  })
 })

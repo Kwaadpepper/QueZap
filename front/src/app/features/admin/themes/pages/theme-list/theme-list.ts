@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 
 import { ButtonModule } from '@openng/optimus-ui/button'
+import { InputText } from '@openng/optimus-ui/inputtext'
 
 import { Paginator } from '@quezap/shared/components/paginator/paginator'
 
@@ -16,6 +17,7 @@ import { ThemePageStore } from '../../stores'
     ThemeCard,
     Paginator,
     ButtonModule,
+    InputText,
     ThemeEditor,
   ],
   templateUrl: './theme-list.html',
@@ -30,6 +32,16 @@ export class ThemeList {
   protected readonly pageInfo = computed(() => this.themePage.pageInfo())
   protected readonly themes = computed(() => this.themePage.pageData())
 
+  protected readonly searchTerm = signal<string>('')
+  protected readonly filteredThemes = computed(() => {
+    const query = this.searchTerm().trim().toLowerCase()
+    const items = this.themes()
+    if (!query) {
+      return items
+    }
+    return items.filter(t => t.name.toLowerCase().includes(query))
+  })
+
   // Theme Editor
 
   private readonly themesEventBus = inject(ThemesEventsBus)
@@ -42,6 +54,15 @@ export class ThemeList {
       console.log('Theme changed event received in ThemeList')
       this.themePage.reload()
     })
+  }
+
+  protected onSearchInput(event: Event): void {
+    const target = event.target as HTMLInputElement | null
+    this.searchTerm.set(target?.value ?? '')
+  }
+
+  protected clearSearch(): void {
+    this.searchTerm.set('')
   }
 
   nextPage() {

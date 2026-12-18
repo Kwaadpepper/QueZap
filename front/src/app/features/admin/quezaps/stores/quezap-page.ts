@@ -8,16 +8,19 @@ import {
 } from 'rxjs'
 
 import { LoadingStatus } from '@quezap/core/services/loading/loading-status'
-import { isFailure, pageComparator, Pagination, validatePagination } from '@quezap/core/types'
+import { isFailure, pageComparator, validatePagination } from '@quezap/core/types'
 import { QuezapWithTheme } from '@quezap/domain/models'
 
 import { QUEZAP_SERVICE } from '../services'
 
+interface QuezapQuery {
+  page: number
+  pageSize: number
+  search: string
+}
+
 interface QuzapPageState {
-  query: {
-    page: number
-    pageSize: number
-  }
+  query: QuezapQuery
   pageData: QuezapWithTheme[]
   _pageMetaData: {
     totalElements: number
@@ -31,7 +34,7 @@ interface QuzapPageState {
 }
 
 const initialState: QuzapPageState = {
-  query: { page: 1, pageSize: 25 },
+  query: { page: 1, pageSize: 25, search: '' },
   pageData: [],
   _pageMetaData: {
     totalElements: 0,
@@ -62,13 +65,14 @@ export const QuezapPageStore = signalStore(
         totalPages,
       }
     }),
+    search: computed(() => store.query().search),
     isLoading: computed(() => store._isLoading() && !store._isRollingBack()),
   })),
 
   withMethods((store, quezapService = inject(QUEZAP_SERVICE)) => {
     const progression = inject(LoadingStatus)
 
-    const updatePagination = (query: { page: number, pageSize: number }) => {
+    const updatePagination = (query: QuezapQuery) => {
       if (!validatePagination(query)) {
         return
       }
@@ -78,22 +82,25 @@ export const QuezapPageStore = signalStore(
       })
     }
 
-    const loadQuezapPage = rxMethod<Pagination>(
+    const loadQuezapPage = rxMethod<QuezapQuery>(
       pipe(
-        filter(validatePagination),
+        filter(query => validatePagination(query)),
         distinctUntilChanged((a, b) => {
           // Reloading inhibits distinctness
-          return (pageComparator(a, b) && !store._doReload())
+          return (pageComparator(a, b) && a.search === b.search && !store._doReload())
         }),
         // Ignore rolling back after distinctness to consume changes
         filter(() => !store._isRollingBack()),
         // Debounce only valids changes
         debounceTime(300),
         tap(() => patchState(store, { _isLoading: true })),
-        switchMap((pagination) => {
+        switchMap((query) => {
           progression.start()
 
-          return quezapService.getQuezapPage(pagination).pipe(
+          return quezapService.getQuezapPage(
+            { page: query.page, pageSize: query.pageSize },
+            query.search || undefined,
+          ).pipe(
             // Retry twice on failure
             retry(2),
             tap({
@@ -106,6 +113,7 @@ export const QuezapPageStore = signalStore(
                   const lastSuccessfulPage = {
                     page: store._pageMetaData().page,
                     pageSize: store._pageMetaData().pageSize,
+                    search: query.search,
                   }
 
                   // Mark as rolling back
@@ -174,6 +182,15 @@ export const QuezapPageStore = signalStore(
       /** Set pagination and reload */
       setPagination: (pagination: Partial<{ page: number, pageSize: number }>) => {
         updatePagination({ ...store.query(), ...pagination })
+      },
+
+      /** Set search term, reset to page 1, and reload (debounced) */
+      setSearch: (term: string) => {
+        updatePagination({
+          ...store.query(),
+          page: 1,
+          search: term,
+        })
       },
     }
   }),
