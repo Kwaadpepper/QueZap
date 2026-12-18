@@ -10,6 +10,7 @@ import { ButtonModule } from '@openng/optimus-ui/button'
     ButtonModule,
   ],
   templateUrl: './site-nav.html',
+  styleUrl: './site-nav.css',
 })
 export class SiteNav {
 

@@ -11,15 +11,20 @@
   h4,
   h5,
   h6 {
-    @apply text-stone-700 dark:text-stone-200;
-    @apply font-bold tracking-wide;
+    @apply text-slate-900 dark:text-slate-100;
+    @apply font-bold tracking-tight;
   }
 
   .h1,
   h1 {
-    @apply mb-3 font-title uppercase tracking-wider;
+    @apply mb-3 font-body font-black tracking-tight;
 
     font-size: var(--fs-h1);
+  }
+
+  .font-display-title {
+    @apply font-title uppercase tracking-wider;
+
     letter-spacing: 0.06em;
   }
 

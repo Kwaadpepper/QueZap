@@ -3,6 +3,7 @@ import {
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { form, FormField, submit, validateStandardSchema } from '@angular/forms/signals'
+import { RouterLink } from '@angular/router'
 
 import { Button, ButtonIcon } from '@openng/optimus-ui/button'
 import { InputText } from '@openng/optimus-ui/inputtext'
@@ -14,7 +15,6 @@ import * as zod from 'zod/v4'
 import { HandledFrontError, ValidationError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
 import { isFailure } from '@quezap/core/types'
-import { BackButton } from '@quezap/shared/components/back-button/back-button'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { TurnstileWidget } from '@quezap/shared/components/turnstile/turnstile'
 import { FieldError } from '@quezap/shared/directives/field-error'
@@ -24,7 +24,7 @@ import { AUTHENTICATION_SERVICE } from '../../services'
 @Component({
   selector: 'quizz-forgotten-password',
   imports: [
-    InputText, Button, Message, BackButton, FormField, FieldError, IconFacade, ButtonIcon,
+    RouterLink, InputText, Button, Message, FormField, FieldError, IconFacade, ButtonIcon,
     TurnstileWidget,
   ],
   templateUrl: './forgotten-password.html',

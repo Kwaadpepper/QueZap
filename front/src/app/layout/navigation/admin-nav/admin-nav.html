@@ -1,27 +1,78 @@
 <nav aria-label="Menu administrateur">
-  <ul class="flex flex-col md:flex-row md:flex-nowrap md:items-center gap-1 lg:gap-2">
+  <ul class="mb-0 flex list-none flex-col gap-1 pl-0 md:flex-row md:flex-nowrap md:items-center lg:gap-2">
     <li>
-      <a pButton routerLink="/admin/dashboard" severity="contrast" size="small" class="whitespace-nowrap" text outlined>
+      <a
+        pButton
+        routerLink="/admin/dashboard"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        size="small"
+        class="whitespace-nowrap no-underline"
+        text
+        outlined
+      >
         <span>Tableau de bord</span>
       </a>
     </li>
     <li>
-      <a pButton routerLink="/admin/sessions" severity="contrast" size="small" class="whitespace-nowrap" text outlined>
+      <a
+        pButton
+        routerLink="/admin/sessions"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        size="small"
+        class="whitespace-nowrap no-underline"
+        text
+        outlined
+      >
         <span>Sessions</span>
       </a>
     </li>
     <li>
-      <a pButton routerLink="/admin/quezaps" severity="contrast" size="small" class="whitespace-nowrap" text outlined>
+      <a
+        pButton
+        routerLink="/admin/quezaps"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        size="small"
+        class="whitespace-nowrap no-underline"
+        text
+        outlined
+      >
         <span>Quezaps</span>
       </a>
     </li>
     <li>
-      <a pButton routerLink="/admin/themes" severity="contrast" size="small" class="whitespace-nowrap" text outlined>
+      <a
+        pButton
+        routerLink="/admin/themes"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        size="small"
+        class="whitespace-nowrap no-underline"
+        text
+        outlined
+      >
         <span>Thèmes</span>
       </a>
     </li>
     <li>
-      <a pButton routerLink="/" severity="contrast" size="small" class="whitespace-nowrap" text outlined>
+      <a
+        pButton
+        routerLink="/"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        size="small"
+        class="whitespace-nowrap no-underline"
+        text
+        outlined
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
         <span>Retour au site</span>
       </a>
     </li>

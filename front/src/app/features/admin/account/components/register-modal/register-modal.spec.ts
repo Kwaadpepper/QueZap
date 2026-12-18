@@ -1,5 +1,6 @@
 import { ErrorHandler } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter, Router } from '@angular/router'
 
 import { MessageService } from '@openng/optimus-ui/api'
 
@@ -16,6 +17,7 @@ const validInfo = { email: 'teacher@quezap.com', password: 'Secret#123', passwor
 describe('RegisterModal', () => {
   let component: RegisterModal
   let fixture: ComponentFixture<RegisterModal>
+  let router: Router
 
   const registerServiceMock: jest.Mocked<RegisterService> = { register: jest.fn() }
   const messageServiceMock = { add: jest.fn() }
@@ -28,12 +30,16 @@ describe('RegisterModal', () => {
     await TestBed.configureTestingModule({
       imports: [RegisterModal],
       providers: [
+        provideRouter([]),
         { provide: REGISTER_SERVICE, useValue: registerServiceMock },
         { provide: MessageService, useValue: messageServiceMock },
         { provide: ErrorHandler, useValue: errorHandlerMock },
       ],
     })
       .compileComponents()
+
+    router = TestBed.inject(Router)
+    jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true)
 
     fixture = TestBed.createComponent(RegisterModal)
     component = fixture.componentInstance
@@ -112,5 +118,37 @@ describe('RegisterModal', () => {
 
     expect(messageServiceMock.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }))
     expect(errorHandlerMock.handleError).toHaveBeenCalledTimes(1)
+  })
+
+  it('should toggle password visibility and navigate to login from footer link', () => {
+    component.visible.set(true)
+    fixture.detectChanges()
+
+    const pwd = document.querySelector('input#register-password') as HTMLInputElement
+    const confirm = document.querySelector('input#register-password-confirmation') as HTMLInputElement
+    expect(pwd.type).toBe('password')
+    expect(confirm.type).toBe('password')
+
+    const togglePwd = document.querySelector('button[aria-label="Afficher le mot de passe"]') as HTMLButtonElement
+    togglePwd.click()
+    fixture.detectChanges()
+    expect(pwd.type).toBe('text')
+
+    const toggleConfirm = document.querySelector(
+      'button[aria-label="Afficher la confirmation du mot de passe"]',
+    ) as HTMLButtonElement
+    toggleConfirm.click()
+    fixture.detectChanges()
+    expect(confirm.type).toBe('text')
+
+    const loginBtn = Array.from(document.querySelectorAll('button')).find(btn =>
+      btn.textContent?.includes('Se connecter'),
+    )
+    expect(loginBtn).toBeTruthy()
+    loginBtn?.click()
+    fixture.detectChanges()
+
+    expect(component.visible()).toBe(false)
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/login')
   })
 })

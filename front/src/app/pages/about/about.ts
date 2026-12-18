@@ -1,12 +1,12 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { RouterLink } from '@angular/router'
 
-import { MarkdownViewer } from '@quezap/shared/components/markdown-viewer/markdow-viewer'
+import { ButtonModule } from '@openng/optimus-ui/button'
 
 @Component({
   selector: 'quizz-about',
-  imports: [MarkdownViewer],
+  imports: [RouterLink, ButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about.html',
 })
-export class About {
-  protected readonly url = 'markdown/how-it-is-working.md'
-}
+export class About {}

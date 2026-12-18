@@ -1,12 +1,12 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { RouterLink } from '@angular/router'
 
-import { MarkdownViewer } from '@quezap/shared/components/markdown-viewer/markdow-viewer'
+import { ButtonModule } from '@openng/optimus-ui/button'
 
 @Component({
   selector: 'quizz-licence',
-  imports: [MarkdownViewer],
+  imports: [RouterLink, ButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './licence.html',
 })
-export class Licence {
-  protected readonly url = 'markdown/LICENCE.md'
-}
+export class Licence {}

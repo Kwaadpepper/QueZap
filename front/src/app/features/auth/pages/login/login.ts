@@ -15,6 +15,7 @@ import * as zod from 'zod/v4'
 
 import { HandledFrontError, UnauthorizedError, ValidationError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
+import { RegisterModal } from '@quezap/features/admin/account/components/register-modal/register-modal'
 import { IconFacade } from '@quezap/shared/components/icon/icon-facade'
 import { FieldError } from '@quezap/shared/directives/field-error'
 import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user'
@@ -30,6 +31,7 @@ import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user
     IconFacade,
     FormField,
     FieldError,
+    RegisterModal,
   ],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -58,6 +60,8 @@ export class Login {
   protected readonly isDebug = computed(() => this.config.debug())
   protected readonly loginError = signal(false)
   protected readonly invalidCredentials = signal(false)
+  protected readonly showPassword = signal(false)
+  protected readonly registerModalVisible = signal(false)
 
   protected readonly loginForm = form(this.loginInfo, (path) => {
     validateStandardSchema(path, zod.object({
@@ -117,6 +121,10 @@ export class Login {
         { defaultValue: undefined },
       ),
     )
+  }
+
+  protected togglePasswordVisibility() {
+    this.showPassword.update(visible => !visible)
   }
 
   protected onFillMockedCredentials() {

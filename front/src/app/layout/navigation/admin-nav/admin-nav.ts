@@ -12,6 +12,7 @@ import { DrawerModule } from '@openng/optimus-ui/drawer'
     DrawerModule,
   ],
   templateUrl: './admin-nav.html',
+  styleUrl: './admin-nav.css',
 })
 export class AdminNav {
 }

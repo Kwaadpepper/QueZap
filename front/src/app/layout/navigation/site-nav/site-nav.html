@@ -1,12 +1,30 @@
 <nav aria-label="Menu du site web" class="py-5 md:mx-10 md:py-0">
-  <ul class="flex flex-wrap gap-2">
+  <ul class="mb-0 flex list-none flex-wrap gap-2 pl-0">
     <li>
-      <a pButton routerLink="/admin" severity="contrast" text outlined>
+      <a
+        pButton
+        routerLink="/admin"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        class="no-underline"
+        text
+        outlined
+      >
         <span>Mon espace</span>
       </a>
     </li>
     <li>
-      <a pButton routerLink="/about" severity="contrast" text outlined>
+      <a
+        pButton
+        routerLink="/about"
+        routerLinkActive="nav-link-active"
+        ariaCurrentWhenActive="page"
+        severity="contrast"
+        class="no-underline"
+        text
+        outlined
+      >
         <span>À propos</span>
       </a>
     </li>

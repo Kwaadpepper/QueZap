@@ -1,17 +1,42 @@
-<div class="mx-auto w-11/12 md:w-10/12">
-  <div>
+<div class="mx-auto flex w-11/12 flex-col items-center justify-between gap-4 py-4 md:w-10/12 md:flex-row">
+  <a
+    routerLink="/"
+    class="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none"
+    [attr.aria-label]="footer().appName + ' - Accueil'"
+  >
     <p-image src="images/quezap.svg" class="min-w-20" width="100" [alt]="footer().appName" />
-  </div>
+  </a>
+
   <nav
     aria-label="Menu de pied de page"
-    class="flex flex-wrap justify-center md:justify-end gap-x-3 gap-y-2 my-2"
+    class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-700 md:justify-end dark:text-slate-300"
   >
-    <span>
-      <a routerLink="/licence">MIT License</a>
+    <a
+      routerLink="/quizz/join"
+      class="font-medium text-slate-700 transition-colors hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-300"
+    >
+      Rejoindre une partie
+    </a>
+    <a
+      routerLink="/about"
+      class="font-medium text-slate-700 transition-colors hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-300"
+    >
+      À propos
+    </a>
+    <a
+      routerLink="/licence"
+      class="font-medium text-slate-700 transition-colors hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-300"
+    >
+      Licence MIT
+    </a>
+    <a
+      href="mailto:{{ footer().authorEmail }}"
+      class="font-medium text-slate-700 transition-colors hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-300"
+    >
+      Contact ({{ footer().authorName }})
+    </a>
+    <span class="text-slate-600 dark:text-slate-400">
+      &copy; 2026 {{ footer().appName }}
     </span>
-    <span>
-      <a href="mailto:{{ footer().authorEmail }}">{{ footer().authorName }}</a>
-    </span>
-    <span>&copy; 2026 {{ footer().appName }}</span>
   </nav>
 </div>

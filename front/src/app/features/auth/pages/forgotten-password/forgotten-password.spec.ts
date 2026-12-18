@@ -1,5 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 
 import { of, Subject, throwError } from 'rxjs'
 
@@ -28,6 +29,7 @@ describe('ForgottenPassword', () => {
       imports: [ForgottenPassword], // Utilisation du composant standalone
       providers: [
         // Fourniture des Mocks
+        provideRouter([]),
         { provide: Config, useValue: mockConfig },
         { provide: AUTHENTICATION_SERVICE, useValue: mockAuthenticationService },
       ],

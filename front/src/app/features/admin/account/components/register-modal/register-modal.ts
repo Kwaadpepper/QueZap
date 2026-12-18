@@ -3,6 +3,7 @@ import {
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { form, FormField, submit, validateStandardSchema } from '@angular/forms/signals'
+import { Router } from '@angular/router'
 
 import { MessageService } from '@openng/optimus-ui/api'
 import { Button, ButtonIcon } from '@openng/optimus-ui/button'
@@ -39,6 +40,7 @@ export class RegisterModal {
   private readonly message = inject(MessageService)
   private readonly registerService = inject(REGISTER_SERVICE)
   private readonly errorHandler = inject(ErrorHandler)
+  private readonly router = inject(Router)
   private readonly destroyRef = inject(DestroyRef)
 
   private readonly userInfo = signal({ email: '', password: '', passwordConfirmation: '' })
@@ -71,9 +73,19 @@ export class RegisterModal {
   public readonly visible = model(false)
 
   protected readonly turnstileToken = signal<string | null>(null)
+  protected readonly showPassword = signal(false)
+  protected readonly showPasswordConfirmation = signal(false)
   protected readonly isTurnstilePending = computed(
     () => Boolean(this.turnstileWidget()?.enabled()) && !this.turnstileToken(),
   )
+
+  protected togglePasswordVisibility() {
+    this.showPassword.update(visible => !visible)
+  }
+
+  protected togglePasswordConfirmationVisibility() {
+    this.showPasswordConfirmation.update(visible => !visible)
+  }
 
   protected onTurnstileToken(token: string | null) {
     this.turnstileToken.set(token)
@@ -82,6 +94,8 @@ export class RegisterModal {
   protected onModalHide() {
     this.userInfo.set({ email: '', password: '', passwordConfirmation: '' })
     this.registerForm().reset()
+    this.showPassword.set(false)
+    this.showPasswordConfirmation.set(false)
     this.turnstileToken.set(null)
     this.turnstileWidget()?.reset()
   }
@@ -146,5 +160,10 @@ export class RegisterModal {
 
   protected onCancel() {
     this.visible.set(false)
+  }
+
+  protected onGoToLogin() {
+    this.visible.set(false)
+    this.router.navigateByUrl('/auth/login')
   }
 }

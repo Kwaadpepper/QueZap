@@ -1,1 +1,63 @@
-<quizz-markdow-viewer [url]="url" />
+<article class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:py-10">
+  <section
+    class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 rounded-3xl border p-6 shadow-lg sm:p-8"
+    aria-labelledby="licence-title"
+  >
+    <p class="mb-2 text-xs font-bold tracking-wider text-indigo-700 uppercase dark:text-indigo-300">
+      Mentions open source
+    </p>
+    <h1 id="licence-title" class="mb-2 text-slate-900 dark:text-slate-100">
+      Licence MIT
+    </h1>
+    <p class="mb-6 text-sm font-semibold text-slate-700 dark:text-slate-300">
+      Copyright &copy; 2026 Munsch Jeremy
+    </p>
+
+    <div
+      class="bg-surface-50 dark:bg-surface-800/70 border-surface-200 dark:border-surface-700 space-y-4 rounded-2xl border p-5 font-mono text-xs leading-relaxed text-slate-800 sm:p-6 sm:text-sm dark:text-slate-200"
+      lang="en"
+    >
+      <p class="mb-0">
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this
+        software and associated documentation files (the &ldquo;Software&rdquo;), to deal in the
+        Software without restriction, including without limitation the rights to use, copy, modify,
+        merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+        persons to whom the Software is furnished to do so, subject to the following conditions:
+      </p>
+      <p class="mb-0">
+        The above copyright notice and this permission notice shall be included in all copies or
+        substantial portions of the Software.
+      </p>
+      <p class="mb-0">
+        THE SOFTWARE IS PROVIDED &ldquo;AS IS&rdquo;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+        PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+        BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
+        OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+        DEALINGS IN THE SOFTWARE.
+      </p>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <a
+        pButton
+        routerLink="/"
+        severity="secondary"
+        outlined
+        class="no-underline"
+      >
+        <i class="pi pi-arrow-left" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>Retour à l'accueil</span>
+      </a>
+      <a
+        href="https://github.com/Kwaadpepper/QueZap"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
+      >
+        <span>Voir le code source sur GitHub</span>
+        <i class="pi pi-external-link text-xs" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+</article>

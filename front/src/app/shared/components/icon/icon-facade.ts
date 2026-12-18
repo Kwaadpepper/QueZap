@@ -32,6 +32,7 @@ import {
   faQuestion,
   faQuestionCircle,
   faSignOut,
+  faTag,
   faTimes,
   faTrash,
   faTriangleExclamation,
@@ -68,7 +69,7 @@ export const ICON_MAP = {
 
   // Semantic icons
   'presentation': faPlayCircle,
-  'theme': faQuestionCircle,
+  'theme': faTag,
   'edit': faPencil,
   'cancel': faTimes,
   'confirm': faCheck,

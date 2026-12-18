@@ -1,46 +1,37 @@
-# 🚀 Présentation de Quezap
+# Présentation de QueZap
 
-Bienvenue dans [Quezap, une plateforme libre et ouverte dédiée à la création et à la participation à des exercices et des quiz interactifs !
+Bienvenue dans **QueZap**, une plateforme libre et ouverte dédiée à la création et à l'animation de quiz interactifs en temps réel.
 
-Que vous soyez enseignant, formateur, ou simplement passionné par l'apprentissage, cet outil vous permet de concevoir rapidement du contenu engageant et de le partager avec le monde.
+Que vous soyez enseignant, formateur ou animateur, cet outil vous permet de concevoir rapidement des quiz engageants (QCM, Vrai/Faux, Cash, avec images) et de les partager instantanément avec votre public.
 
-## 💡 Fonctionnement Général
+## Fonctionnement général
 
-### 1. **Accès Créateur (Administrateur)**
+### 1. Espace Enseignant
 
-Étant l'hébergeur et le concepteur de cette plateforme, je gère la création des comptes.
+L'inscription est ouverte directement depuis la page d'accueil via le bouton **Créer une partie**.
 
-* **Création de Compte :** Si vous souhaitez devenir créateur d'exercices, veuillez me **contacter** en utilisant le lien de contact en bas de cette page. Je me chargerai de configurer votre accès.
-* **Création de Contenu :** Une fois connecté, vous pourrez :
-    * Créer des **exercices** accessibles directement.
-    * Créer des **quiz** nécessitant le lancement d'une session.
+Une fois connecté, vous pouvez :
 
-### 2. **Accès Participant (QR Code)**
+- Créer et organiser vos **quiz** par **thèmes** (QCM, Vrai/Faux et questions Cash avec images).
+- Lancer une **session** en direct en mode manuel ou automatique.
+- Projeter le **QR code** ou le **code PIN** sur un vidéoprojecteur.
+- Consulter les **bilans pédagogiques** et exporter les résultats au format **CSV**.
 
-Le partage du contenu se fait de manière simple et instantanée grâce à un **QR Code** unique généré pour chaque exercice ou quiz.
+### 2. Accès Participant (sans compte)
 
-* **Accès Simple :** Il suffit de scanner le QR Code fourni par le créateur.
-* **Démarrage d'une Session (pour les Quizz) :** Pour les quiz, vous devrez rejoindre une session démarrée par le créateur afin de participer.
+Le public rejoint une session instantanément :
 
-## 🔒 Confidentialité des Données des Participants
+- Scannez le **QR code** affiché à l'écran ou saisissez le **code PIN** sur la page d'accueil.
+- Choisissez un simple **pseudo** : aucune création de compte ni installation n'est requise.
+- Répondez en direct et suivez votre score et le classement en temps réel.
 
-Nous accordons une importance primordiale à la simplicité et à la confidentialité pour les participants.
+## Confidentialité des données
 
-* **Données Requises :** Seul un **pseudo** est demandé au participant pour commencer l'exercice ou le quiz.
-* **Données Conservées :** Nous ne conservons **aucune autre donnée personnelle** (pas d'adresse e-mail, pas d'informations d'identification). Seuls les résultats de l'exercice/quiz sont stockés, associés au pseudo fourni.
-* **Accès aux Résultats :** Les résultats sont strictement confidentiels et ne sont **accessibles qu'au créateur** qui a conçu le quiz ou l'exercice.
+- **Données minimales** : seul un pseudo est demandé au participant (pas d'adresse e-mail, pas de compte élève).
+- **Accès restreint** : les résultats sont strictement accessibles à l'enseignant qui a créé la session.
 
-## 🌐 Open Source et Licence Libre
+## Open Source et licence libre
 
-Ce projet est développé de manière transparente et sous une licence libre.
+L'ensemble du code est distribué sous **licence MIT**.
 
-* **Licence :** L'ensemble du code est sous une licence libre MIT.
-* **Code Source :** Le code est disponible publiquement sur GitHub. Nous encourageons la collaboration et la contribution !
-
-[Lien vers le dépôt GitHub](https://github.com/Kwaadpepper/QueZap)
-
----
-
-## 📧 Devenir Créateur
-
-Pour obtenir votre compte et commencer à créer vos propres quiz et exercices, vous pouvez vous inscrire en utilisant le bouton sur la page d'accueil.
+[Dépôt GitHub QueZap](https://github.com/Kwaadpepper/QueZap)

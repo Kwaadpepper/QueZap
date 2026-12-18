@@ -4,6 +4,8 @@
 @import '@openng/icons/openng-icons.css';
 
 :root {
+  color-scheme: light dark;
+
   --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   --fs-h1: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
   --fs-h2: clamp(1.25rem, 1.05rem + 1vw, 1.875rem);
@@ -46,6 +48,13 @@ body {
 :focus-visible {
   outline: 3px solid #4f46e5 !important;
   outline-offset: 2px !important;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

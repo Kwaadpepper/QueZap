@@ -2,7 +2,7 @@
   appendTo="body"
   header="Créer une partie"
   [modal]="true"
-  [pt]="{ root: { class: 'md:max-w-5/8 lg:md:max-w-3/8' } }"
+  [pt]="{ root: { class: 'w-[92vw] sm:max-w-md' } }"
   [inert]="this.registerForm().submitting()"
   (onHide)="onModalHide()"
   [(visible)]="visible"
@@ -13,17 +13,20 @@
       [inert]="this.registerForm().submitting()"
       (submit)="onRegister(); $event.preventDefault()"
     >
-      <span class="p-text-secondary mb-4 block">
-        <p>Pour créer une partie <strong>vous devez posséder un compte</strong>.</p>
-        <p>
-          Votre adresse <strong>e-mail est obligatoire</strong> pour la
-          <strong>réinitialisation de votre mot de passe</strong> et pour recevoir les
-          communications importantes de l'administrateur concernant votre profil.
+      <div class="mb-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+        <p class="mb-0">
+          Créez votre compte enseignant gratuit pour concevoir et animer vos sessions en direct.
         </p>
-        <p>Vos informations sont protégées et ne seront jamais divulguées à des tiers.</p>
-      </span>
+        <p class="mb-0">
+          Votre adresse e-mail sert uniquement à l'activation et à la réinitialisation du mot de
+          passe.
+        </p>
+      </div>
+
       <div class="mb-4 flex flex-col gap-2">
-        <label for="email" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Email</label>
+        <label for="email" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Email
+        </label>
         <input
           pInputText
           id="email"
@@ -36,37 +39,87 @@
           [fieldState]="registerForm.email"
         />
       </div>
+
       <div class="mb-4 flex flex-col gap-2">
-        <label for="register-password" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Mot de passe</label>
-        <input
-          pInputText
-          id="register-password"
-          class="w-full"
-          autocomplete="new-password"
-          type="password"
-          aria-describedby="register-password-rules"
-          quizzFieldError
-          [formField]="registerForm.password"
-          [fieldState]="registerForm.password"
-        />
-        <small id="register-password-rules" class="p-text-secondary">
+        <label
+          for="register-password"
+          class="text-sm font-semibold text-slate-800 dark:text-slate-200"
+        >
+          Mot de passe
+        </label>
+        <div class="relative flex items-center">
+          <input
+            pInputText
+            id="register-password"
+            class="w-full pr-11"
+            autocomplete="new-password"
+            aria-describedby="register-password-rules"
+            quizzFieldError
+            [type]="showPassword() ? 'text' : 'password'"
+            [formField]="registerForm.password"
+            [fieldState]="registerForm.password"
+          />
+          <button
+            type="button"
+            class="absolute right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="togglePasswordVisibility()"
+          >
+            <i
+              class="pi"
+              aria-hidden="true"
+              [class.pi-eye]="!showPassword()"
+              [class.pi-eye-slash]="showPassword()"
+            ></i>
+          </button>
+        </div>
+        <small id="register-password-rules" class="text-xs text-slate-600 dark:text-slate-400">
           8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
         </small>
       </div>
+
       <div class="mb-4 flex flex-col gap-2">
-        <label for="register-password-confirmation" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Confirmation du mot de passe</label>
-        <input
-          pInputText
-          id="register-password-confirmation"
-          class="w-full"
-          autocomplete="new-password"
-          type="password"
-          quizzFieldError
-          [formField]="registerForm.passwordConfirmation"
-          [fieldState]="registerForm.passwordConfirmation"
-        />
+        <label
+          for="register-password-confirmation"
+          class="text-sm font-semibold text-slate-800 dark:text-slate-200"
+        >
+          Confirmation du mot de passe
+        </label>
+        <div class="relative flex items-center">
+          <input
+            pInputText
+            id="register-password-confirmation"
+            class="w-full pr-11"
+            autocomplete="new-password"
+            quizzFieldError
+            [type]="showPasswordConfirmation() ? 'text' : 'password'"
+            [formField]="registerForm.passwordConfirmation"
+            [fieldState]="registerForm.passwordConfirmation"
+          />
+          <button
+            type="button"
+            class="absolute right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            [attr.aria-label]="
+              showPasswordConfirmation()
+                ? 'Masquer la confirmation du mot de passe'
+                : 'Afficher la confirmation du mot de passe'
+            "
+            [attr.aria-pressed]="showPasswordConfirmation()"
+            (click)="togglePasswordConfirmationVisibility()"
+          >
+            <i
+              class="pi"
+              aria-hidden="true"
+              [class.pi-eye]="!showPasswordConfirmation()"
+              [class.pi-eye-slash]="showPasswordConfirmation()"
+            ></i>
+          </button>
+        </div>
       </div>
+
       <quizz-turnstile (tokenChange)="onTurnstileToken($event)" />
+
       <div class="flex justify-end gap-2">
         <p-button label="Fermer" severity="secondary" text (onClick)="onCancel()" />
         <p-button
@@ -82,6 +135,17 @@
             <quizz-icon name="cog" animation="spin" pButtonIcon />
           }
         </p-button>
+      </div>
+
+      <div class="border-surface-200 dark:border-surface-800 mt-5 border-t pt-4 text-center text-sm text-slate-700 dark:text-slate-300">
+        <span>Déjà un compte ? </span>
+        <button
+          type="button"
+          class="cursor-pointer font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
+          (click)="onGoToLogin()"
+        >
+          Se connecter
+        </button>
       </div>
     </form>
   </ng-template>

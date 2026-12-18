@@ -8,6 +8,7 @@ import { of, throwError } from 'rxjs'
 
 import { UnauthorizedError, ValidationError } from '@quezap/core/errors'
 import { Config } from '@quezap/core/services/config/config'
+import { REGISTER_SERVICE } from '@quezap/features/admin/account/services'
 import { AuthenticatedUserStore } from '@quezap/shared/stores/authenticated-user'
 
 import { Login } from './login'
@@ -21,6 +22,7 @@ describe('Login', () => {
   const mockAuthStore = { login: jest.fn() }
   const mockMessageService = { add: jest.fn() }
   const mockErrorHandler = { handleError: jest.fn() }
+  const mockRegisterService = { register: jest.fn() }
 
   beforeEach(async () => {
     jest.clearAllMocks()
@@ -33,6 +35,7 @@ describe('Login', () => {
         { provide: AuthenticatedUserStore, useValue: mockAuthStore },
         { provide: MessageService, useValue: mockMessageService },
         { provide: ErrorHandler, useValue: mockErrorHandler },
+        { provide: REGISTER_SERVICE, useValue: mockRegisterService },
       ],
     })
       .compileComponents()
@@ -45,14 +48,34 @@ describe('Login', () => {
     fixture.detectChanges()
   })
 
-  it('should create with correct reset link spelling and enabled submit button when not submitting', () => {
+  it('should create with reset link, password visibility toggle, and enabled submit button', () => {
     expect(component).toBeTruthy()
     const el = fixture.nativeElement as HTMLElement
     const resetLink = el.querySelector('a[href="/auth/reset"]')
-    expect(resetLink?.textContent).toContain('réinitialiser mon mot de passe')
+    expect(resetLink?.textContent).toContain('Mot de passe oublié ?')
+
+    const passwordInput = el.querySelector('input#password') as HTMLInputElement
+    expect(passwordInput.type).toBe('password')
+
+    const toggleButton = el.querySelector('button[aria-label="Afficher le mot de passe"]') as HTMLButtonElement
+    expect(toggleButton).toBeTruthy()
+    toggleButton.click()
+    fixture.detectChanges()
+    expect(passwordInput.type).toBe('text')
 
     const submitButton = el.querySelector('button[type="submit"]') as HTMLButtonElement | null
     expect(submitButton?.disabled).toBe(false)
+  })
+
+  it('should open register modal when clicking create account button', () => {
+    const el = fixture.nativeElement as HTMLElement
+    const registerButton = Array.from(el.querySelectorAll('button')).find(btn =>
+      btn.textContent?.includes('Créer un compte'),
+    )
+    expect(registerButton).toBeTruthy()
+    registerButton?.click()
+    fixture.detectChanges()
+    expect(component['registerModalVisible']()).toBe(true)
   })
 
   it('should display invalidCredentials message without global error toast on UnauthorizedError', async () => {

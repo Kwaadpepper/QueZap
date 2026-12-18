@@ -1,37 +1,37 @@
-<div class="flex items-center justify-center">
-  <div
-    class="bg-surface-50 dark:bg-surface-800 mx-4 w-full max-w-xl rounded-3xl p-8 shadow-xl ring-1 ring-emerald-800 backdrop-blur dark:ring-emerald-50"
+<div class="flex min-h-[60vh] items-center justify-center px-4 py-10">
+  <section
+    class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 w-full max-w-xl rounded-3xl border p-8 text-center shadow-xl sm:p-10"
+    aria-labelledby="not-found-title"
   >
-    <div class="mb-6 flex items-center justify-center gap-3 text-emerald-700 dark:text-emerald-300">
-      <quizz-icon name="leaf" size="xl" />
-      <span class="text-sm font-medium tracking-wide uppercase">Oups, mauvaise plante…</span>
+    <div
+      class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+      aria-hidden="true"
+    >
+      <quizz-icon name="question-circle" size="2x" />
     </div>
 
-    <h1
-      class="mb-3 text-center text-4xl font-extrabold tracking-tight text-emerald-900 dark:text-emerald-300"
-    >
-      404 — Plante introuvable
-    </h1>
-
-    <p class="mb-6 text-center text-base text-emerald-800 dark:text-emerald-400">
-      Tu viens d'arroser une page qui n'existe pas. Peut-être qu'elle repoussera un jour… mais en
-      attendant, retourne donc t'entraîner à reconnaître de vraies plantes.
+    <p class="mb-2 text-sm font-bold tracking-wider text-indigo-700 uppercase dark:text-indigo-300">
+      Erreur 404
     </p>
 
-    <div class="mb-8 flex flex-col items-center justify-center gap-3 text-sm">
-      <img src="/images/sunflower.png" alt="Tournesol " class="mx-auto mt-8 w-32" />
-    </div>
+    <h1 id="not-found-title" class="mb-3 text-slate-900 dark:text-slate-100">
+      404 — Page introuvable
+    </h1>
 
-    <div class="flex flex-row justify-center">
-      <a pButton class="w-fit no-underline" routerLink="/" href="#">
+    <p class="mx-auto mb-8 max-w-md text-base text-slate-700 dark:text-slate-300">
+      L'adresse demandée n'existe pas ou a été déplacée. Vérifiez le lien ou retournez sur QueZap
+      pour lancer ou rejoindre un quiz.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a pButton routerLink="/" severity="primary" class="no-underline">
         <quizz-icon name="home" pButtonIcon />
         <span pButtonLabel>Revenir à l'accueil</span>
       </a>
+      <a pButton routerLink="/quizz/join" severity="secondary" outlined class="no-underline">
+        <quizz-icon name="play-circle" pButtonIcon />
+        <span pButtonLabel>Rejoindre une partie</span>
+      </a>
     </div>
-
-    <p class="mt-6 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300">
-      Si tu penses que cette page devrait exister, c'est peut-être une nouvelle espèce. Dans ce cas,
-      prends une capture d'écran et préviens le jardinier.
-    </p>
-  </div>
+  </section>
 </div>

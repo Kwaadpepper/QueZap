@@ -1,1 +1,159 @@
-<quizz-markdow-viewer [url]="url" />
+<article class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:py-10">
+  <header
+    class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 rounded-3xl border p-6 shadow-lg sm:p-8"
+  >
+    <p class="mb-2 text-xs font-bold tracking-wider text-indigo-700 uppercase dark:text-indigo-300">
+      Guide produit
+    </p>
+    <h1 class="mb-3 text-slate-900 dark:text-slate-100">
+      Comment fonctionne QueZap ?
+    </h1>
+    <p class="mb-0 text-base text-slate-700 dark:text-slate-300">
+      QueZap est une plateforme libre et gratuite de quiz interactifs en temps réel, pensée pour
+      la classe, les formations et les présentations en direct. Un écran vidéoprojecteur anime la
+      session pendant que chaque participant·e répond depuis son téléphone, sa tablette ou son
+      ordinateur.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+    <section
+      class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 rounded-2xl border p-6 shadow-sm"
+      aria-labelledby="about-teacher-title"
+    >
+      <div class="mb-3 flex items-center gap-3">
+        <span
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+          aria-hidden="true"
+        >
+          <i class="pi pi-desktop text-lg"></i>
+        </span>
+        <h2 id="about-teacher-title" class="mb-0 text-xl font-bold text-slate-900 dark:text-slate-100">
+          Parcours Enseignant
+        </h2>
+      </div>
+      <ul class="mb-0 list-none space-y-2.5 pl-0 text-sm text-slate-700 dark:text-slate-300">
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Créez des quiz structurés par thèmes : QCM, Vrai/Faux et questions Cash.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Illustrez vos questions avec des images et personnalisez le temps imparti.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Projetez la session en temps réel (en mode manuel ou automatique).</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Consultez le bilan détaillé des réponses et exportez les résultats en CSV.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section
+      class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 rounded-2xl border p-6 shadow-sm"
+      aria-labelledby="about-student-title"
+    >
+      <div class="mb-3 flex items-center gap-3">
+        <span
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+          aria-hidden="true"
+        >
+          <i class="pi pi-mobile text-lg"></i>
+        </span>
+        <h2 id="about-student-title" class="mb-0 text-xl font-bold text-slate-900 dark:text-slate-100">
+          Parcours Élève (sans compte)
+        </h2>
+      </div>
+      <ul class="mb-0 list-none space-y-2.5 pl-0 text-sm text-slate-700 dark:text-slate-300">
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Scannez le QR code projeté ou saisissez le code PIN de la session.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Choisissez simplement un pseudo : aucune inscription ni application à installer.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Répondez en direct et retrouvez votre score et le classement sur votre écran.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i class="pi pi-check mt-1 text-xs text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i>
+          <span>Reprise automatique en cas de rafraîchissement ou de fermeture d'onglet.</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <section
+    class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 rounded-2xl border p-6 shadow-sm sm:p-7"
+    aria-labelledby="about-privacy-title"
+  >
+    <div class="mb-3 flex items-center gap-3">
+      <span
+        class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300"
+        aria-hidden="true"
+      >
+        <i class="pi pi-shield text-lg"></i>
+      </span>
+      <h2 id="about-privacy-title" class="mb-0 text-xl font-bold text-slate-900 dark:text-slate-100">
+        Confidentialité &amp; RGPD
+      </h2>
+    </div>
+    <p class="mb-3 text-sm text-slate-700 dark:text-slate-300">
+      La simplicité et la protection des données des participant·e·s sont au cœur de QueZap :
+    </p>
+    <ul class="mb-0 list-none space-y-2 pl-0 text-sm text-slate-700 dark:text-slate-300">
+      <li class="flex items-start gap-2">
+        <i class="pi pi-lock mt-1 text-xs text-sky-700 dark:text-sky-300" aria-hidden="true"></i>
+        <span><strong>Minimisation des données :</strong> seul un pseudo est demandé aux élèves (aucun email, aucun compte).</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <i class="pi pi-lock mt-1 text-xs text-sky-700 dark:text-sky-300" aria-hidden="true"></i>
+        <span><strong>Accès restreint :</strong> les résultats d'une session ne sont accessibles qu'à la personne qui l'a créée.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <i class="pi pi-lock mt-1 text-xs text-sky-700 dark:text-sky-300" aria-hidden="true"></i>
+        <span><strong>Logiciel libre :</strong> le code source est publié sous <a routerLink="/licence" class="font-semibold text-indigo-700 hover:underline dark:text-indigo-300">licence MIT</a>.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section
+    class="bg-surface-0 dark:bg-surface-900 border-surface-200 dark:border-surface-800 flex flex-col items-start justify-between gap-4 rounded-2xl border p-6 shadow-sm sm:flex-row sm:items-center"
+    aria-label="Actions rapides"
+  >
+    <div>
+      <h2 class="mb-1 text-lg font-bold text-slate-900 dark:text-slate-100">
+        Prêt à démarrer ?
+      </h2>
+      <p class="mb-0 text-sm text-slate-700 dark:text-slate-300">
+        Rejoignez une session existante ou accédez à votre espace enseignant.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a
+        pButton
+        routerLink="/quizz/join"
+        severity="primary"
+        class="no-underline"
+      >
+        <i class="pi pi-play" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>Rejoindre une partie</span>
+      </a>
+      <a
+        pButton
+        routerLink="/admin"
+        severity="secondary"
+        outlined
+        class="no-underline"
+      >
+        <i class="pi pi-user" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>Mon espace</span>
+      </a>
+    </div>
+  </section>
+</article>
