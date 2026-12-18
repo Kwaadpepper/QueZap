@@ -1,20 +1,11 @@
 <div class="max-w-7xl mx-auto px-0 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-6">
   <!-- Compact Hero Section -->
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white p-5 sm:p-7 shadow-xl border border-indigo-700/50">
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white px-5 py-5 sm:px-7 sm:py-6 shadow-xl border border-indigo-700/50">
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div class="max-w-2xl space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-          <quizz-ui-icon name="graduation-cap" size="sm" />
-          <span>Espace pédagogique QueZap</span>
-        </div>
-        <h1 class="font-body normal-case tracking-tight text-2xl sm:text-3xl font-black text-white leading-tight mb-0 flex items-center gap-2">
-          <span>Bonjour @if (currentUser()?.pseudo) { {{ currentUser()?.pseudo }} } @else { Enseignant }</span>
-          <quizz-ui-icon name="hand-wave" size="lg" class="text-amber-300" />
-        </h1>
-        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-          Concevez vos quiz interactifs, animez vos sessions en temps réel et suivez la progression de vos élèves.
-        </p>
-      </div>
+      <h1 class="font-body normal-case tracking-tight text-2xl sm:text-3xl font-black text-white leading-tight mb-0 flex items-center gap-2">
+        <span>Bonjour @if (currentUser()?.pseudo) { {{ currentUser()?.pseudo }} } @else { Enseignant }</span>
+        <quizz-ui-icon name="hand-wave" size="lg" class="text-amber-300" />
+      </h1>
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a
@@ -46,7 +37,7 @@
       class="group p-4 sm:p-5 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700 transition flex items-center justify-between"
     >
       <div>
-        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Total Quiz</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Quiz</p>
         @if (loadingQuezaps()) {
           <p class="text-2xl sm:text-3xl font-black text-slate-400 dark:text-slate-500 animate-pulse" aria-label="Chargement">…</p>
         } @else {
@@ -63,7 +54,7 @@
       class="group p-4 sm:p-5 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-center justify-between"
     >
       <div>
-        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Sessions Créées</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Sessions</p>
         @if (loadingSessions()) {
           <p class="text-2xl sm:text-3xl font-black text-slate-400 dark:text-slate-500 animate-pulse" aria-label="Chargement">…</p>
         } @else {
@@ -80,7 +71,7 @@
       class="group p-4 sm:p-5 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition flex items-center justify-between"
     >
       <div>
-        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Thèmes &amp; Matières</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Thèmes</p>
         @if (loadingThemes()) {
           <p class="text-2xl sm:text-3xl font-black text-slate-400 dark:text-slate-500 animate-pulse" aria-label="Chargement">…</p>
         } @else {
@@ -161,11 +152,6 @@
           }
         </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-surface-100 dark:border-surface-800 flex justify-end">
-        <a routerLink="/admin/quezaps/create" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
-          <i class="pi pi-plus text-xs"></i> Nouveau quiz
-        </a>
-      </div>
     </div>
 
     <!-- Recent Sessions -->
@@ -205,8 +191,11 @@
                         En attente
                       </span>
                     }
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-mono font-semibold">
-                      PIN : {{ formatCode(s.code) }}
+                    <span
+                      class="text-xs text-slate-500 dark:text-slate-400 font-mono font-semibold"
+                      [attr.aria-label]="'Code PIN ' + formatCode(s.code)"
+                    >
+                      {{ formatCode(s.code) }}
                     </span>
                   </div>
                 </div>
@@ -240,62 +229,6 @@
           }
         </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-surface-100 dark:border-surface-800 flex justify-end">
-        <a routerLink="/admin/sessions/create" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
-          <i class="pi pi-play text-xs"></i> Lancer une session
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Secondary Quick Action Hub -->
-  <div>
-    <h2 class="text-base font-extrabold text-slate-800 dark:text-white mb-3 flex items-center gap-2">
-      <quizz-ui-icon name="zap" size="sm" class="text-amber-500" />
-      <span>Actions rapides</span>
-    </h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- Create Quiz Card -->
-      <a
-        routerLink="/admin/quezaps/create"
-        class="group flex items-center gap-4 p-4 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-      >
-        <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform">
-          <i class="pi pi-plus text-xl font-bold"></i>
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Créer un Quiz</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Questions, minuteur et barème.</p>
-        </div>
-      </a>
-
-      <!-- Quick Session Card -->
-      <a
-        routerLink="/admin/sessions/create"
-        class="group flex items-center gap-4 p-4 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-      >
-        <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover:scale-105 transition-transform">
-          <quizz-ui-icon name="rocket" size="md" />
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Démarrer une session</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Code PIN à 6 chiffres et projection en direct.</p>
-        </div>
-      </a>
-
-      <!-- Explore Themes Card -->
-      <a
-        routerLink="/admin/themes"
-        class="group flex items-center gap-4 p-4 rounded-2xl bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-      >
-        <div class="w-11 h-11 shrink-0 rounded-xl bg-purple-100 dark:bg-purple-950/80 flex items-center justify-center text-purple-700 dark:text-purple-400 group-hover:scale-105 transition-transform">
-          <quizz-ui-icon name="palette" size="md" />
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Thèmes &amp; Matières</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Catégories pour vos questionnaires.</p>
-        </div>
-      </a>
     </div>
   </div>
 </div>

@@ -1,7 +1,6 @@
 <div class="my-6 flex flex-wrap items-start sm:items-center justify-between gap-4">
   <div class="min-w-0 flex-1">
-    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Gestion des thèmes</h1>
-    <p class="text-sm text-surface-500 dark:text-surface-400 mt-1">Créez et organisez les thèmes pour vos quiz QueZap.</p>
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Thèmes</h1>
   </div>
   <div class="flex shrink-0 items-center gap-3 w-full sm:w-auto">
     <p-button
@@ -50,9 +49,9 @@
 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
   <span class="text-sm text-surface-500 dark:text-surface-400 font-medium">
     @if (searchTerm().trim()) {
-      {{ filteredThemes().length }} thème{{ filteredThemes().length > 1 ? 's' : '' }} affiché{{ filteredThemes().length > 1 ? 's' : '' }} sur {{ pageInfo().totalElements }}
+      {{ filteredThemes().length }} / {{ pageInfo().totalElements }} thème{{ pageInfo().totalElements > 1 ? 's' : '' }}
     } @else {
-      {{ pageInfo().totalElements }} thème{{ pageInfo().totalElements > 1 ? 's' : '' }} disponible{{ pageInfo().totalElements > 1 ? 's' : '' }}
+      {{ pageInfo().totalElements }} thème{{ pageInfo().totalElements > 1 ? 's' : '' }}
     }
   </span>
   <quizz-paginator [pageInfo]="pageInfo()" (paginationChanged)="onPaginationChanged($event)" />

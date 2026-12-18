@@ -10,7 +10,6 @@ import {
 
 import { CashQuestion, PictureUrl, QuestionId, QuestionWithAnswers } from '@quezap/domain/models'
 import { ActiveSessionStore, TimerStore } from '@quezap/features/quizz/stores'
-import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 
 import { Picture } from '../parts/picture/picture'
 import { QuestionAlert } from '../parts/question-alert/question-alert'
@@ -23,7 +22,6 @@ import { SubmissionFeedback } from '../parts/submission-feedback/submission-feed
     Picture,
     QuestionAlert,
     SubmissionFeedback,
-    UiIcon,
   ],
   templateUrl: './cash-question.html',
   styles: [`

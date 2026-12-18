@@ -78,7 +78,7 @@ test.describe('04 - Session Report & Secure CSV Export', () => {
     await apiCall(base, `/sessions/${sessionId}/answers`, 'POST', { answerIndex: 1, slideIndex: 1 }, undefined, { 'X-Participant-Token': p2Token })
 
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
 
     await hostPage.getByRole('button', { name: /Afficher le Podium Final/i }).click()
     await expect(hostPage.locator('body')).toContainText('PODIUM DE LA CLASSE')

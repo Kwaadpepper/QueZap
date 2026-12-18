@@ -35,24 +35,21 @@
           Session en pause
         </h2>
         <p class="mt-2 text-sm sm:text-base font-medium text-slate-300">
-          Écoute les consignes de l'enseignant. Le chronomètre est figé.
+          Écoute les consignes de l'enseignant.
         </p>
       </div>
 
       @if (pauseShowJoinCode() && sessionCode()) {
         <div class="mt-2 flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl border border-indigo-500/50 bg-slate-900/95 p-5 shadow-2xl">
           <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-indigo-400">
-            Code PIN de session
+            Code PIN
           </span>
           <p class="font-mono text-4xl font-black tracking-[0.15em] text-white select-all">
             {{ formattedSessionCode() }}
           </p>
-          <div class="rounded-2xl bg-white p-2.5 shadow-lg">
+          <div class="rounded-2xl bg-white p-2.5 shadow-lg" aria-label="QR code pour rejoindre la session">
             <qrcode [qrdata]="joinUrl()" [width]="170" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
           </div>
-          <p class="text-xs text-slate-400">
-            Un camarade peut scanner ce code pour rejoindre la partie
-          </p>
         </div>
       }
     </div>
@@ -104,7 +101,7 @@
             Regarde le tableau
           </h2>
           <p class="text-xs sm:text-sm font-semibold text-indigo-200/95 mt-1.5 leading-snug">
-            Regarde le tableau pour voir la bonne réponse et écouter les explications du professeur.
+            La bonne réponse et les explications du professeur s'affichent à l'écran.
           </p>
         </div>
 
@@ -120,14 +117,7 @@
 
           @let choice = mySubmittedChoice();
           <div>
-            <div class="mb-1.5 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Ta réponse</span>
-              @if (choice) {
-                <span class="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                  Enregistrée
-                </span>
-              }
-            </div>
+            <span class="mb-1.5 block text-xs font-bold tracking-wider text-slate-400 uppercase">Ta réponse</span>
             @if (choice) {
               @if (currentQ?.type === QuestionType.Cash) {
                 <div class="flex items-center gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-600/90 p-3.5 text-base font-extrabold text-white shadow-lg">
@@ -208,8 +198,7 @@
       @if (questionToShow === undefined) {
         <div class="flex flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 shadow-2xl backdrop-blur-md max-w-md mx-4 text-center">
           <quizz-ui-icon name="hourglass" size="2xl" class="text-indigo-400" />
-          <h2 class="text-xl sm:text-2xl font-black text-white">En attente de la question suivante</h2>
-          <p class="text-xs text-slate-300">Prépare-toi, l'enseignant va lancer la question…</p>
+          <h2 class="text-xl sm:text-2xl font-black text-white">Question suivante en approche…</h2>
           <quizz-spinner />
         </div>
       } @else {

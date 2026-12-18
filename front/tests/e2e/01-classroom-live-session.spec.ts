@@ -136,12 +136,12 @@ test.describe('01 - Classroom Live Session (Multi-Types: Vrai/Faux, QCM, Cash + 
 
     await expect(hostPage.locator('body')).toContainText('35 / 35')
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
 
     // Intermediate Leaderboard
     await hostPage.getByRole('button', { name: /Classement/i }).click()
-    await expect(hostPage.locator('body')).toContainText('CLASSEMENT INTERMÉDIAIRE')
-    await expect(hostPage.locator('body')).toContainText('Top 5 de la Classe')
+    await expect(hostPage.getByRole('heading', { name: /Classement/i })).toBeVisible()
+    await expect(hostPage.locator('body')).toContainText('Question 1 / 3')
 
     // 6. Question 2 (QUIZZ - 4 choices)
     await hostPage.getByRole('button', { name: /Question suivante/i }).click()
@@ -164,7 +164,7 @@ test.describe('01 - Classroom Live Session (Multi-Types: Vrai/Faux, QCM, Cash + 
     )
 
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
 
     // 7. Question 3 (CASH - tolerance on case, accents, doubled letters)
     await hostPage.getByRole('button', { name: /Question suivante/i }).click()
@@ -197,7 +197,7 @@ test.describe('01 - Classroom Live Session (Multi-Types: Vrai/Faux, QCM, Cash + 
     )
 
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
     await expect(hostPage.locator('body')).toContainText('Éléphant')
 
     // 8. Final Podium

@@ -66,29 +66,25 @@
       </div>
 
       <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
           <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Participants</span>
           <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">{{ rep.totalParticipants ?? 0 }}</div>
-          <span class="text-xs text-slate-500 dark:text-slate-400">élèves ayant rejoint</span>
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
           <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Questions</span>
           <div class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{{ rep.totalQuestions ?? 0 }}</div>
-          <span class="text-xs text-slate-500 dark:text-slate-400">posées au total</span>
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
           <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Score moyen</span>
-          <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">{{ roundedAverageScore() }}</div>
-          <span class="text-xs text-slate-500 dark:text-slate-400">points par élève</span>
+          <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">{{ roundedAverageScore() }} <span class="text-base font-bold">pts</span></div>
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
-          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Taux de réussite</span>
+          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Réussite</span>
           <div class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1">{{ rep.averageAccuracyRate ?? 0 }}%</div>
-          <span class="text-xs text-slate-500 dark:text-slate-400">bonnes réponses globales</span>
         </div>
       </div>
     </div>
@@ -98,7 +94,6 @@
       <h2 id="leaderboard-heading" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-6 flex flex-wrap items-center gap-2.5">
         <quizz-ui-icon name="trophy" size="md" class="text-amber-500" />
         <span>Classement des élèves</span>
-        <span class="text-sm font-normal text-slate-500 dark:text-slate-400">({{ (rep.participants?.length) ?? 0 }} participants)</span>
       </h2>
 
       @if ((rep.participants?.length ?? 0) === 0) {
@@ -244,7 +239,7 @@
 
               <div class="flex items-center gap-3 shrink-0">
                 <span class="text-xs text-slate-500 dark:text-slate-400">
-                  {{ q.correctAnswers ?? 0 }} / {{ q.totalAnswers ?? 0 }} correctes
+                  {{ q.correctAnswers ?? 0 }} / {{ q.totalAnswers ?? 0 }}
                 </span>
                 <span
                   class="px-3 py-1 rounded-xl text-xs font-black"
@@ -260,8 +255,9 @@
                   [class.text-rose-800]="(q.successRate ?? 0) < 40"
                   [class.dark:bg-rose-950/80]="(q.successRate ?? 0) < 40"
                   [class.dark:text-rose-300]="(q.successRate ?? 0) < 40"
+                  [attr.aria-label]="(q.successRate ?? 0) + '% de réussite'"
                 >
-                  {{ q.successRate ?? 0 }}% réussite
+                  {{ q.successRate ?? 0 }}%
                 </span>
               </div>
             </div>
@@ -312,8 +308,8 @@
                     </span>
                   </div>
 
-                  <div class="flex items-center gap-2 z-10 shrink-0 font-mono text-xs font-bold">
-                    <span class="text-slate-700 dark:text-slate-200">{{ ans.count ?? 0 }} votes</span>
+                  <div class="flex items-center gap-1.5 z-10 shrink-0 font-mono text-xs font-bold">
+                    <span class="text-slate-700 dark:text-slate-200">{{ ans.count ?? 0 }}</span>
                     <span class="text-slate-500 dark:text-slate-400">({{ ans.percentage ?? 0 }}%)</span>
                   </div>
                 </div>

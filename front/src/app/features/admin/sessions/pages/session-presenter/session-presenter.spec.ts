@@ -996,7 +996,7 @@ describe('SessionPresenter', () => {
     })
     fixture.detectChanges()
     expect(component['isCenteredTextQuestion']()).toBe(false)
-    expect(fixture.nativeElement.textContent).toContain('Majuscules, accents et petites fautes tolérés')
+    expect(fixture.nativeElement.textContent).toContain('Accents et petites fautes tolérés')
     expect(fixture.nativeElement.textContent).not.toContain('réponses reçues')
   })
 
@@ -1022,7 +1022,7 @@ describe('SessionPresenter', () => {
     component['intermediateLeaderboard'].set([{ rank: 1, participantName: 'P0', score: 900, delta: 900, streak: 1 }])
     fixture.detectChanges()
 
-    expect(fixture.nativeElement.textContent).toContain('7 / 10 élèves ont trouvé (70%)')
+    expect(fixture.nativeElement.textContent).toContain('7 / 10 ont trouvé (70%)')
     expect(fixture.nativeElement.textContent).not.toContain('⏸️')
     expect(fixture.nativeElement.textContent).not.toContain('▶️')
     expect(fixture.nativeElement.textContent).not.toContain('📊')
@@ -1080,8 +1080,8 @@ describe('SessionPresenter', () => {
     fixture.detectChanges()
 
     const main = fixture.nativeElement.querySelector('main') as HTMLElement
-    expect(main.querySelector('h2')?.textContent).toContain('Top 5 de la Classe')
-    expect(main.textContent).toContain('CLASSEMENT INTERMÉDIAIRE')
+    expect(main.querySelector('h2')?.textContent).toContain('Classement')
+    expect(main.textContent).toContain('Question 1 / 3')
     expect(main.textContent).toContain('Revoir les réponses')
     expect(main.textContent).toContain('Question suivante')
     expect(main.querySelector('.overflow-y-auto')).toBeTruthy()
@@ -1162,13 +1162,13 @@ describe('SessionPresenter', () => {
     document.dispatchEvent(new Event('fullscreenchange'))
     fixture.detectChanges()
     expect(component['isFullscreen']()).toBe(true)
-    expect(fixture.nativeElement.textContent).toContain('Quitter')
+    expect(fixture.nativeElement.querySelector('button[aria-label="Quitter le plein écran (F)"]')).toBeTruthy()
 
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null })
     document.dispatchEvent(new Event('fullscreenchange'))
     fixture.detectChanges()
     expect(component['isFullscreen']()).toBe(false)
-    expect(fixture.nativeElement.textContent).toContain('Plein écran')
+    expect(fixture.nativeElement.querySelector('button[aria-label="Passer en plein écran (F)"]')).toBeTruthy()
 
     // SSE reconnecting badge
     component['sseReconnecting'].set(true)

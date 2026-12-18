@@ -160,10 +160,10 @@
                   class="h-14 w-full rounded-lg object-cover opacity-75"
                   [src]="quezapBackgroundPicture()"
                 />
+                <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+                  Fond du quiz appliqué
+                </p>
               }
-              <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
-                Hérite de l'image de fond du quiz
-              </p>
               <p-fileupload
                 mode="basic"
                 chooseLabel="Personnaliser le fond"
@@ -180,8 +180,8 @@
         </div>
       </div>
 
-      <p-divider class="my-1!" />
-      <quizz-panel-question-actions />
+      <p-divider class="my-1! lg:hidden" />
+      <quizz-panel-question-actions class="lg:hidden" />
     </div>
   </aside>
 </div>

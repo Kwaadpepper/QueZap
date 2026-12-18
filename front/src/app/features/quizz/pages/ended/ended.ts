@@ -75,12 +75,6 @@ export class Ended {
     this.finalResults()?.fullLeaderboard ?? [],
   )
 
-  protected readonly isAboveOrEqualAverage = computed(() => {
-    const res = this.finalResults()
-    if (!res || res.classAverageScore === undefined) return false
-    return res.score >= res.classAverageScore
-  })
-
   constructor() {
     if (!this.isKicked()) {
       this.loadFallbackScoresIfNeeded()

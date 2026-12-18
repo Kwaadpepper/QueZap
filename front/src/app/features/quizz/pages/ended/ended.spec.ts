@@ -50,7 +50,6 @@ describe('Ended', () => {
     fixture.detectChanges()
 
     const compiled = fixture.nativeElement as HTMLElement
-    expect(compiled.textContent).toContain('PODIUM OFFICIEL !')
     expect(compiled.querySelector('quizz-podium-badge')).not.toBeNull()
     expect(compiled.textContent).toContain('#1')
     expect(compiled.textContent).toContain('sur 35')
@@ -74,8 +73,7 @@ describe('Ended', () => {
     fixture.detectChanges()
 
     const compiled = fixture.nativeElement as HTMLElement
-    expect(compiled.textContent).toContain('Partie terminée')
-    expect(compiled.textContent).not.toContain('PODIUM OFFICIEL !')
+    expect(compiled.querySelector('quizz-podium-badge')).not.toBeNull()
     expect(compiled.textContent).toContain('#7')
     expect(compiled.textContent).toContain('sur 20')
     expect(compiled.textContent).toContain('450')
@@ -102,15 +100,15 @@ describe('Ended', () => {
     fixture.detectChanges()
 
     const compiled = fixture.nativeElement as HTMLElement
-    expect(compiled.textContent).toContain('Dynamique collective de la classe')
+    expect(compiled.textContent).toContain('Résultats de la classe')
     expect(compiled.textContent).toContain('750 pts')
     expect(compiled.textContent).toContain('67%')
-    expect(compiled.textContent).toContain('Classement complet de la classe (3)')
+    expect(compiled.textContent).toContain('Classement (3)')
     expect(compiled.textContent).toContain('Alice')
     expect(compiled.textContent).toContain('Charlie')
     expect(compiled.textContent).toContain('(Toi)')
     expect(compiled.textContent).toContain('Bob')
-    expect(compiled.textContent).toContain('Bravo pour ton apport au résultat de la classe !')
+    expect(compiled.textContent).not.toContain('Dérouler pour voir')
   })
 
   it('should fallback to /apiv1/sessions/{id}/scores when cache is empty', async () => {
@@ -150,7 +148,7 @@ describe('Ended', () => {
     expect(compiled.textContent).toContain('#2')
     expect(compiled.textContent).toContain('800')
     expect(compiled.textContent).toContain('1000 pts')
-    expect(compiled.textContent).toContain('Classement complet de la classe (2)')
+    expect(compiled.textContent).toContain('Classement (2)')
   })
 
   it('should render empty state cleanly when /scores fallback fails', async () => {

@@ -1,5 +1,7 @@
 <div
+  role="timer"
   class="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-full bg-slate-900/90 shadow-2xl backdrop-blur-md transition-transform duration-300 border-2 will-change-transform"
+  [attr.aria-label]="`${remainingSeconds()} secondes restantes`"
   [class.border-red-500]="isUrgent()"
   [class.motion-safe:animate-pulse]="isUrgent()"
   [class.scale-105]="isUrgent()"
@@ -36,7 +38,7 @@
   </svg>
 
   <!-- Digits -->
-  <div class="relative z-10 flex flex-col items-center justify-center">
+  <div class="relative z-10 flex items-center justify-center">
     <span
       class="font-mono text-3xl sm:text-4xl font-black leading-none select-none"
       [class.text-red-400]="isUrgent()"
@@ -45,7 +47,7 @@
     >
       {{ remainingSeconds() }}
     </span>
-    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 select-none mt-0.5">sec</span>
+    <span class="sr-only">secondes restantes</span>
   </div>
 </div>
 

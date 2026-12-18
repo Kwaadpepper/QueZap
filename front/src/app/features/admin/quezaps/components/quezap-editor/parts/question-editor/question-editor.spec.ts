@@ -117,8 +117,13 @@ describe('QuestionEditor', () => {
     expect(panelText).toContain('Descendre')
   })
 
-  it('should show inherited background mention and allow uploading/removing question background', () => {
-    expect(fixture.nativeElement.textContent).toContain('Hérite de l\'image de fond du quiz')
+  it('should show inherited background mention only when quiz has a background', () => {
+    expect(fixture.nativeElement.textContent).not.toContain('Fond du quiz appliqué')
+
+    const quizBg = '/quezap-public-images/pictures/questions/quiz-default-bg.webp' as PictureUrl
+    store.updateBackgroundPicture(quizBg)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain('Fond du quiz appliqué')
 
     const uploadService = TestBed.inject(PictureUploadService)
     const bgUrl = '/quezap-public-images/pictures/questions/q-bg.webp' as PictureUrl
@@ -146,7 +151,7 @@ describe('QuestionEditor', () => {
     fixture.detectChanges()
 
     expect(store.selectedQuestion().backgroundPicture).toBeUndefined()
-    expect(fixture.nativeElement.textContent).toContain('Hérite de l\'image de fond du quiz')
+    expect(fixture.nativeElement.textContent).toContain('Fond du quiz appliqué')
   })
 
   it('should render WYSIWYG effective background image with veil on canvas and prioritize question background', () => {

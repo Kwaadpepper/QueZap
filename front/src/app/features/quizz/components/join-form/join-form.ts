@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy, Component, computed, inject, input, signal,
+} from '@angular/core'
 import { form, FormField, validate } from '@angular/forms/signals'
 import { Router } from '@angular/router'
 
@@ -30,6 +32,8 @@ export class JoinForm {
   private readonly config = inject(Config)
 
   protected readonly isDebug = computed(() => this.config.debug())
+
+  readonly showHeading = input<boolean>(true)
 
   protected readonly joinCode = signal({ code: '' })
 

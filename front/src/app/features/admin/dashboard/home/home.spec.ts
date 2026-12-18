@@ -115,10 +115,12 @@ describe('Home', () => {
 
   it('should render real backend metrics including themes without synthetic hardcoded KPIs', () => {
     const compiled = fixture.nativeElement as HTMLElement
-    expect(compiled.textContent).toContain('Total Quiz')
-    expect(compiled.textContent).toContain('Sessions Créées')
-    expect(compiled.textContent).toContain('Thèmes & Matières')
+    expect(compiled.textContent).toContain('Quiz')
+    expect(compiled.textContent).toContain('Sessions')
+    expect(compiled.textContent).toContain('Thèmes')
     expect(compiled.textContent).toContain('5')
+    expect(compiled.textContent).not.toContain('Actions rapides')
+    expect(compiled.textContent).not.toContain('Espace pédagogique')
     expect(compiled.textContent).not.toContain('Thèmes Visuels')
     expect(compiled.textContent).not.toContain('Participants Accueillis')
     expect(compiled.textContent).not.toContain('Taux de Réussite Moyen')

@@ -45,14 +45,16 @@
         </div>
       }
 
-      <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-2xl shadow-md whitespace-nowrap">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-        </span>
-        <span class="text-lg lg:text-xl font-black text-white">{{ participants().length }}</span>
-        <span class="text-slate-400 text-xs font-semibold">{{ participants().length === 1 ? 'joueur' : 'joueurs' }}</span>
-      </div>
+      @if (stage() !== 'LOBBY') {
+        <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-2xl shadow-md whitespace-nowrap">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="text-lg lg:text-xl font-black text-white">{{ participants().length }}</span>
+          <span class="text-slate-400 text-xs font-semibold">{{ participants().length === 1 ? 'joueur' : 'joueurs' }}</span>
+        </div>
+      }
 
       <!-- Indicateur Mode Auto visible dès le LOBBY -->
       @if (stage() !== 'PODIUM' && progressionMode() === 'AUTOMATIC') {
@@ -88,6 +90,7 @@
         <button
           type="button"
           class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 rounded-2xl border text-xs font-extrabold whitespace-nowrap transition shadow-md cursor-pointer active:scale-95"
+          [attr.aria-label]="isPaused() ? 'Reprendre la session (P)' : 'Mettre en pause (P)'"
           [title]="isPaused() ? 'Reprendre la session (P)' : 'Mettre en pause (P)'"
           [class.bg-amber-500]="isPaused()"
           [class.text-slate-950]="isPaused()"
@@ -97,9 +100,9 @@
           [class.border-slate-700]="!isPaused()"
           [class.text-amber-400]="!isPaused()"
           (click)="togglePause()">
-          <i class="pi" [class.pi-play]="isPaused()" [class.pi-pause]="!isPaused()"></i>
-          <span>{{ isPaused() ? 'Reprendre' : 'Mettre en pause' }}</span>
-          <kbd class="kbd-hint hidden xl:inline-flex">P</kbd>
+          <i class="pi" aria-hidden="true" [class.pi-play]="isPaused()" [class.pi-pause]="!isPaused()"></i>
+          <span>{{ isPaused() ? 'Reprendre' : 'Pause' }}</span>
+          <kbd class="kbd-hint hidden xl:inline-flex" aria-hidden="true">P</kbd>
         </button>
       }
 
@@ -207,12 +210,11 @@
 
       <button
         type="button"
-        class="flex items-center gap-1.5 px-2.5 lg:px-3 py-2 min-h-10 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
+        class="flex items-center justify-center min-h-10 min-w-10 px-2.5 py-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-2xl text-xs font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
+        [attr.aria-label]="isFullscreen() ? 'Quitter le plein écran (F)' : 'Passer en plein écran (F)'"
         [title]="isFullscreen() ? 'Quitter le plein écran (F)' : 'Passer en plein écran (F)'"
         (click)="toggleFullscreen()">
-        <i class="pi" [class.pi-compress]="isFullscreen()" [class.pi-expand]="!isFullscreen()"></i>
-        <span>{{ isFullscreen() ? 'Quitter' : 'Plein écran' }}</span>
-        <kbd class="kbd-hint hidden xl:inline-flex">F</kbd>
+        <i class="pi" aria-hidden="true" [class.pi-compress]="isFullscreen()" [class.pi-expand]="!isFullscreen()"></i>
       </button>
     </div>
   </header>
@@ -336,24 +338,24 @@
       aria-labelledby="join-overlay-title">
       <div class="w-full max-w-4xl flex flex-col items-center text-center gap-5 animate-scale-in">
         <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-amber-500 text-slate-950 font-black text-sm md:text-base uppercase tracking-wider shadow-xl">
-          <span class="inline-flex items-center gap-2"><quizz-ui-icon name="pause-circle" size="sm" /> Session en pause — Rejoindre la partie</span>
+          <span class="inline-flex items-center gap-2"><quizz-ui-icon name="pause-circle" size="sm" /> Session en pause</span>
         </div>
 
         <p id="join-overlay-title" class="text-slate-200 text-xl md:text-2xl font-semibold">
-          Rejoignez la partie sur
+          Rejoindre sur
           <strong class="text-indigo-400 font-extrabold text-2xl md:text-3xl underline decoration-indigo-500/50 underline-offset-4">{{ displayJoinUrl() }}</strong>
         </p>
 
         <div class="flex flex-col md:flex-row items-stretch justify-center gap-6 w-full">
           <div class="flex-1 flex flex-col justify-center bg-slate-900 border-2 border-indigo-500/50 p-6 sm:p-8 rounded-3xl shadow-2xl">
-            <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-2">Code PIN de session</p>
+            <p class="text-xs uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-2">Code PIN</p>
             <p class="glow-pin text-6xl sm:text-7xl md:text-8xl font-black text-white font-mono tracking-[0.12em] select-all">{{ formattedSessionCode() }}</p>
-            <p class="text-xs sm:text-sm text-slate-400 mt-3 font-medium">Saisissez ce code ou scannez le QR code pour rejoindre immédiatement</p>
           </div>
 
-          <div class="bg-white rounded-3xl p-4 shadow-2xl border-4 border-indigo-500 flex flex-col items-center justify-center shrink-0">
+          <div
+            class="bg-white rounded-3xl p-4 shadow-2xl border-4 border-indigo-500 flex items-center justify-center shrink-0"
+            aria-label="QR code pour rejoindre la session">
             <qrcode [qrdata]="joinUrl()" [width]="240" [margin]="2" [errorCorrectionLevel]="'Q'"></qrcode>
-            <span class="text-sm font-black uppercase tracking-wider text-slate-900 mt-2">Scanner pour jouer</span>
           </div>
         </div>
 
@@ -395,39 +397,34 @@
         <!-- URL de connexion -->
         <div class="flex flex-col items-center md:items-start text-center md:text-left min-w-0 flex-1">
           <span class="text-xs uppercase tracking-[0.25em] font-extrabold text-slate-400">
-            Rejoignez la partie sur
+            Rejoindre sur
           </span>
           <strong class="text-indigo-400 font-extrabold text-lg md:text-xl xl:text-2xl underline decoration-indigo-500/50 underline-offset-4 break-words max-w-full">
             {{ displayJoinUrl() }}
           </strong>
-          <span class="text-xs text-slate-400 mt-1 hidden 2xl:inline font-medium">
-            Saisissez le code PIN ou scannez le QR code sur votre smartphone
-          </span>
         </div>
 
         <!-- Code PIN géant -->
         <div class="flex flex-col items-center justify-center text-center shrink-0 px-2">
-          <p class="text-[11px] uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-0.5">Code PIN de session</p>
+          <p class="text-[11px] uppercase tracking-[0.3em] font-extrabold text-indigo-400 mb-0.5">Code PIN</p>
           <p class="glow-pin text-5xl sm:text-6xl lg:text-7xl 2xl:text-8xl font-black text-white font-mono tracking-[0.12em] leading-none select-all">{{ formattedSessionCode() }}</p>
         </div>
 
-        <!-- QR Code compact cliquable (zoom) -->
+        <!-- QR Code compact cliquable (zoom via clic ou touche Q, libellé accessible uniquement) -->
         <button
           type="button"
-          class="qr-box-compact shrink-0 flex items-center gap-2.5 bg-white rounded-2xl p-2 shadow-xl cursor-pointer hover:scale-105 transition-transform group border-2 border-indigo-400/60"
-          title="Cliquez pour agrandir le QR code"
-          aria-label="Agrandir le QR code de la session"
+          class="qr-box-compact relative shrink-0 flex items-center justify-center bg-white rounded-2xl p-2 shadow-xl cursor-pointer hover:scale-105 focus-visible:scale-105 transition-transform group border-2 border-indigo-400/60"
+          title="Agrandir le QR code (Q)"
+          aria-label="Agrandir le QR code pour rejoindre la session"
           (click)="toggleQrZoom()">
           <div class="rounded-xl border-2 border-slate-900 bg-slate-50 p-1">
             <qrcode [qrdata]="joinUrl()" [width]="108" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
           </div>
-          <div class="hidden xl:flex flex-col items-start pr-2 text-left">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-indigo-600 transition flex items-center gap-1">
-              <i class="pi pi-search-plus text-xs"></i>
-              Scanner
-            </span>
-            <span class="text-[11px] font-semibold text-slate-500">Cliquer pour zoomer</span>
-          </div>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-lg bg-slate-900/85 text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <i class="pi pi-search-plus text-[11px]"></i>
+          </span>
         </button>
       </section>
 
@@ -443,15 +440,17 @@
           <div
             class="bg-white p-8 rounded-3xl shadow-2xl flex flex-col items-center max-w-lg border-4 border-indigo-500 animate-scale-in"
             role="dialog"
-            aria-modal="true">
+            aria-modal="true"
+            aria-label="QR code agrandi de la session">
             <qrcode [qrdata]="joinUrl()" [width]="320" [errorCorrectionLevel]="'Q'"></qrcode>
-            <p class="text-slate-900 font-black text-2xl mt-4 text-center">Scannez pour rejoindre la partie</p>
-            <p class="text-indigo-600 font-mono font-bold text-lg mt-1 text-center select-all">{{ joinUrl() }}</p>
+            <p class="text-slate-900 font-mono font-black text-3xl tracking-[0.15em] mt-4 text-center select-all">{{ formattedSessionCode() }}</p>
+            <p class="text-indigo-600 font-mono font-bold text-base mt-1 text-center select-all">{{ displayJoinUrl() }}</p>
             <button
               type="button"
-              class="mt-6 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition text-sm cursor-pointer inline-flex items-center gap-1.5"
+              class="mt-5 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition text-sm cursor-pointer inline-flex items-center gap-1.5"
+              aria-label="Fermer le zoom du QR code"
               (click)="toggleQrZoom()">
-              <span>Fermer le zoom</span>
+              <span>Fermer</span>
               <quizz-ui-icon name="x-mark" size="sm" />
             </button>
           </div>
@@ -459,12 +458,10 @@
       }
 
       <!-- Grande scène joueurs (~65% hauteur) pleine largeur avec cartes XXL adaptatives -->
-      <section class="w-full flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div class="flex justify-between items-center mb-1.5 px-2 shrink-0">
-          <h3 class="text-lg md:text-xl font-extrabold text-slate-200">
-            Joueurs connectés ({{ participants().length }})
-          </h3>
-        </div>
+      <section class="w-full flex-1 min-h-0 flex flex-col overflow-hidden" aria-labelledby="lobby-players-heading">
+        <h2 id="lobby-players-heading" class="sr-only">
+          Joueurs connectés ({{ participants().length }})
+        </h2>
 
         <div class="flex flex-wrap content-start justify-center gap-2.5 md:gap-3 p-3 md:p-4 bg-slate-900/60 rounded-3xl flex-1 min-h-0 overflow-y-auto border border-slate-800/80 shadow-inner">
           @for (p of participants(); track p.name) {
@@ -567,9 +564,9 @@
       <!-- Action Bar on Lobby Bottom (full width) -->
       <div class="w-full shrink-0 py-2.5 px-6 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-between z-30 shadow-2xl rounded-2xl">
         <div class="flex items-center gap-3">
-          <i class="pi pi-users text-xl text-emerald-400"></i>
+          <i class="pi pi-users text-xl text-emerald-400" aria-hidden="true"></i>
           <span class="text-lg font-bold text-white">
-            <strong class="text-xl font-black text-emerald-400">{{ participants().length }}</strong> joueur(s) dans le salon
+            <strong class="text-xl font-black text-emerald-400">{{ participants().length }}</strong> {{ participants().length > 1 ? 'joueurs' : 'joueur' }} dans le salon
           </span>
         </div>
         @if (participants().length >= 1) {
@@ -616,16 +613,17 @@
         }
 
         <!-- Compact Giant Timer -->
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center shrink-0">
           <div
             class="w-14 h-14 md:w-16 md:h-16 rounded-full border-4 flex items-center justify-center text-2xl md:text-3xl font-black text-white bg-slate-900 shadow-xl transition-all"
+            role="timer"
+            [attr.aria-label]="timer() + ' secondes restantes'"
             [class.border-red-500]="timer() <= 5"
             [class.motion-safe:animate-pulse]="timer() <= 5"
             [class.scale-105]="timer() <= 5"
             [class.border-indigo-500]="timer() > 5">
             {{ timer() }}
           </div>
-          <span class="text-slate-400 text-xs font-bold uppercase tracking-wider hidden sm:inline">sec</span>
         </div>
       </div>
 
@@ -661,16 +659,13 @@
           </div>
         }
         @if (currentQuestion().type === 'CASH') {
-          <div class="shrink-0 flex flex-col items-center justify-center gap-2.5 p-5 md:p-6 bg-slate-900/80 border-2 border-amber-500/50 rounded-3xl backdrop-blur-md shadow-2xl max-w-xl text-center animate-fade-in">
-            <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/20 border border-amber-400/50 text-amber-300 shadow-lg motion-safe:animate-bounce">
+          <div class="shrink-0 flex flex-col items-center justify-center gap-2 p-5 md:p-6 bg-slate-900/80 border-2 border-amber-500/50 rounded-3xl backdrop-blur-md shadow-2xl max-w-xl text-center animate-fade-in">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/20 border border-amber-400/50 text-amber-300 shadow-lg">
               <quizz-ui-icon name="pencil-spark" size="2xl" />
             </div>
-            <h3 class="text-2xl md:text-3xl font-black text-amber-400">Mode Cash — Saisie Libre</h3>
-            <p class="text-slate-200 text-base md:text-lg font-medium">Saisissez votre réponse sur votre smartphone !</p>
-            <div class="flex items-center gap-2 mt-1 px-4 py-1.5 bg-slate-800/90 rounded-xl border border-amber-500/30 text-sm">
-              <i class="pi pi-info-circle text-amber-300 text-base"></i>
-              <span class="text-slate-200 font-semibold">Majuscules, accents et petites fautes tolérés</span>
-            </div>
+            <h3 class="text-2xl md:text-3xl font-black text-amber-400">Mode Cash</h3>
+            <p class="text-slate-200 text-base md:text-lg font-medium">Répondez sur votre téléphone</p>
+            <p class="text-xs md:text-sm text-slate-400 font-medium">Accents et petites fautes tolérés</p>
           </div>
         }
       </div>
@@ -710,7 +705,7 @@
               [style.width.%]="participants().length > 0 ? (answersReceived() / participants().length) * 100 : 100">
             </div>
           </div>
-          <span><strong class="text-white font-black text-base md:text-xl">{{ answersReceived() }}</strong> / {{ participants().length }} réponses enregistrées</span>
+          <span><strong class="text-white font-black text-base md:text-xl">{{ answersReceived() }}</strong> / {{ participants().length }} réponses</span>
         </div>
 
         <button
@@ -748,10 +743,7 @@
   @if (stage() === 'REVEAL') {
     <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative z-20 overflow-hidden">
       <div class="text-center shrink-0 mb-1">
-        <span class="inline-flex items-center gap-1.5 px-4 py-1 bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
-          <quizz-ui-icon name="sparkles" size="sm" />
-          <span>BONNE RÉPONSE RÉVÉLÉE</span>
-        </span>
+        <span class="sr-only">Bonne réponse révélée</span>
         <h2 class="text-2xl md:text-4xl font-black text-white leading-tight line-clamp-2 [text-wrap:balance] px-4">{{ currentQuestion().title }}</h2>
       </div>
 
@@ -781,7 +773,7 @@
         }
         @if (currentQuestion().type === 'CASH') {
           <div class="flex flex-col items-center justify-center gap-4 p-6 bg-slate-900/90 border-2 border-emerald-500/60 rounded-3xl backdrop-blur-xl shadow-2xl max-w-3xl w-full mx-auto my-auto animate-scale-in">
-            <span class="text-xs font-black uppercase tracking-widest text-emerald-400">Bonne réponse attendue</span>
+            <span class="sr-only">Bonne réponse attendue</span>
             <div class="text-3xl md:text-5xl font-black text-white font-mono bg-emerald-950/80 px-8 py-4 rounded-2xl border border-emerald-500 shadow-inner text-center">
               {{ currentQuestion().answers[0]?.label || 'Réponse validée' }}
             </div>
@@ -794,17 +786,17 @@
                 [class.bg-slate-800/90]="stats.percentage === 0"
                 [class.border-slate-700]="stats.percentage === 0"
                 [class.text-slate-300]="stats.percentage === 0">
-                <i class="pi pi-users text-base"></i>
+                <i class="pi pi-users text-base" aria-hidden="true"></i>
                 @if (stats.total > 0) {
-                  <span>{{ stats.count }} / {{ stats.total }} élèves ont trouvé ({{ stats.percentage }}%)</span>
+                  <span>{{ stats.count }} / {{ stats.total }} ont trouvé ({{ stats.percentage }}%)</span>
                 } @else {
-                  <span>{{ stats.count }} élève(s) ont trouvé ({{ stats.percentage }}%)</span>
+                  <span>{{ stats.count }} {{ stats.count > 1 ? 'élèves ont trouvé' : 'élève a trouvé' }} ({{ stats.percentage }}%)</span>
                 }
               </div>
             }
             @if (currentQuestion().answers.length > 1) {
               <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
-                <span class="text-sm font-bold text-slate-400">Synonymes / Variantes acceptées :</span>
+                <span class="text-sm font-bold text-slate-400">Aussi accepté :</span>
                 @for (ans of currentQuestion().answers.slice(1); track ans.id) {
                   <span class="px-3 py-1 bg-slate-800 border border-slate-700 text-slate-200 rounded-xl text-sm font-semibold">
                     {{ ans.label }}
@@ -926,12 +918,12 @@
   @if (stage() === 'LEADERBOARD') {
     <main class="flex-1 min-h-0 flex flex-col justify-between py-1.5 max-w-5xl mx-auto w-full relative z-20 overflow-hidden">
       <div class="text-center shrink-0 pb-1">
-        <span class="inline-flex items-center gap-2 px-4 py-1 bg-amber-950/70 border border-amber-500/60 text-amber-300 font-black text-sm md:text-base rounded-full mb-1 shadow-md">
-          <quizz-ui-icon name="trophy" size="md" />
-          <span>CLASSEMENT INTERMÉDIAIRE</span>
-        </span>
-        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight">Top 5 de la Classe</h2>
-        <p class="text-slate-400 text-sm md:text-base">Question {{ currentQuestionIndex() + 1 }} sur {{ totalQuestions() }}</p>
+        <h2 class="inline-flex items-center justify-center gap-2.5 text-2xl md:text-3xl font-black text-white leading-tight">
+          <quizz-ui-icon name="trophy" size="md" class="text-amber-400" />
+          <span>Classement</span>
+          <span class="sr-only"> intermédiaire — Top 5</span>
+        </h2>
+        <p class="text-slate-400 text-sm md:text-base mt-0.5">Question {{ currentQuestionIndex() + 1 }} / {{ totalQuestions() }}</p>
       </div>
 
       <!-- Top 5 Leaderboard List -->
@@ -966,7 +958,7 @@
                 @if (entry.streak > 1) {
                   <span class="text-xs font-bold text-amber-400 flex items-center gap-1 leading-tight">
                     <quizz-ui-icon name="flame" size="xs" />
-                    <span>Série de {{ entry.streak }} bonnes réponses</span>
+                    <span>Série ×{{ entry.streak }}</span>
                   </span>
                 }
               </div>
@@ -1008,7 +1000,7 @@
                [class.text-indigo-200]="!isPaused()">
             <i class="pi" [class.pi-pause]="isPaused()" [class.pi-spin]="!isPaused()" [class.pi-spinner]="!isPaused()"></i>
             <span class="font-bold">
-              {{ isPaused() ? 'Compte à rebours en pause' : 'Suite dans ' + explanationTimer() + 's' }}
+              {{ isPaused() ? 'Pause' : 'Suite dans ' + explanationTimer() + 's' }}
             </span>
           </div>
         }
@@ -1084,11 +1076,9 @@
                 <p class="text-slate-800 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[1].score }} pts</p>
               } @else {
                 <p class="text-3xl font-black text-slate-700">???</p>
-                <p class="text-slate-800 font-extrabold text-sm mt-1">2ᵉ place</p>
               }
             } @else {
-              <p class="text-xl font-bold text-slate-400/80">Place disponible</p>
-              <p class="text-slate-500 font-medium text-xs mt-1">2ᵉ place</p>
+              <p class="text-xl font-bold text-slate-400/80">—</p>
             }
           </div>
           <div class="podium-rank font-black" [class.text-slate-900]="leaderboard().length >= 2" [class.text-slate-500]="leaderboard().length < 2">2</div>
@@ -1112,11 +1102,9 @@
                 <p class="text-amber-950 font-black text-xl md:text-2xl mt-0.5">{{ leaderboard()[0].score }} pts</p>
               } @else {
                 <p class="text-4xl font-black text-amber-950/60">???</p>
-                <p class="text-amber-950/70 font-extrabold text-sm mt-1">Vainqueur</p>
               }
             } @else {
-              <p class="text-2xl font-bold text-amber-950/60">En attente</p>
-              <p class="text-amber-950/70 font-medium text-xs mt-1">Vainqueur</p>
+              <p class="text-2xl font-bold text-amber-950/60">—</p>
             }
           </div>
           <div class="podium-rank font-black text-amber-950">1</div>
@@ -1140,11 +1128,9 @@
                 <p class="text-amber-200 font-extrabold text-base md:text-lg mt-0.5">{{ leaderboard()[2].score }} pts</p>
               } @else {
                 <p class="text-3xl font-black text-slate-400">???</p>
-                <p class="text-amber-200/50 font-extrabold text-sm mt-1">3ᵉ place</p>
               }
             } @else {
-              <p class="text-xl font-bold text-slate-400/80">Place disponible</p>
-              <p class="text-amber-200/50 font-medium text-xs mt-1">3ᵉ place</p>
+              <p class="text-xl font-bold text-slate-400/80">—</p>
             }
           </div>
           <div class="podium-rank font-black text-amber-950">3</div>
@@ -1205,21 +1191,22 @@
             <button
               type="button"
               class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg transition active:scale-95 cursor-pointer flex items-center gap-2 text-sm"
+              aria-label="Télécharger les notes complètes (CSV)"
               (click)="downloadCsv()">
-              <i class="pi pi-download"></i>
-              <span>Télécharger les notes complètes (CSV)</span>
+              <i class="pi pi-download" aria-hidden="true"></i>
+              <span>Export CSV</span>
             </button>
             <a
               class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2 text-sm no-underline"
               [routerLink]="['/admin/sessions', sessionId(), 'report']">
-              <i class="pi pi-chart-bar"></i>
-              <span>Voir le bilan détaillé</span>
+              <i class="pi pi-chart-bar" aria-hidden="true"></i>
+              <span>Bilan détaillé</span>
             </a>
             <a
               routerLink="/admin/sessions"
               class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl shadow-md transition active:scale-95 flex items-center gap-2 text-sm no-underline">
-              <i class="pi pi-arrow-left"></i>
-              <span>Retour aux sessions</span>
+              <i class="pi pi-arrow-left" aria-hidden="true"></i>
+              <span>Sessions</span>
             </a>
           </div>
         </div>

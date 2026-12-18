@@ -137,7 +137,7 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
 
     // Host reveals and goes to 720p podium
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
     await expectImageRendered(hostPage.locator('p-image img[alt="Illustration de la question"]'))
     await hostPage.getByRole('button', { name: /Afficher le Podium Final/i }).click()
     await expect(hostPage.locator('body')).toContainText('PODIUM DE LA CLASSE')
@@ -315,7 +315,7 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
 
     await hostPage.goto(`${base}/admin/sessions/${sessionId}/present`)
     await hostPage.waitForSelector('.glow-pin', { timeout: 15000 })
-    await expect(hostPage.locator('body')).toContainText('5 joueur(s) dans le salon')
+    await expect(hostPage.locator('body')).toContainText('5 joueurs dans le salon')
 
     // Shortcuts cheat-sheet opens with "?" and closes with "Escape"
     await hostPage.keyboard.press('?')
@@ -327,10 +327,10 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     // Start Q1 -> Reveal -> Intermediate Leaderboard (Top 5)
     await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
     await hostPage.getByRole('button', { name: /Classement/i }).click()
-    await expect(hostPage.locator('body')).toContainText('CLASSEMENT INTERMÉDIAIRE')
-    await expect(hostPage.locator('body')).toContainText('Top 5 de la Classe')
+    await expect(hostPage.getByRole('heading', { name: /Classement/i })).toBeVisible()
+    await expect(hostPage.locator('body')).toContainText('Question 1 /')
 
     // Ensure "Question suivante" button is not clipped at 1280x720
     const nextBtn = hostPage.getByRole('button', { name: /Question suivante/i })

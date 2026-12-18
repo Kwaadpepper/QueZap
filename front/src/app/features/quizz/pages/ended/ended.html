@@ -16,18 +16,13 @@
   <div class="mb-6 flex flex-col items-center text-center max-w-lg w-full">
     @let res = finalResults();
     @if (res !== null && res.isPodium) {
-      <div class="mb-3 flex items-center justify-center">
+      <div class="mb-2 flex items-center justify-center">
         <quizz-podium-badge size="lg" [variant]="res.rank === 1 ? 'gold' : res.rank === 2 ? 'silver' : 'bronze'" />
       </div>
-      <span class="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/20 px-4 py-1 text-xs font-black tracking-widest text-amber-700 uppercase dark:text-amber-300">
-        <quizz-ui-icon name="trophy" size="sm" />
-        <span>PODIUM OFFICIEL !</span>
-      </span>
     } @else {
-      <div class="mb-3 flex items-center justify-center">
+      <div class="mb-2 flex items-center justify-center">
         <quizz-podium-badge variant="celebration" size="lg" />
       </div>
-      <span class="text-xs font-black tracking-widest text-amber-700 uppercase dark:text-amber-400">Partie terminée</span>
     }
 
     <div class="mt-2 flex items-center justify-center gap-3">
@@ -72,34 +67,25 @@
 
       <!-- Collective Group Benchmark Card -->
       <div class="w-full rounded-2xl bg-indigo-950/20 dark:bg-indigo-950/50 border border-indigo-500/40 p-4 mb-6 text-left shadow-sm">
-        <div class="flex items-center gap-2 mb-2">
-          <quizz-ui-icon name="handshake" size="md" class="text-indigo-600 dark:text-indigo-300" />
-          <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
-            Dynamique collective de la classe
+        <div class="flex items-center gap-2 mb-2.5">
+          <quizz-ui-icon name="users" size="sm" class="text-indigo-600 dark:text-indigo-300" />
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
+            Résultats de la classe
           </h3>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-center my-2">
+        <div class="grid grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-indigo-200 dark:border-indigo-800">
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold block">Moyenne de classe</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold block">Score moyen</span>
             <span class="text-xl font-black text-indigo-600 dark:text-indigo-300 font-mono">{{ classAverageScore() }} pts</span>
           </div>
           <div class="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-indigo-200 dark:border-indigo-800">
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold block">Réussite collective</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold block">Réussite</span>
             @let successRate = classSuccessRate();
             <span class="text-xl font-black text-emerald-600 dark:text-emerald-300 font-mono">
               {{ successRate !== undefined ? successRate + '%' : '—' }}
             </span>
           </div>
         </div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 font-medium flex items-center gap-1.5">
-          @if (isAboveOrEqualAverage()) {
-            <quizz-ui-icon name="sparkles" size="sm" class="text-amber-500 dark:text-amber-400 shrink-0" />
-            <span>Bravo pour ton apport au résultat de la classe !</span>
-          } @else {
-            <quizz-ui-icon name="award" size="sm" class="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span>Ton investissement a fait avancer le groupe !</span>
-          }
-        </p>
       </div>
 
       <!-- Full Scrollable Class Leaderboard -->
@@ -108,9 +94,8 @@
         <div class="w-full rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 mb-6 text-left shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              Classement complet de la classe ({{ leaderboard.length }})
+              Classement ({{ leaderboard.length }})
             </h3>
-            <span class="text-xs text-slate-600 dark:text-slate-400">Dérouler pour voir</span>
           </div>
           <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
             @for (entry of leaderboard; track entry.participantName) {
@@ -162,10 +147,6 @@
         </div>
       }
     }
-
-    <p class="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
-      Tu as répondu à toutes les questions. Regarde le grand écran pour célébrer la fin du quiz avec la classe !
-    </p>
   </div>
   }
 
@@ -173,7 +154,7 @@
     <div class="text-center mb-4">
       <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Rejoindre une autre partie</span>
     </div>
-    <quizz-join-form />
+    <quizz-join-form [showHeading]="false" />
     <div class="mt-5 text-center">
       <a
         routerLink="/"

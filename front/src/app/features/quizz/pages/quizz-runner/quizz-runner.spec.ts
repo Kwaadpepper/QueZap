@@ -81,7 +81,7 @@ describe('QuizzRunner', () => {
     fixture.detectChanges()
 
     expect(fixture.nativeElement.textContent).toContain('482 915')
-    expect(fixture.nativeElement.textContent).toContain('Code PIN de session')
+    expect(fixture.nativeElement.textContent).toContain('Code PIN')
   })
 
   it('should display calm board reminder and submitted choice without score/ranking on reveal', () => {
@@ -99,7 +99,6 @@ describe('QuizzRunner', () => {
     const text = fixture.nativeElement.textContent
     expect(text).toContain('Regarde le tableau')
     expect(text).toContain('Ta réponse')
-    expect(text).toContain('Enregistrée')
     expect(text).toContain('Option C')
     expect(text).toContain('Explication détaillée')
     expect(text).not.toContain('Classement :')
@@ -251,7 +250,7 @@ describe('QuizzRunner', () => {
     fixture.detectChanges()
 
     expect(fixture.nativeElement.textContent).toContain(
-      'Regarde le tableau pour voir la bonne réponse et écouter les explications du professeur.',
+      'La bonne réponse et les explications du professeur s\'affichent à l\'écran.',
     )
     expect(fixture.nativeElement.querySelector('.bg-cover.bg-center')).toBeTruthy()
   })

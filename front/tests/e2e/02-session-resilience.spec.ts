@@ -63,14 +63,14 @@ test.describe('02 - Session Resilience (F5/Reopen, Pause/Resume, Late Answer 409
 
     // Bob is redirected to /quizz/ended
     await bob.page.waitForURL(/\/quizz\/ended/, { timeout: 15000 })
-    await expect(hostPage.locator('body')).toContainText('1 joueur(s) dans le salon')
+    await expect(hostPage.locator('body')).toContainText('1 joueur dans le salon')
 
     // Alice leaves voluntarily via exit button
     await alice.page.getByRole('button', { name: /Quitter la session de quiz/i }).click()
     await alice.page.getByRole('button', { name: 'Quitter', exact: true }).click()
     await alice.page.waitForURL(/\/quizz\/ended|\/quizz/, { timeout: 15000 })
 
-    await expect(hostPage.locator('body')).toContainText('0 joueur(s) dans le salon')
+    await expect(hostPage.locator('body')).toContainText('0 joueur dans le salon')
 
     hostTracker.assertNoErrors()
     alice.tracker.assertNoErrors()
@@ -171,7 +171,7 @@ test.describe('02 - Session Resilience (F5/Reopen, Pause/Resume, Late Answer 409
 
     // 3. Host reveals Question 1 -> LateBot attempts late answer -> 409 Conflict
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
 
     const lateRes = await apiCall(base, `/sessions/${sessionId}/answers`, 'POST', {
       answerIndex: 0,

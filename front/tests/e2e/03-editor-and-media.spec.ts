@@ -113,7 +113,7 @@ test.describe('03 - QueZap Editor & S3 Media Upload', () => {
     // Student votes, host reveals -> image also visible on REVEAL
     await student.page.locator('quizz-question-answer').first().click()
     await presenterPage.getByRole('button', { name: /Révéler les réponses/i }).click()
-    await expect(presenterPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await expect(presenterPage.locator('body')).toContainText(/Bonne réponse révélée/i)
     await expectImageRendered(presenterPage.locator('p-image img[alt="Illustration de la question"]'))
     await saveAuditScreenshot(presenterPage, '03-host-reveal-with-image.png')
 

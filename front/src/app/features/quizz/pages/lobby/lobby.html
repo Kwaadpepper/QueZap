@@ -58,17 +58,14 @@
         (click)="$event.stopPropagation()"
       >
         <span class="text-xs font-extrabold uppercase tracking-[0.25em] text-indigo-400">
-          Rejoindre la session
+          Code PIN
         </span>
         <h2 id="lobby-qr-modal-title" class="font-mono text-4xl sm:text-5xl font-black tracking-[0.15em] text-white select-all m-0">
           {{ formattedSessionCode() }}
         </h2>
-        <div class="rounded-2xl bg-white p-3 shadow-xl">
+        <div class="rounded-2xl bg-white p-3 shadow-xl" aria-label="QR code pour rejoindre la session">
           <qrcode [qrdata]="joinUrl()" [width]="220" [margin]="1" [errorCorrectionLevel]="'M'"></qrcode>
         </div>
-        <p class="text-sm font-medium text-slate-300 leading-snug">
-          Montre cet écran à un camarade pour qu'il scanne le QR code ou saisisse le code PIN et rejoigne la partie.
-        </p>
         <button
           type="button"
           class="mt-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-indigo-500 active:scale-95 cursor-pointer"
@@ -81,14 +78,7 @@
   }
 
   <div class="relative z-10 my-auto mx-auto flex w-full max-w-2xl flex-col items-center pt-2">
-    <div class="mb-2.5 sm:mb-5 text-center">
-      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 mb-1.5 sm:mb-2">
-        Salle d'attente
-      </span>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-        Bienvenue dans le Salon
-      </h1>
-    </div>
+    <h1 class="sr-only">Salle d'attente</h1>
 
     <div class="flex w-full flex-col items-center gap-4 sm:gap-6">
       <quizz-nickname-chooser class="w-full flex justify-center text-primary" />
