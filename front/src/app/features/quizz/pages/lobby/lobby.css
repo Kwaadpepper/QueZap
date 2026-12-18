@@ -1,86 +1,24 @@
 :host {
-  --lobby-circle-size: 20rem;
-  --lobby-circle-min-size: 20rem;
-  --lobby-circle-max-size: 20rem;
-  --lobby-circle-external-circle-width: calc(var(--lobby-circle-min-size) * 0.1);
-  --lobby-circle-color: rgb(255 255 255 / 60%);
-  --lobby-gradient-color: var(--p-primary-color);
+  --lobby-bg-base: #f4f5ff;
+  --lobby-glow-primary: rgb(99 102 241 / 16%);
+  --lobby-glow-secondary: rgb(139 92 246 / 14%);
+  --lobby-glow-accent: rgb(56 189 248 / 10%);
 
   @media (prefers-color-scheme: dark) {
-    --lobby-circle-color: rgb(15 23 42 / 60%);
-    --lobby-gradient-color: var(--p-primary-color);
-  }
-
-  @media (width >= 768px) {
-    --lobby-circle-size: 40rem;
-    --lobby-circle-min-size: 40rem;
-    --lobby-circle-max-size: 40rem;
-  }
-}
-
-@keyframes loading-pulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1.02);
-  }
-
-  50% {
-    transform: translate(-50%, -50%) scale(1.06);
+    --lobby-bg-base: #0b1021;
+    --lobby-glow-primary: rgb(99 102 241 / 24%);
+    --lobby-glow-secondary: rgb(139 92 246 / 18%);
+    --lobby-glow-accent: rgb(56 189 248 / 10%);
   }
 }
 
 .waiting-room-background {
   position: relative;
-  overflow: hidden;
   width: 100%;
-  background: radial-gradient(
-    circle at center,
-    var(--lobby-gradient-color) 0%,
-    transparent 50%,
-    transparent 100%
-  );
-  background-image: url('/images/ferns.webp');
-  background-position: bottom left;
-  background-repeat: no-repeat;
-  background-size: 20rem;
-
-  @media (width >= 768px) {
-    background-position: bottom -8rem left;
-    background-size: 60%;
-  }
-}
-
-.waiting-room-background::before {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 50%;
-  width: var(--lobby-circle-size);
-  height: var(--lobby-circle-size);
-  border-radius: 50%;
-  animation: loading-pulse 4s both infinite alternate;
-  background: radial-gradient(
-    circle at center,
-    var(--lobby-circle-color),
-    rgb(255 255 255 / 0%) 100%
-  );
-  box-shadow: 0 0 40px rgb(0 0 0 / 20%);
-  content: "";
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-
-.waiting-room-background::after {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--lobby-circle-size) - var(--lobby-circle-external-circle-width));
-  height: calc(var(--lobby-circle-size) - var(--lobby-circle-external-circle-width));
-  border-radius: 50%;
-  animation: loading-pulse 4s both infinite alternate;
-  background-color: var(--lobby-circle-color);
-  box-shadow: 0 0 20px rgb(0 0 0 / 10%);
-  content: "";
-  pointer-events: none;
-  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 15%, var(--lobby-glow-primary), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 85% 20%, var(--lobby-glow-secondary), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 50% 95%, var(--lobby-glow-accent), transparent 75%),
+    var(--lobby-bg-base);
+  overflow-x: hidden;
 }

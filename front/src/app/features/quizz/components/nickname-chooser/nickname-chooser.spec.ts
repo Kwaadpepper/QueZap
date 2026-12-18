@@ -125,4 +125,34 @@ describe('NicknameChooser', () => {
     expect(component['chosenAvatarId']()).toBe('jardin-secateur')
     expect(component['chosenAvatarLabel']()).toBe('Sécateur')
   })
+
+  it('should show updated pirate avatar labels, random button, single-row mobile tabs and new CTA label', () => {
+    const compiled = fixture.nativeElement as HTMLElement
+    expect(compiled.textContent).toContain('C\'est parti !')
+    expect(compiled.querySelector('button[aria-label="Choisir un avatar au hasard"]')).not.toBeNull()
+
+    const tablist = compiled.querySelector('[role="tablist"]') as HTMLElement | null
+    expect(tablist?.classList.contains('flex-nowrap')).toBe(true)
+    expect(tablist?.classList.contains('overflow-x-auto')).toBe(true)
+
+    component['selectAvatar']('pirate-homme')
+    fixture.detectChanges()
+    expect(component['chosenAvatarLabel']()).toBe('Capitaine Pirate')
+
+    component['selectAvatar']('pirate-femme')
+    fixture.detectChanges()
+    expect(component['chosenAvatarLabel']()).toBe('Pirate Corsaire')
+  })
+
+  it('should pick a different random avatar including from single-avatar category', () => {
+    component['selectAvatar']('pirate-homme')
+    component['pickRandomAvatar']()
+    expect(component['chosenAvatarId']()).not.toBe('pirate-homme')
+
+    component['selectCategory']('noel')
+    component['selectAvatar']('pere-noel')
+    component['pickRandomAvatar']()
+    expect(component['chosenAvatarId']()).not.toBe('pere-noel')
+    expect(component['selectedCategory']()).toBe('all')
+  })
 })

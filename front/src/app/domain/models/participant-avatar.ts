@@ -27,8 +27,8 @@ function defineAvatar<const TId extends string>(
 }
 
 export const PARTICIPANT_AVATARS = [
-  defineAvatar('pirate-homme', 'Capitaine Pirate (H)', 'pirates'),
-  defineAvatar('pirate-femme', 'Capitaine Pirate (F)', 'pirates'),
+  defineAvatar('pirate-homme', 'Capitaine Pirate', 'pirates'),
+  defineAvatar('pirate-femme', 'Pirate Corsaire', 'pirates'),
   defineAvatar('dino-trex', 'T-Rex', 'dinosaures'),
   defineAvatar('dino-triceratops', 'Tricératops', 'dinosaures'),
   defineAvatar('animal-loup', 'Loup', 'animaux'),

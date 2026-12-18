@@ -37,7 +37,7 @@
           Session en pause
         </h2>
         <p class="mt-2 text-sm sm:text-base font-medium text-slate-300">
-          Écoutez les consignes de l'enseignant. Le chronomètre est figé.
+          Écoute les consignes de l'enseignant. Le chronomètre est figé.
         </p>
       </div>
 
@@ -60,23 +60,35 @@
     </div>
   }
 
-  <header class="relative z-20 flex w-full shrink-0 items-center justify-between gap-2 px-3 pt-2 pb-1 sm:px-4 sm:pt-3">
-    <div class="flex min-w-11 items-center gap-2">
-      @if (isDebug()) {
+  <header class="relative z-20 grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pt-2 pb-1 sm:px-4 sm:pt-3">
+    <div class="flex min-w-0 items-center justify-self-start gap-2">
+      @if (showMockToolbar()) {
         <quizz-debug-toolbar />
+      } @else if (participantNickname()) {
+        <div
+          class="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-slate-300/70 bg-white/90 py-1 pl-1 pr-2.5 text-slate-900 shadow-md backdrop-blur-md dark:border-slate-700/70 dark:bg-slate-900/85 dark:text-white"
+          [title]="participantNickname()"
+        >
+          <quizz-participant-icon
+            class="h-7 w-7 shrink-0 rounded-full ring-1 ring-indigo-500/40"
+            [avatarId]="participantAvatarId()"
+            [nickname]="participantNickname()"
+          />
+          <span class="max-w-20 truncate text-xs font-bold leading-none sm:max-w-24">{{ participantNickname() }}</span>
+        </div>
       }
     </div>
 
-    @if (reveal === undefined) {
-      <div class="flex items-center justify-center">
+    <div class="flex items-center justify-center justify-self-center">
+      @if (reveal === undefined) {
         <quizz-timer
           class="pointer-events-none"
           (exhausted)="onTimeExhausted()"
         />
-      </div>
-    }
+      }
+    </div>
 
-    <div class="flex min-w-11 items-center justify-end gap-2">
+    <div class="flex min-w-11 items-center justify-end justify-self-end gap-2">
       <quizz-exit-button />
     </div>
   </header>
@@ -108,30 +120,31 @@
 
           @let choice = mySubmittedChoice();
           <div>
-            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Ta réponse enregistrée</span>
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Ta réponse</span>
+              @if (choice) {
+                <span class="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  Enregistrée
+                </span>
+              }
+            </div>
             @if (choice) {
               @if (currentQ?.type === QuestionType.Cash) {
-                <div class="p-3.5 rounded-2xl text-white font-extrabold text-base flex items-center justify-between shadow-lg bg-emerald-600/90 border border-emerald-400/40">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-10 h-10 rounded-xl bg-black/30 flex items-center justify-center shrink-0 shadow-inner text-lg">
-                      ✍️
-                    </span>
-                    <span class="truncate text-lg">{{ choice.label }}</span>
-                  </div>
-                  <span class="text-xs px-2.5 py-1 rounded-full bg-black/30 font-semibold shrink-0">Enregistrée</span>
+                <div class="flex items-center gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-600/90 p-3.5 text-base font-extrabold text-white shadow-lg">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/30 text-lg shadow-inner">
+                    ✍️
+                  </span>
+                  <span class="line-clamp-2 min-w-0 flex-1 break-words text-base leading-snug sm:text-lg">{{ choice.label }}</span>
                 </div>
               } @else {
                 <div
-                  class="p-3.5 rounded-2xl text-white font-extrabold text-base flex items-center justify-between shadow-lg {{ getChoiceColorClass(choice.answerIndex) }}"
+                  class="flex items-center gap-3 rounded-2xl p-3.5 text-base font-extrabold text-white shadow-lg {{ getChoiceColorClass(choice.answerIndex) }}"
                 >
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="h-11 min-w-14 px-2 gap-1.5 rounded-xl bg-black/30 flex items-center justify-center shrink-0 shadow-inner">
-                      <span class="text-sm font-black text-white/90">{{ choice.answerIndex + 1 }}</span>
-                      <quizz-question-icon class="w-5 h-5 shrink-0" [form]="getChoiceForm(choice.answerIndex)" [checked]="true" />
-                    </span>
-                    <span class="truncate text-lg">{{ choice.label }}</span>
-                  </div>
-                  <span class="text-xs px-2.5 py-1 rounded-full bg-black/30 font-semibold shrink-0">Enregistrée</span>
+                  <span class="flex h-11 min-w-14 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-black/30 px-2 shadow-inner">
+                    <span class="text-sm font-black text-white/90">{{ choice.answerIndex + 1 }}</span>
+                    <quizz-question-icon class="h-5 w-5 shrink-0" [form]="getChoiceForm(choice.answerIndex)" [checked]="true" />
+                  </span>
+                  <span class="line-clamp-2 min-w-0 flex-1 break-words text-base leading-snug sm:text-lg">{{ choice.label }}</span>
                 </div>
               }
             } @else {
@@ -194,7 +207,7 @@
         <div class="flex flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 shadow-2xl backdrop-blur-md max-w-md mx-4 text-center">
           <span class="text-4xl select-none" aria-hidden="true">⏳</span>
           <h2 class="text-xl sm:text-2xl font-black text-white">En attente de la question suivante</h2>
-          <p class="text-xs text-slate-300">Préparez-vous, le professeur va lancer la question...</p>
+          <p class="text-xs text-slate-300">Prépare-toi, l'enseignant va lancer la question…</p>
           <quizz-spinner />
         </div>
       } @else {

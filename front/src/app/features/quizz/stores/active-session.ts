@@ -523,7 +523,7 @@ export const ActiveSessionStore = signalStore(
                 router.navigate(['/quizz/ended'], {
                   state: {
                     kicked: true,
-                    message: 'Vous avez été exclu de la session',
+                    message: 'Tu as été exclu de la session',
                   },
                 })
               }

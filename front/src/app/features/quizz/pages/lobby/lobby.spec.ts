@@ -77,6 +77,9 @@ describe('Lobby', () => {
     expect(qrBtn).toBeTruthy()
     expect(qrBtn?.textContent).toContain('QR Code')
 
+    const header = fixture.nativeElement.querySelector('header') as HTMLElement
+    expect(header.textContent).toContain('Salon 482 915')
+
     qrBtn?.click()
     fixture.detectChanges()
 

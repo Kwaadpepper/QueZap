@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 
 import { finalize } from 'rxjs'
 
@@ -21,6 +21,7 @@ import { SESSION_API_SERVICE } from '../../services/session-api/session-api'
   selector: 'quizz-ended',
   imports: [
     JoinForm,
+    RouterLink,
     Spinner,
     ParticipantIcon,
   ],
@@ -40,7 +41,7 @@ export class Ended {
   protected readonly kickedMessage = signal(
     typeof this.navigationState?.['message'] === 'string'
       ? this.navigationState['message']
-      : 'Vous avez été exclu de la session',
+      : 'Tu as été exclu de la session',
   )
 
   private readonly fallbackResults = signal<FinalParticipantResults | null>(null)

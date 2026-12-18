@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 
 import { of } from 'rxjs'
 
@@ -20,7 +21,7 @@ describe('Ended', () => {
 
     await TestBed.configureTestingModule({
       imports: [Ended],
-      providers: [ActiveSessionPersistence],
+      providers: [ActiveSessionPersistence, provideRouter([])],
     }).compileComponents()
 
     persistence = TestBed.inject(ActiveSessionPersistence)
@@ -56,6 +57,10 @@ describe('Ended', () => {
     expect(compiled.textContent).toContain('906')
     expect(compiled.textContent).toContain('3')
     expect(compiled.textContent).toContain('bonnes rép.')
+    expect(compiled.querySelector('.grid-cols-3')).not.toBeNull()
+    expect(compiled.querySelector('.motion-safe\\:animate-bounce')).toBeNull()
+    const homeLink = compiled.querySelector('a[href="/"]') as HTMLAnchorElement | null
+    expect(homeLink?.textContent).toContain('Retour à l\'accueil')
   })
 
   it('should display normal completion with rank statistics when player is not on podium', () => {
@@ -128,6 +133,7 @@ describe('Ended', () => {
       imports: [Ended],
       providers: [
         ActiveSessionPersistence,
+        provideRouter([]),
         { provide: SESSION_API_SERVICE, useValue: mockApi },
       ],
     }).compileComponents()
@@ -160,6 +166,7 @@ describe('Ended', () => {
       imports: [Ended],
       providers: [
         ActiveSessionPersistence,
+        provideRouter([]),
         { provide: SESSION_API_SERVICE, useValue: mockApi },
       ],
     }).compileComponents()

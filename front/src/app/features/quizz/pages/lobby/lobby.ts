@@ -45,6 +45,7 @@ export class Lobby {
   protected readonly showQrModal = signal<boolean>(false)
 
   protected readonly sessionCode = computed<string>(() => this.sessionStore.session()?.code ?? '')
+  protected readonly sessionName = computed<string>(() => this.sessionStore.session()?.name?.trim() ?? '')
   protected readonly formattedSessionCode = computed<string>(() => formatSessionCode(this.sessionCode()))
   protected readonly joinUrl = computed<string>(() => {
     const code = this.sessionCode()

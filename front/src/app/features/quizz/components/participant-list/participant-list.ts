@@ -14,4 +14,12 @@ export class ParticipantList {
   private readonly sessionStore = inject(ActiveSessionStore)
 
   protected readonly participants = computed(() => this.sessionStore.participants())
+  private readonly myNicknameKey = computed(() =>
+    (this.sessionStore.nickname()?.value() ?? '').trim().toLowerCase(),
+  )
+
+  protected isMe(nickname: string): boolean {
+    const me = this.myNicknameKey()
+    return Boolean(me) && nickname.trim().toLowerCase() === me
+  }
 }

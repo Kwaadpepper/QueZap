@@ -231,4 +231,127 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     tracker.assertNoErrors()
     await context.close()
   })
+
+  test('Public /about and /licence pages load cleanly without console errors or redirect', async ({ browser, baseURL }) => {
+    const base = baseURL || 'http://localhost:8000'
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const page = await context.newPage()
+    const tracker = attachErrorTracker(page, 'public-info')
+
+    await page.goto(`${base}/about`)
+    await expect(page).toHaveURL(/\/about$/)
+    await expect(page.getByRole('heading', { level: 1, name: /Comment fonctionne QueZap/i })).toBeVisible()
+
+    await page.goto(`${base}/licence`)
+    await expect(page).toHaveURL(/\/licence$/)
+    await expect(page.getByRole('heading', { level: 1, name: /Licence MIT/i })).toBeVisible()
+    await expect(page.locator('body')).toContainText('Permission is hereby granted')
+
+    tracker.assertNoErrors()
+    await context.close()
+  })
+
+  test('1280x720 projector LEADERBOARD keeps Question suivante visible and ?/Escape toggle shortcuts', async ({ browser, baseURL }) => {
+    const base = baseURL || 'http://localhost:8000'
+    const token = await loginAsAdminApi(base)
+
+    const quezapRes = await apiCall(base, '/quezaps', 'POST', {
+      title: `E2E Leaderboard 720p ${Date.now() % 100000}`,
+      description: 'Verification LEADERBOARD 1280x720 et raccourcis clavier',
+      isPublic: true,
+      slides: [
+        {
+          timer: 20,
+          timerSeconds: 20,
+          points: 1000,
+          question: {
+            label: 'Question 1 pour classement intermédiaire ?',
+            type: 'BOOLEAN',
+            answers: [
+              { label: 'Vrai', isCorrect: true, answerOrder: 1 },
+              { label: 'Faux', isCorrect: false, answerOrder: 2 },
+            ],
+          },
+        },
+        {
+          timer: 20,
+          timerSeconds: 20,
+          points: 1000,
+          question: {
+            label: 'Question 2 finale ?',
+            type: 'BOOLEAN',
+            answers: [
+              { label: 'Vrai', isCorrect: true, answerOrder: 1 },
+              { label: 'Faux', isCorrect: false, answerOrder: 2 },
+            ],
+          },
+        },
+      ],
+    }, token)
+    expect(quezapRes.status).toBe(201)
+    const quezapId = String(quezapRes.json?.['id'] || '')
+
+    const sessionRes = await apiCall(base, '/sessions', 'POST', {
+      name: `Session LB 720p ${Date.now() % 10000}`,
+      quezapId,
+    }, token)
+    expect(sessionRes.status).toBe(201)
+    const sessionId = String(sessionRes.json?.['id'] || '')
+    const sessionCode = String(sessionRes.json?.['code'] || '')
+
+    // Join 5 participants so the Top 5 leaderboard is completely full
+    for (let i = 1; i <= 5; i++) {
+      const joinRes = await apiCall(base, '/sessions/join', 'POST', {
+        code: sessionCode,
+        participantName: `TopPlayer${i}`,
+      })
+      expect([200, 201]).toContain(joinRes.status)
+    }
+
+    const hostContext = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+    const hostPage = await hostContext.newPage()
+    const hostTracker = attachErrorTracker(hostPage, 'host-lb-720p')
+    await loginAsAdminUi(hostPage, base)
+
+    await hostPage.goto(`${base}/admin/sessions/${sessionId}/present`)
+    await hostPage.waitForSelector('.glow-pin', { timeout: 15000 })
+    await expect(hostPage.locator('body')).toContainText('5 joueur(s) dans le salon')
+
+    // Shortcuts cheat-sheet opens with "?" and closes with "Escape"
+    await hostPage.keyboard.press('?')
+    const shortcutsDialog = hostPage.getByRole('dialog', { name: /Raccourcis clavier/i })
+    await expect(shortcutsDialog).toBeVisible()
+    await hostPage.keyboard.press('Escape')
+    await expect(shortcutsDialog).toBeHidden()
+
+    // Start Q1 -> Reveal -> Intermediate Leaderboard (Top 5)
+    await hostPage.getByRole('button', { name: /Démarrer le Quizz/i }).click()
+    await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
+    await expect(hostPage.locator('body')).toContainText('BONNE RÉPONSE RÉVÉLÉE')
+    await hostPage.getByRole('button', { name: /Classement/i }).click()
+    await expect(hostPage.locator('body')).toContainText('CLASSEMENT INTERMÉDIAIRE')
+    await expect(hostPage.locator('body')).toContainText('Top 5 de la Classe')
+
+    // Ensure "Question suivante" button is not clipped at 1280x720
+    const nextBtn = hostPage.getByRole('button', { name: /Question suivante/i })
+    await expect(nextBtn).toBeVisible()
+    const nextBtnBox = await nextBtn.boundingBox()
+    expect(nextBtnBox).not.toBeNull()
+    expect(nextBtnBox!.y + nextBtnBox!.height).toBeLessThanOrEqual(720)
+
+    const lbOverflow = await hostPage.evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+    }))
+    expect(lbOverflow.scrollHeight).toBeLessThanOrEqual(lbOverflow.innerHeight + 2)
+
+    // Shortcuts cheat-sheet also works directly on LEADERBOARD stage
+    await hostPage.keyboard.press('?')
+    await expect(shortcutsDialog).toBeVisible()
+    await hostPage.keyboard.press('Escape')
+    await expect(shortcutsDialog).toBeHidden()
+
+    hostTracker.assertNoErrors()
+    await hostContext.close()
+  })
 })

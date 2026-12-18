@@ -294,7 +294,7 @@ export class SessionApiHttpService implements SessionApiService {
               return {
                 kind: 'failure' as const,
                 error: new ForbidenError(
-                  serverMessage ?? 'La session a déjà démarré, impossible de modifier votre pseudo.',
+                  serverMessage ?? 'La session a déjà démarré, impossible de modifier ton pseudo.',
                 ),
               }
             }

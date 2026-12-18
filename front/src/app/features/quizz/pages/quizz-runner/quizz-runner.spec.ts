@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Router } from '@angular/router'
 
-import { patchState } from '@ngrx/signals'
+import { patchState, signalState } from '@ngrx/signals'
+
+import { Config, Environment } from '@quezap/core/services/config/config'
 
 import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
 import { ActiveSessionStore, TimerStore } from '../../stores'
@@ -95,11 +98,17 @@ describe('QuizzRunner', () => {
 
     const text = fixture.nativeElement.textContent
     expect(text).toContain('Regarde le tableau')
-    expect(text).toContain('Ta réponse enregistrée')
+    expect(text).toContain('Ta réponse')
+    expect(text).toContain('Enregistrée')
     expect(text).toContain('Option C')
     expect(text).toContain('Explication détaillée')
     expect(text).not.toContain('Classement :')
     expect(text).not.toContain('Points gagnés')
+    const choiceSpan = Array.from(fixture.nativeElement.querySelectorAll('span')).find(
+      el => (el as HTMLElement).textContent?.trim() === 'Option C',
+    ) as HTMLElement | undefined
+    expect(choiceSpan?.classList.contains('line-clamp-2')).toBe(true)
+    expect(choiceSpan?.classList.contains('truncate')).toBe(false)
   })
 
   it('should display mobile correction indicator when mobileCorrectionAllowed is true', () => {
@@ -244,5 +253,39 @@ describe('QuizzRunner', () => {
       'Regarde le tableau pour voir la bonne réponse et écouter les explications du professeur.',
     )
     expect(fixture.nativeElement.querySelector('.bg-cover.bg-center')).toBeTruthy()
+  })
+
+  it('should render participant pill in header when not in mock mode and hide debug toolbar', () => {
+    patchState(sessionStore, { _nickname: signalState({ value: 'Alice', remembered: false }) })
+    fixture.detectChanges()
+
+    const header = fixture.nativeElement.querySelector('header') as HTMLElement
+    expect(header.querySelector('quizz-debug-toolbar')).toBeNull()
+    expect(header.textContent).toContain('Alice')
+  })
+
+  it('should show debug toolbar only when debug and useMockData are both true', () => {
+    const config = TestBed.inject(Config)
+    jest.spyOn(config, 'debug').mockReturnValue(true)
+    jest.spyOn(config.appConfig, 'value').mockReturnValue({
+      ...config.appConfig.value(),
+      env: Environment.DEV,
+      useMockData: true,
+    })
+
+    const mockFixture = TestBed.createComponent(QuizzRunner)
+    mockFixture.detectChanges()
+
+    expect(mockFixture.nativeElement.querySelector('quizz-debug-toolbar')).toBeTruthy()
+  })
+
+  it('should navigate to /quizz/ended on NoMoreQuestions', () => {
+    const router = TestBed.inject(Router)
+    const navSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true)
+
+    patchState(sessionStore, { question: { type: 'NoMoreQuestions' } })
+    fixture.detectChanges()
+
+    expect(navSpy).toHaveBeenCalledWith(['/quizz/ended'])
   })
 })

@@ -121,6 +121,23 @@ export class NicknameChooser {
     this.chosenAvatarId.set(avatarId)
   }
 
+  protected pickRandomAvatar(): void {
+    const currentId = this.chosenAvatarId()
+    const pool = this.filteredAvatars()
+    const candidates = pool.filter(avatar => avatar.id !== currentId)
+    const source = candidates.length > 0
+      ? candidates
+      : PARTICIPANT_AVATARS.filter(avatar => avatar.id !== currentId)
+    if (source.length === 0) {
+      return
+    }
+    const next = source[Math.floor(Math.random() * source.length)]
+    if (!pool.some(avatar => avatar.id === next.id)) {
+      this.selectedCategory.set('all')
+    }
+    this.chosenAvatarId.set(next.id)
+  }
+
   protected startEditingNickname(): void {
     if (this.sessionHasStarted()) {
       return
@@ -213,7 +230,7 @@ export class NicknameChooser {
               summary: 'Erreur',
               detail: editingExisting
                 ? (result.message || 'Impossible de modifier le profil maintenant.')
-                : 'Vous devrez rejoindre une session avant de choisir un pseudo.',
+                : 'Tu dois rejoindre une session avant de choisir un pseudo.',
               life: 5000,
             })
             if (editingExisting) {
@@ -240,8 +257,8 @@ export class NicknameChooser {
             severity: 'error',
             summary: 'Erreur',
             detail: editingExisting
-              ? 'Une erreur est survenue lors de la modification du profil. Veuillez réessayer.'
-              : 'Une erreur est survenue lors de la prise de pseudo. Veuillez réessayer.',
+              ? 'Une erreur est survenue lors de la modification du profil. Réessaie.'
+              : 'Une erreur est survenue lors de la prise de pseudo. Réessaie.',
             life: 5000,
           })
 

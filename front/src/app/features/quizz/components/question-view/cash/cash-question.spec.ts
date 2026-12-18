@@ -133,4 +133,12 @@ describe('CashQuestionView', () => {
     expect(component['textInput']()).toBe('Amsterdam')
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Connexion perdue')
   })
+
+  it('should display tutoiement label with light/dark contrast pill', () => {
+    const label = fixture.nativeElement.querySelector('label[for="cash-input"]') as HTMLElement | null
+    expect(label?.textContent).toContain('Ta réponse')
+    expect(label?.textContent).not.toContain('Votre réponse')
+    expect(label?.classList.contains('bg-white/90')).toBe(true)
+    expect(label?.classList.contains('text-slate-900')).toBe(true)
+  })
 })

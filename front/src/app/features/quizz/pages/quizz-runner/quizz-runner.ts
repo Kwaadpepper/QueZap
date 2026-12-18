@@ -3,7 +3,6 @@ import {
 } from '@angular/core'
 import { Router } from '@angular/router'
 
-import { MessageService } from '@openng/optimus-ui/api'
 import { Button } from '@openng/optimus-ui/button'
 import { Message } from '@openng/optimus-ui/message'
 
@@ -22,6 +21,7 @@ import {
   QuestionType,
   QuestionWithAnswers,
 } from '@quezap/domain/models'
+import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
 import { Spinner } from '@quezap/shared/components/spinner/spinner'
 
 import { DebugToolbar } from '../../components/debug-toolbar/debug-toolbar'
@@ -32,6 +32,7 @@ import {
 } from '../../components/question-view'
 import { QuestionIcon, QuestionIconType } from '../../components/question-view/parts/question-icon/question-icon'
 import { isNoMoreQuestions, isWaitingQuestion, NoMoreQuestions } from '../../services'
+import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
 import { ActiveSessionStore, TimerStore } from '../../stores'
 
 @Component({
@@ -49,6 +50,7 @@ import { ActiveSessionStore, TimerStore } from '../../stores'
     Button,
     QuestionTimer,
     ExitButton,
+    ParticipantIcon,
     QuestionIcon,
     QRCodeComponent,
   ],
@@ -58,9 +60,9 @@ export class QuizzRunner {
   private readonly router = inject(Router)
   private readonly config = inject(Config)
   private readonly layout = inject(LayoutSettings)
-  private readonly message = inject(MessageService)
   private readonly timerStore = inject(TimerStore)
   private readonly sessionStore = inject(ActiveSessionStore)
+  private readonly sessionPersistence = inject(ActiveSessionPersistence)
 
   protected readonly QuestionType = QuestionType
   protected readonly isBinary = isBinaryQuestion
@@ -69,6 +71,16 @@ export class QuizzRunner {
   protected readonly isCash = isCashQuestion
 
   protected readonly isDebug = computed(() => this.config.debug())
+  protected readonly showMockToolbar = computed(() => this.isDebug() && this.config.appConfig.value().useMockData)
+
+  protected readonly participantNickname = computed(() =>
+    this.sessionStore.nickname()?.value() ?? this.sessionPersistence.getParticipantName() ?? '',
+  )
+
+  protected readonly participantAvatarId = computed(() =>
+    this.sessionStore.avatarId() ?? this.sessionPersistence.getParticipantAvatar() ?? null,
+  )
+
   protected readonly question = signal<QuestionWithAnswers | undefined>(undefined)
   protected readonly lastReveal = computed(() => this.sessionStore.lastReveal())
   protected readonly isSessionPaused = computed(() => this.sessionStore.isSessionPaused())
@@ -117,11 +129,11 @@ export class QuizzRunner {
 
   protected readonly liveAnnouncement = computed<string>(() => {
     if (this.isSessionPaused()) {
-      return 'Session en pause. Écoutez les consignes du professeur.'
+      return 'Session en pause. Écoute les consignes de l\'enseignant.'
     }
     const reveal = this.lastReveal()
     if (reveal) {
-      return 'Résultats révélés. Regardez le tableau pour les explications.'
+      return 'Résultats révélés. Regarde le tableau pour les explications.'
     }
     const q = this.question()
     if (q) {
@@ -173,11 +185,6 @@ export class QuizzRunner {
 
   private handleQuestion(question: MixedQuestion & QuestionWithAnswers | NoMoreQuestions) {
     if (isNoMoreQuestions(question)) {
-      this.message.add({
-        severity: 'info',
-        summary: 'Fin du quizz',
-        detail: 'Le quizz est terminé, bravo à tous les participants !',
-      })
       this.router.navigate([this.#endedUrl])
       return
     }
