@@ -23,6 +23,7 @@ public interface SessionRealtimePublisher {
       String type,
       String label,
       @Nullable String pictureUrl,
+      @Nullable String secondaryPictureUrl,
       @Nullable String backgroundPictureUrl,
       List<SafeOptionView> answers) {
     public SafeQuestionView(
@@ -31,7 +32,17 @@ public interface SessionRealtimePublisher {
         String label,
         @Nullable String pictureUrl,
         List<SafeOptionView> answers) {
-      this(id, type, label, pictureUrl, null, answers);
+      this(id, type, label, pictureUrl, null, null, answers);
+    }
+
+    public SafeQuestionView(
+        UUID id,
+        String type,
+        String label,
+        @Nullable String pictureUrl,
+        @Nullable String backgroundPictureUrl,
+        List<SafeOptionView> answers) {
+      this(id, type, label, pictureUrl, null, backgroundPictureUrl, answers);
     }
   }
 

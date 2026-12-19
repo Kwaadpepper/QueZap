@@ -9,6 +9,7 @@ import { NotFoundError, UnauthorizedError } from '@quezap/core/errors'
 import { isAuthenticatedGuard } from '@quezap/core/guards/auth/authenticated-guard'
 
 import { routes as featureRoutes } from '../../../../routes'
+import { QuizAudioEngine } from '../../services/quiz-audio-engine/quiz-audio-engine'
 import { SESSION_SERVICE } from '../../services/session'
 
 import { SessionPresenter } from './session-presenter'
@@ -1216,5 +1217,172 @@ describe('SessionPresenter', () => {
       'star',
       'pentagon',
     ])
+  })
+
+  it('should render QuestionMediaGallery with primary and secondary images in QUESTION and REVEAL stages', () => {
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 2,
+        timerSeconds: 20,
+        question: {
+          id: 'q-dual',
+          type: 'QUIZZ',
+          label: 'Comparez les deux images',
+          pictureUrl: '/quezap-public-images/img-a.webp',
+          secondaryPictureUrl: '/quezap-public-images/img-b.webp',
+          answers: [
+            { id: '0', label: 'A' },
+            { id: '1', label: 'B' },
+          ],
+        },
+      },
+    })
+    fixture.detectChanges()
+
+    expect(component['isCenteredTextQuestion']()).toBe(false)
+    expect(component['hasQuestionMedia']()).toBe(true)
+    const questionGallery = fixture.nativeElement.querySelector('quizz-question-media-gallery') as HTMLElement | null
+    expect(questionGallery).toBeTruthy()
+    expect(questionGallery?.querySelectorAll('img')).toHaveLength(2)
+
+    component['handleEvent']({
+      type: 'QUESTION_REVEAL',
+      payload: {
+        slideIndex: 1,
+        correctAnswerIndices: [0],
+      },
+    })
+    fixture.detectChanges()
+
+    const revealGallery = fixture.nativeElement.querySelector('quizz-question-media-gallery') as HTMLElement | null
+    expect(revealGallery).toBeTruthy()
+    expect(revealGallery?.querySelectorAll('img')).toHaveLength(2)
+  })
+
+  it('should wire QuizAudioEngine across lobby, question, pause, timeup, reveal, leaderboard, podium', () => {
+    jest.useFakeTimers()
+    const audioEngine = TestBed.inject(QuizAudioEngine)
+    const joinSpy = jest.spyOn(audioEngine, 'playPlayerJoined').mockImplementation(() => void 0)
+    const startSfxSpy = jest.spyOn(audioEngine, 'playQuestionStart').mockImplementation(() => void 0)
+    const startMusicSpy = jest.spyOn(audioEngine, 'startQuestionMusic').mockImplementation(() => void 0)
+    const stopMusicSpy = jest.spyOn(audioEngine, 'stopQuestionMusic').mockImplementation(() => void 0)
+    const timeUpSpy = jest.spyOn(audioEngine, 'playTimeUp').mockImplementation(() => void 0)
+    const revealSpy = jest.spyOn(audioEngine, 'playReveal').mockImplementation(() => void 0)
+    const leaderboardSpy = jest.spyOn(audioEngine, 'playLeaderboard').mockImplementation(() => void 0)
+    const podiumSpy = jest.spyOn(audioEngine, 'playPodiumFanfare').mockImplementation(() => void 0)
+
+    // 1-click Mute button in top bar
+    const muteBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Couper le son (M)"]',
+    ) as HTMLButtonElement | null
+    expect(muteBtn).toBeTruthy()
+    muteBtn?.click()
+    fixture.detectChanges()
+    expect(audioEngine.muted()).toBe(true)
+    expect(fixture.nativeElement.querySelector('button[aria-label="Réactiver le son (M)"]')).toBeTruthy()
+    audioEngine.setMuted(false)
+
+    // Audio Studio panel embedded in Options popover
+    component['toggleOptionsMenu']()
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('quizz-audio-studio-panel')).toBeTruthy()
+    component['toggleOptionsMenu']()
+
+    // New participant in LOBBY triggers playPlayerJoined once
+    component['handleEvent']({
+      type: 'LOBBY_STATE',
+      payload: { participants: [{ name: 'Alice' }] },
+    })
+    expect(joinSpy).toHaveBeenCalledTimes(1)
+    component['handleEvent']({
+      type: 'LOBBY_STATE',
+      payload: { participants: [{ name: 'Alice' }] },
+    })
+    expect(joinSpy).toHaveBeenCalledTimes(1)
+
+    // QUESTION_START triggers playQuestionStart and startQuestionMusic
+    component['autoReveal'].set(false)
+    component['handleEvent']({
+      type: 'QUESTION_START',
+      payload: {
+        slideIndex: 1,
+        totalSlides: 2,
+        timerSeconds: 5,
+        question: {
+          id: 'q-audio',
+          type: 'QUIZZ',
+          label: 'Question audio',
+          answers: [{ id: '0', label: 'Oui' }, { id: '1', label: 'Non' }],
+        },
+      },
+    })
+    expect(startSfxSpy).toHaveBeenCalledTimes(1)
+    expect(startMusicSpy).toHaveBeenCalledWith(expect.any(Number), 5)
+
+    // Pause stops music, resume restarts music cleanly
+    stopMusicSpy.mockClear()
+    startMusicSpy.mockClear()
+    component['togglePause']()
+    expect(stopMusicSpy).toHaveBeenCalled()
+    jest.advanceTimersByTime(1000)
+    component['togglePause']()
+    expect(startMusicSpy).toHaveBeenCalledWith(expect.any(Number), 5)
+
+    // Countdown hits 0 -> stopQuestionMusic + playTimeUp
+    jest.advanceTimersByTime(6000)
+    expect(timeUpSpy).toHaveBeenCalledTimes(1)
+
+    // Reveal triggers playReveal once (even if SSE QUESTION_REVEAL arrives after optimistic click)
+    component['revealAnswers']()
+    component['handleEvent']({
+      type: 'QUESTION_REVEAL',
+      payload: { slideIndex: 1, correctAnswerIndices: [0] },
+    })
+    expect(revealSpy).toHaveBeenCalledTimes(1)
+
+    // Intermediate leaderboard triggers playLeaderboard
+    component['showIntermediateLeaderboard']()
+    expect(leaderboardSpy).toHaveBeenCalledTimes(1)
+
+    // SESSION_ENDED triggers playPodiumFanfare
+    component['handleEvent']({
+      type: 'SESSION_ENDED',
+      payload: { finalLeaderboard: [{ participantName: 'Alice', score: 1000 }] },
+    })
+    expect(podiumSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should mount LobbyYoutubePlayer only in LOBBY when videoId is set and destroy it on leave', () => {
+    mockSessionService.getSession.mockReturnValueOnce(
+      of({
+        kind: 'success',
+        result: {
+          id: 'test-session-yt',
+          code: '123456',
+          name: 'Session YouTube',
+          status: 'WAITING',
+          audioPreset: 'ARCADE',
+          lobbyYoutubeVideoId: 'dQw4w9WgXcQ',
+        },
+      }),
+    )
+
+    const ytFixture = TestBed.createComponent(SessionPresenter)
+    const ytComponent = ytFixture.componentInstance
+    ytFixture.detectChanges()
+
+    expect(ytComponent['sessionAudioPreset']()).toBe('ARCADE')
+    expect(ytComponent['lobbyYoutubeVideoId']()).toBe('dQw4w9WgXcQ')
+    expect(ytFixture.nativeElement.querySelector('quizz-lobby-youtube-player')).toBeTruthy()
+
+    // Leaving LOBBY destroys LobbyYoutubePlayer immediately
+    ytComponent['startQuiz']()
+    ytFixture.detectChanges()
+    expect(ytComponent['stage']()).toBe('QUESTION')
+    expect(ytFixture.nativeElement.querySelector('quizz-lobby-youtube-player')).toBeNull()
+
+    ytFixture.destroy()
   })
 })

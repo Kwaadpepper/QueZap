@@ -17,5 +17,9 @@ public record SessionReportDto(
     int totalQuestions,
     double averageScore,
     double averageAccuracyRate,
+    double medianAccuracyRate,
+    double minAccuracyRate,
+    double maxAccuracyRate,
+    @Nullable Integer averageResponseTimeMs,
     List<SessionParticipantReportDto> participants,
     List<QuestionReportDto> questions) {}

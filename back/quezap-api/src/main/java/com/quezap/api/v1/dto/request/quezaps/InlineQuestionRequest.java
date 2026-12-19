@@ -12,6 +12,7 @@ public record InlineQuestionRequest(
     @NotBlank(message = "Question label cannot be blank") String label,
     @Nullable String type,
     @Nullable String pictureFilename,
+    @Nullable String secondaryPictureFilename,
     @Nullable String backgroundPictureFilename,
     @Nullable UUID themeId,
     @Nullable String themeName,
@@ -24,6 +25,27 @@ public record InlineQuestionRequest(
       @Nullable UUID themeId,
       @Nullable String themeName,
       @Nullable List<@Valid InlineAnswerRequest> answers) {
-    this(id, label, type, pictureFilename, null, themeId, themeName, answers);
+    this(id, label, type, pictureFilename, null, null, themeId, themeName, answers);
+  }
+
+  public InlineQuestionRequest(
+      @Nullable UUID id,
+      String label,
+      @Nullable String type,
+      @Nullable String pictureFilename,
+      @Nullable String backgroundPictureFilename,
+      @Nullable UUID themeId,
+      @Nullable String themeName,
+      @Nullable List<@Valid InlineAnswerRequest> answers) {
+    this(
+        id,
+        label,
+        type,
+        pictureFilename,
+        null,
+        backgroundPictureFilename,
+        themeId,
+        themeName,
+        answers);
   }
 }

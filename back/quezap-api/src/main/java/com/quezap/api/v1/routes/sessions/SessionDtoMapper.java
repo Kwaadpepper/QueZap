@@ -29,7 +29,10 @@ final class SessionDtoMapper {
         s.isPaused(),
         s.pauseShowJoinCode(),
         s.explanationDurationSeconds(),
-        s.mobileCorrectionEnabled());
+        s.mobileCorrectionEnabled(),
+        s.audioPreset(),
+        s.lobbyYoutubeUrl(),
+        s.lobbyYoutubeVideoId());
   }
 
   static SessionDetailDto toDetailDto(SessionDetailView view) {
@@ -54,7 +57,38 @@ final class SessionDtoMapper {
         view.isPaused(),
         view.pauseShowJoinCode(),
         view.explanationDurationSeconds(),
-        view.mobileCorrectionEnabled());
+        view.mobileCorrectionEnabled(),
+        view.audioPreset(),
+        view.lobbyYoutubeUrl(),
+        view.lobbyYoutubeVideoId());
+  }
+
+  static SessionDetailDto toParticipantDetailDto(SessionDetailView view) {
+    final var participants =
+        view.participants().stream()
+            .map(p -> new ParticipantDto(p.name(), p.joinedAt(), p.avatarId()))
+            .toList();
+    return new SessionDetailDto(
+        view.id(),
+        view.number(),
+        view.code(),
+        view.name(),
+        view.status(),
+        view.currentSlideIndex(),
+        view.totalSlides(),
+        view.participantsCount(),
+        participants,
+        view.authorId(),
+        view.startedAt(),
+        view.endedAt(),
+        view.progressionMode(),
+        view.isPaused(),
+        view.pauseShowJoinCode(),
+        view.explanationDurationSeconds(),
+        view.mobileCorrectionEnabled(),
+        null,
+        null,
+        null);
   }
 
   static SessionDetailDto toPublicDetailDto(SessionDetailView view) {
@@ -75,6 +109,9 @@ final class SessionDtoMapper {
         view.isPaused(),
         view.pauseShowJoinCode(),
         view.explanationDurationSeconds(),
-        view.mobileCorrectionEnabled());
+        view.mobileCorrectionEnabled(),
+        null,
+        null,
+        null);
   }
 }

@@ -42,7 +42,7 @@ class FlywayMigrationTest {
   @Test
   void shouldApplyInitialSchemaAndPassHibernateValidation() {
     final var applied = flyway.info().applied();
-    assertThat(applied).hasSizeGreaterThanOrEqualTo(5);
+    assertThat(applied).hasSizeGreaterThanOrEqualTo(6);
     assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(applied[0].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
@@ -53,6 +53,8 @@ class FlywayMigrationTest {
     assertThat(applied[3].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(applied[4].getVersion().getVersion()).isEqualTo("5");
     assertThat(applied[4].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(applied[5].getVersion().getVersion()).isEqualTo("6");
+    assertThat(applied[5].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
 
     for (final var table : EXPECTED_TABLES) {
@@ -72,6 +74,7 @@ class FlywayMigrationTest {
     final var existingQuezapQuestionDoubleId = UUID.randomUUID();
     final var existingSessionId = UUID.randomUUID();
     final var existingParticipantId = UUID.randomUUID();
+    final var existingAnswerId = UUID.randomUUID();
 
     // Simulate an already-deployed v2.0.0 production database created by Hibernate ddl-auto=update
     // with live data and NO flyway_schema_history table yet.
@@ -176,6 +179,24 @@ class FlywayMigrationTest {
               + "', '"
               + existingSessionId
               + "', 'LegacyStudent', 500, 'ptk_legacy', FALSE, CURRENT_TIMESTAMP)");
+      stmt.execute(
+          "CREATE TABLE session_answers ("
+              + "id UUID NOT NULL PRIMARY KEY, "
+              + "session_id UUID NOT NULL, "
+              + "participant_name VARCHAR(65) NOT NULL, "
+              + "slide_index INTEGER NOT NULL, "
+              + "answer_index INTEGER NOT NULL DEFAULT 0, "
+              + "text_answer VARCHAR(255), "
+              + "points_awarded INTEGER NOT NULL DEFAULT 0, "
+              + "is_correct BOOLEAN NOT NULL DEFAULT FALSE, "
+              + "answered_at TIMESTAMP(6) WITH TIME ZONE NOT NULL)");
+      stmt.execute(
+          "INSERT INTO session_answers (id, session_id, participant_name, slide_index, "
+              + "answer_index, points_awarded, is_correct, answered_at) VALUES ('"
+              + existingAnswerId
+              + "', '"
+              + existingSessionId
+              + "', 'LegacyStudent', 1, 0, 800, TRUE, CURRENT_TIMESTAMP)");
     }
 
     final var prodFlyway =
@@ -189,13 +210,13 @@ class FlywayMigrationTest {
             .load();
 
     // First startup after upgrade: baselines at V1 without re-running V1__init_schema.sql,
-    // then executes V2, V3, V4 and V5 cleanly.
+    // then executes V2, V3, V4, V5 and V6 cleanly.
     final var firstResult = prodFlyway.migrate();
     assertThat(firstResult.success).isTrue();
-    assertThat(firstResult.migrationsExecuted).isEqualTo(4);
+    assertThat(firstResult.migrationsExecuted).isEqualTo(5);
 
     final var appliedAfterBaseline = prodFlyway.info().applied();
-    assertThat(appliedAfterBaseline).hasSize(5);
+    assertThat(appliedAfterBaseline).hasSize(6);
     assertThat(appliedAfterBaseline[0].getVersion().getVersion()).isEqualTo("1");
     assertThat(appliedAfterBaseline[0].getState()).isEqualTo(MigrationState.BASELINE);
     assertThat(appliedAfterBaseline[1].getVersion().getVersion()).isEqualTo("2");
@@ -206,6 +227,8 @@ class FlywayMigrationTest {
     assertThat(appliedAfterBaseline[3].getState()).isEqualTo(MigrationState.SUCCESS);
     assertThat(appliedAfterBaseline[4].getVersion().getVersion()).isEqualTo("5");
     assertThat(appliedAfterBaseline[4].getState()).isEqualTo(MigrationState.SUCCESS);
+    assertThat(appliedAfterBaseline[5].getVersion().getVersion()).isEqualTo("6");
+    assertThat(appliedAfterBaseline[5].getState()).isEqualTo(MigrationState.SUCCESS);
 
     // Existing production data must remain intact, 0-point slides normalized to 1000,
     // and sessions.pause_show_join_code added with default FALSE.
@@ -234,9 +257,14 @@ class FlywayMigrationTest {
       }
       try (var rs =
           stmt.executeQuery(
-              "SELECT pause_show_join_code FROM sessions WHERE id = '" + existingSessionId + "'")) {
+              "SELECT pause_show_join_code, audio_preset, lobby_youtube_url "
+                  + "FROM sessions WHERE id = '"
+                  + existingSessionId
+                  + "'")) {
         assertThat(rs.next()).isTrue();
         assertThat(rs.getBoolean("pause_show_join_code")).isFalse();
+        assertThat(rs.getString("audio_preset")).isEqualTo("TV_QUIZ");
+        assertThat(rs.getString("lobby_youtube_url")).isNull();
       }
       try (var rs =
           stmt.executeQuery(
@@ -258,12 +286,23 @@ class FlywayMigrationTest {
       }
       try (var rs =
           stmt.executeQuery(
-              "SELECT label, background_picture_filename FROM questions WHERE id = '"
+              "SELECT label, secondary_picture_filename, background_picture_filename "
+                  + "FROM questions WHERE id = '"
                   + existingQuestionId
                   + "'")) {
         assertThat(rs.next()).isTrue();
         assertThat(rs.getString("label")).isEqualTo("Existing Prod Question");
+        assertThat(rs.getString("secondary_picture_filename")).isNull();
         assertThat(rs.getString("background_picture_filename")).isNull();
+      }
+      try (var rs =
+          stmt.executeQuery(
+              "SELECT participant_name, response_time_ms FROM session_answers WHERE id = '"
+                  + existingAnswerId
+                  + "'")) {
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getString("participant_name")).isEqualTo("LegacyStudent");
+        assertThat(rs.getObject("response_time_ms")).isNull();
       }
     }
 

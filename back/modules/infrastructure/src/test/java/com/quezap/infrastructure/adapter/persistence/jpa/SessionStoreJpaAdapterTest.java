@@ -51,6 +51,9 @@ class SessionStoreJpaAdapterTest {
     final var q2 =
         new QuestionJpaEntity(
             UuidV7.randomUuid(), "QUIZZ", "Q2 (overrides)", null, theme, now, now);
+    final var secondaryPic =
+        "/quezap-public-images/pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    q2.setSecondaryPictureFilename(secondaryPic);
     q2.setBackgroundPictureFilename(questionBg);
     q2.addAnswer(new AnswerJpaEntity(UuidV7.randomUuid(), q2, "A2", null, true, 1));
 
@@ -65,6 +68,8 @@ class SessionStoreJpaAdapterTest {
     final var snapshot = adapter.findQuezapById(quezapId).orElseThrow();
     assertThat(snapshot.slides()).hasSize(2);
     assertThat(snapshot.slides().get(0).backgroundPictureFilename()).isEqualTo(quezapBg);
+    assertThat(snapshot.slides().get(0).secondaryPictureFilename()).isNull();
     assertThat(snapshot.slides().get(1).backgroundPictureFilename()).isEqualTo(questionBg);
+    assertThat(snapshot.slides().get(1).secondaryPictureFilename()).isEqualTo(secondaryPic);
   }
 }

@@ -21,7 +21,7 @@ import { SessionMocks } from '../session.mock'
 import {
   CurrentQuestion, IntermediateLeaderboardData, isMixedQuestion,
   NoMoreQuestions, QuestionRevealData,
-  SessionEvent, SessionObserverService, WaitingQuestion,
+  SessionEvent, SessionObserverService, SlideProgress, WaitingQuestion,
 } from './session-observer'
 
 interface SessionRunState {
@@ -52,6 +52,7 @@ export class SessionObserverMockService implements SessionObserverService {
   private readonly mockParticipantsState = signal<Participant[]>([])
   private readonly mockRevealState = signal<QuestionRevealData | undefined>(undefined)
   private readonly mockLeaderboardState = signal<IntermediateLeaderboardData | undefined>(undefined)
+  private readonly mockSlideProgressState = signal<SlideProgress | undefined>(undefined)
 
   private readonly sessionSubject = new BehaviorSubject<SessionEvent>({ type: 'SessionWaitingStart' })
 
@@ -59,6 +60,7 @@ export class SessionObserverMockService implements SessionObserverService {
   public question: ServiceState<CurrentQuestion> = this.mockQuestion.asReadonly()
   public reveal: ServiceState<QuestionRevealData | undefined> = this.mockRevealState.asReadonly()
   public leaderboard: ServiceState<IntermediateLeaderboardData | undefined> = this.mockLeaderboardState.asReadonly()
+  public slideProgress: ServiceState<SlideProgress | undefined> = this.mockSlideProgressState.asReadonly()
 
   public sessionEvents(): ServiceObservable<SessionEvent> {
     const previousState = this.getSessionRunState()

@@ -1,4 +1,4 @@
-<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+<div class="w-full min-w-0 space-y-6 sm:space-y-8">
   <!-- Top Navigation & Actions -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
     <a
@@ -11,6 +11,33 @@
 
     @if (report() !== null) {
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Segmented Grade Scale Selector -->
+        <div
+          class="inline-flex items-center rounded-xl border border-surface-300 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 p-0.5"
+          role="group"
+          aria-label="Barème de notation"
+          data-testid="grade-scale-selector"
+        >
+          @for (scale of gradeScales; track scale) {
+            <button
+              type="button"
+              class="px-3 py-1.5 min-h-9 rounded-lg text-xs font-bold transition cursor-pointer"
+              [class.bg-indigo-600]="selectedScale() === scale"
+              [class.text-white]="selectedScale() === scale"
+              [class.shadow-xs]="selectedScale() === scale"
+              [class.text-slate-700]="selectedScale() !== scale"
+              [class.dark:text-slate-300]="selectedScale() !== scale"
+              [class.hover:bg-surface-100]="selectedScale() !== scale"
+              [class.dark:hover:bg-surface-800]="selectedScale() !== scale"
+              [attr.aria-pressed]="selectedScale() === scale"
+              [attr.data-testid]="'scale-btn-' + scale"
+              (click)="setScale(scale)"
+            >
+              /{{ scale }}
+            </button>
+          }
+        </div>
+
         <p-button
           label="Imprimer"
           icon="pi pi-print"
@@ -29,7 +56,7 @@
   </div>
 
   @if (loading()) {
-    <div class="flex flex-col items-center justify-center p-16">
+    <div class="flex flex-col items-center justify-center py-12 px-4">
       <quizz-spinner />
       <span class="mt-4 text-slate-500 dark:text-slate-400 font-medium">Chargement du rapport de session...</span>
     </div>
@@ -39,9 +66,9 @@
     </p-message>
   } @else if (report(); as rep) {
     <!-- Session Header -->
-    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+        <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-3">
             <span class="font-mono text-xs font-bold tracking-widest px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
               {{ formattedSessionCode() }}
@@ -50,12 +77,12 @@
               Session terminée
             </span>
           </div>
-          <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
+          <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3 break-words">
             {{ rep.sessionName }}
           </h1>
         </div>
 
-        <div class="text-left md:text-right text-xs text-slate-500 dark:text-slate-400 space-y-1">
+        <div class="text-left md:text-right text-xs text-slate-500 dark:text-slate-400 space-y-1 shrink-0">
           @if (rep.startedAt) {
             <div>Lancée le : {{ rep.startedAt | date:'dd/MM/yyyy HH:mm' }}</div>
           }
@@ -66,7 +93,12 @@
       </div>
 
       <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      <div
+        class="grid grid-cols-2 gap-3 sm:gap-4 mt-6"
+        [class.md:grid-cols-4]="!hasSessionResponseTime()"
+        [class.md:grid-cols-3]="hasSessionResponseTime()"
+        [class.lg:grid-cols-5]="hasSessionResponseTime()"
+      >
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
           <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Participants</span>
           <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">{{ rep.totalParticipants ?? 0 }}</div>
@@ -77,21 +109,96 @@
           <div class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{{ rep.totalQuestions ?? 0 }}</div>
         </div>
 
-        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
-          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Score moyen</span>
-          <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">{{ roundedAverageScore() }} <span class="text-base font-bold">pts</span></div>
+        <div
+          class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60"
+          data-testid="kpi-mean-grade"
+          [class.max-md:col-span-2]="hasSessionResponseTime()"
+        >
+          <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Note moyenne</span>
+          <div class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1 font-mono">
+            {{ formatDecimal(meanGrade()) }}<span class="text-base font-bold text-slate-500 dark:text-slate-400"> / {{ selectedScale() }}</span>
+          </div>
+          @if ((rep.participants?.length ?? 0) > 0) {
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-testid="kpi-grade-stats-subtitle">
+              Médiane : {{ formatDecimal(medianGrade()) }} · Min {{ formatDecimal(minGrade()) }} – Max {{ formatDecimal(maxGrade()) }}
+            </p>
+          }
         </div>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60">
           <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Réussite</span>
-          <div class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1">{{ rep.averageAccuracyRate ?? 0 }}%</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1">{{ rep.averageAccuracyRate ?? 0 }}%</div>
+          <p class="mt-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+            Score moy. : {{ roundedAverageScore() }} pts
+          </p>
         </div>
+
+        @if (hasSessionResponseTime()) {
+          <div
+            class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700/60"
+            data-testid="kpi-avg-response-time"
+          >
+            <span class="text-xs uppercase font-bold text-slate-500 dark:text-slate-400">Temps moy.</span>
+            <div class="text-2xl sm:text-3xl font-black text-sky-700 dark:text-sky-400 mt-1 font-mono">
+              {{ formatResponseTime(rep.averageResponseTimeMs) }}
+            </div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Par réponse</p>
+          </div>
+        }
       </div>
     </div>
 
+    <!-- 4-Bracket Grade Distribution Bar Chart -->
+    @if ((rep.participants?.length ?? 0) > 0) {
+      <div
+        class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm"
+        data-testid="grade-distribution-chart"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+            <quizz-ui-icon name="bar-chart" size="md" class="text-indigo-600 dark:text-indigo-400" />
+            <span>Répartition des notes (/{{ selectedScale() }})</span>
+          </h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            Basée uniquement sur le taux de bonnes réponses
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          @for (bracket of gradeDistribution(); track bracket.id) {
+            <div
+              class="grid grid-cols-1 sm:grid-cols-[10rem_1fr_5.5rem] items-center gap-2 sm:gap-4"
+              [attr.data-testid]="'grade-bracket-' + bracket.id"
+            >
+              <div class="flex items-center justify-between sm:flex-col sm:items-start gap-0.5">
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ bracket.label }}</span>
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">{{ bracket.rangeHint }}</span>
+              </div>
+
+              <div class="h-4 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-surface-800">
+                <div
+                  class="h-full rounded-full transition-all duration-500"
+                  [class.bg-rose-500]="bracket.id === 'low'"
+                  [class.bg-amber-500]="bracket.id === 'mid'"
+                  [class.bg-indigo-500]="bracket.id === 'good'"
+                  [class.bg-emerald-500]="bracket.id === 'excellent'"
+                  [style.width.%]="bracket.percentage"
+                ></div>
+              </div>
+
+              <div class="flex items-center justify-end gap-1.5 font-mono text-xs font-bold">
+                <span class="text-slate-900 dark:text-white">{{ bracket.count }}</span>
+                <span class="text-slate-500 dark:text-slate-400">({{ bracket.percentage }}%)</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
     <!-- Leaderboard Table Section -->
-    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-      <h2 id="leaderboard-heading" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-6 flex flex-wrap items-center gap-2.5">
+    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm">
+      <h2 id="leaderboard-heading" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-5 sm:mb-6 flex flex-wrap items-center gap-2.5">
         <quizz-ui-icon name="trophy" size="md" class="text-amber-500" />
         <span>Classement des élèves</span>
       </h2>
@@ -108,17 +215,22 @@
             <caption class="sr-only">Classement des élèves</caption>
             <thead>
               <tr class="border-b border-surface-200 dark:border-surface-700 text-slate-500 dark:text-slate-400 font-bold">
-                <th scope="col" class="py-3 px-4">Rang</th>
-                <th scope="col" class="py-3 px-4">Élève</th>
-                <th scope="col" class="py-3 px-4">Score</th>
-                <th scope="col" class="py-3 px-4">Bonnes réponses</th>
-                <th scope="col" class="py-3 px-4 text-right">Taux de réussite</th>
+                <th scope="col" class="py-3 px-3 sm:px-4">Rang</th>
+                <th scope="col" class="py-3 px-3 sm:px-4">Élève</th>
+                <th scope="col" class="py-3 px-3 sm:px-4">Score</th>
+                <th scope="col" class="py-3 px-3 sm:px-4">Bonnes réponses</th>
+                <th scope="col" class="py-3 px-3 sm:px-4">Note (/{{ selectedScale() }})</th>
+                <th scope="col" class="py-3 px-3 sm:px-4 text-right">Taux de réussite</th>
+                @if (hasParticipantResponseTime()) {
+                  <th scope="col" class="py-3 px-3 sm:px-4 text-right">Temps moy.</th>
+                }
               </tr>
             </thead>
             <tbody class="divide-y divide-surface-100 dark:divide-surface-800">
               @for (p of rep.participants ?? []; track p.participantName) {
+                @let accuracyPct = computeParticipantAccuracyPercent(p);
                 <tr class="hover:bg-slate-50 dark:hover:bg-surface-800/50 transition">
-                  <td class="py-3.5 px-4">
+                  <td class="py-3.5 px-3 sm:px-4">
                     @if (p.rank === 1) {
                       <span class="inline-flex items-center">
                         <quizz-podium-badge variant="gold" size="sm" />
@@ -140,7 +252,7 @@
                       </span>
                     }
                   </td>
-                  <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white text-base">
+                  <td class="py-3.5 px-3 sm:px-4 font-bold text-slate-900 dark:text-white text-base">
                     <div class="flex items-center gap-3">
                       <quizz-participant-icon
                         class="h-8 w-8 shrink-0"
@@ -150,14 +262,33 @@
                       <span>{{ p.participantName }}</span>
                     </div>
                   </td>
-                  <td class="py-3.5 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 text-base">
+                  <td class="py-3.5 px-3 sm:px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 text-base whitespace-nowrap">
                     {{ p.totalScore ?? 0 }} pts
                   </td>
-                  <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">
+                  <td class="py-3.5 px-3 sm:px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                     {{ p.correctCount ?? 0 }} / {{ p.totalQuestions ?? 0 }}
                   </td>
+                  <td class="py-3.5 px-3 sm:px-4 whitespace-nowrap" data-testid="participant-grade-cell">
+                    <span
+                      class="inline-flex items-center rounded-lg px-2.5 py-0.5 font-mono text-xs font-black"
+                      [class.bg-emerald-100]="accuracyPct >= 70"
+                      [class.text-emerald-800]="accuracyPct >= 70"
+                      [class.dark:bg-emerald-950/80]="accuracyPct >= 70"
+                      [class.dark:text-emerald-300]="accuracyPct >= 70"
+                      [class.bg-amber-100]="accuracyPct >= 50 && accuracyPct < 70"
+                      [class.text-amber-800]="accuracyPct >= 50 && accuracyPct < 70"
+                      [class.dark:bg-amber-950/80]="accuracyPct >= 50 && accuracyPct < 70"
+                      [class.dark:text-amber-300]="accuracyPct >= 50 && accuracyPct < 70"
+                      [class.bg-rose-100]="accuracyPct < 50"
+                      [class.text-rose-800]="accuracyPct < 50"
+                      [class.dark:bg-rose-950/80]="accuracyPct < 50"
+                      [class.dark:text-rose-300]="accuracyPct < 50"
+                    >
+                      {{ formatDecimal(computeParticipantGrade(p)) }} / {{ selectedScale() }}
+                    </span>
+                  </td>
                   <td
-                    class="py-3.5 px-4 text-right font-bold"
+                    class="py-3.5 px-3 sm:px-4 text-right font-bold whitespace-nowrap"
                     [class.text-emerald-700]="(p.accuracyRate ?? 0) >= 70"
                     [class.dark:text-emerald-400]="(p.accuracyRate ?? 0) >= 70"
                     [class.text-amber-700]="(p.accuracyRate ?? 0) >= 40 && (p.accuracyRate ?? 0) < 70"
@@ -167,6 +298,11 @@
                   >
                     {{ p.accuracyRate ?? 0 }}%
                   </td>
+                  @if (hasParticipantResponseTime()) {
+                    <td class="py-3.5 px-3 sm:px-4 text-right font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap" data-testid="participant-response-time-cell">
+                      {{ formatResponseTime(p.averageResponseTimeMs) }}
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -176,8 +312,8 @@
     </div>
 
     <!-- Questions Performance Breakdown -->
-    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div class="bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 sm:mb-6">
         <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
           <quizz-ui-icon name="bar-chart" size="md" class="text-indigo-600 dark:text-indigo-400" />
           <span>Analyse question par question</span>
@@ -221,15 +357,15 @@
         </div>
       </div>
 
-      <div class="space-y-6">
+      <div class="space-y-5 sm:space-y-6">
         @for (q of filteredQuestions(); track q.questionOrder) {
-          <div class="border border-surface-200 dark:border-surface-800 rounded-2xl p-5 bg-slate-50/50 dark:bg-surface-800/40">
+          <div class="border border-surface-200 dark:border-surface-800 rounded-2xl p-4 sm:p-5 bg-slate-50/50 dark:bg-surface-800/40">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-sm shrink-0">
                   Q{{ q.questionOrder ?? 0 }}
                 </span>
-                <span class="font-extrabold text-slate-900 dark:text-white text-lg">
+                <span class="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg">
                   {{ q.questionLabel }}
                 </span>
                 <span class="text-xs px-2.5 py-0.5 rounded-lg bg-surface-200 dark:bg-surface-700 text-slate-700 dark:text-slate-200 font-semibold">
@@ -237,7 +373,16 @@
                 </span>
               </div>
 
-              <div class="flex items-center gap-3 shrink-0">
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @if (q.averageResponseTimeMs !== null && q.averageResponseTimeMs !== undefined) {
+                  <span
+                    class="inline-flex items-center gap-1 rounded-xl bg-sky-50 dark:bg-sky-950/70 px-2.5 py-1 font-mono text-xs font-bold text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800"
+                    data-testid="question-avg-response-time"
+                  >
+                    <i class="pi pi-clock text-[11px]" aria-hidden="true"></i>
+                    <span>{{ formatResponseTime(q.averageResponseTimeMs) }}</span>
+                  </span>
+                }
                 <span class="text-xs text-slate-500 dark:text-slate-400">
                   {{ q.correctAnswers ?? 0 }} / {{ q.totalAnswers ?? 0 }}
                 </span>
@@ -262,14 +407,27 @@
               </div>
             </div>
 
-            @if (q.pictureUrl) {
-              <div class="mb-4 flex justify-center">
-                <p-image
-                  imageClass="max-h-48 sm:max-h-56 object-contain rounded-xl border border-surface-200 dark:border-surface-700"
-                  [src]="q.pictureUrl"
-                  [alt]="q.questionLabel ?? 'Illustration de la question'"
-                  [preview]="true"
-                />
+            @if (q.pictureUrl || q.secondaryPictureUrl) {
+              <div
+                class="mb-4 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3"
+                data-testid="question-report-images"
+              >
+                @if (q.pictureUrl) {
+                  <p-image
+                    imageClass="max-h-48 sm:max-h-56 object-contain rounded-xl border border-surface-200 dark:border-surface-700"
+                    [src]="q.pictureUrl"
+                    [alt]="q.questionLabel ?? 'Illustration de la question'"
+                    [preview]="true"
+                  />
+                }
+                @if (q.secondaryPictureUrl) {
+                  <p-image
+                    imageClass="max-h-48 sm:max-h-56 object-contain rounded-xl border border-surface-200 dark:border-surface-700"
+                    [src]="q.secondaryPictureUrl"
+                    [alt]="(q.questionLabel ?? 'Illustration de la question') + ' (image 2)'"
+                    [preview]="true"
+                  />
+                }
               </div>
             }
 

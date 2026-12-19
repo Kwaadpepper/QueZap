@@ -20,6 +20,7 @@ import {
   QuestionRevealData,
   SessionEvent,
   SessionObserverService,
+  SlideProgress,
 } from './session-observer'
 
 interface SsePayloadParticipant {
@@ -45,6 +46,9 @@ interface SsePayloadQuestion {
   picture?: string
   pictureUrl?: string
   pictureFilename?: string
+  secondaryPicture?: string
+  secondaryPictureUrl?: string
+  secondaryPictureFilename?: string
   backgroundPictureUrl?: string
   timerSeconds?: number
   answers?: SsePayloadAnswer[]
@@ -70,6 +74,9 @@ interface SsePayload {
   picture?: string
   pictureUrl?: string
   pictureFilename?: string
+  secondaryPicture?: string
+  secondaryPictureUrl?: string
+  secondaryPictureFilename?: string
   backgroundPictureUrl?: string
   question?: SsePayloadQuestion
   theme?: {
@@ -105,11 +112,13 @@ export class SessionObserverSseService implements SessionObserverService {
   private readonly _question: WritableSignal<CurrentQuestion> = signal({ type: 'WaitingQuestion' })
   private readonly _reveal: WritableSignal<QuestionRevealData | undefined> = signal(undefined)
   private readonly _leaderboard: WritableSignal<IntermediateLeaderboardData | undefined> = signal(undefined)
+  private readonly _slideProgress: WritableSignal<SlideProgress | undefined> = signal(undefined)
 
   public readonly participants: ServiceState<Participant[]> = this._participants.asReadonly()
   public readonly question: ServiceState<CurrentQuestion> = this._question.asReadonly()
   public readonly reveal: ServiceState<QuestionRevealData | undefined> = this._reveal.asReadonly()
   public readonly leaderboard: ServiceState<IntermediateLeaderboardData | undefined> = this._leaderboard.asReadonly()
+  public readonly slideProgress: ServiceState<SlideProgress | undefined> = this._slideProgress.asReadonly()
 
   private currentConnectedSessionId: string | null = null
   private connectingSessionId: string | null = null
@@ -416,6 +425,13 @@ export class SessionObserverSseService implements SessionObserverService {
             || q.picture
             || payload.pictureUrl
             || payload.picture) as PictureUrl | undefined,
+          secondaryPicture: (q.secondaryPictureUrl
+            || q.secondaryPictureFilename
+            || q.secondaryPicture
+            || payload.secondaryPictureUrl
+            || payload.secondaryPictureFilename
+            || payload.secondaryPicture
+            || undefined) as PictureUrl | undefined,
           backgroundPicture: (q.backgroundPictureUrl
             || payload.backgroundPictureUrl
             || undefined) as PictureUrl | undefined,
@@ -426,6 +442,12 @@ export class SessionObserverSseService implements SessionObserverService {
             value: a.label || a.value || '',
             picture: (a.pictureUrl || a.pictureFilename || a.picture) as PictureUrl | undefined,
           })),
+        }
+        if (payload.slideIndex !== undefined && payload.totalSlides !== undefined && payload.totalSlides > 0) {
+          this._slideProgress.set({
+            current: payload.slideIndex,
+            total: payload.totalSlides,
+          })
         }
         this._reveal.set(undefined)
         this._question.set(questionObj)
@@ -476,6 +498,7 @@ export class SessionObserverSseService implements SessionObserverService {
             delta?: number
             previousScore?: number
             rankDelta?: number
+            streak?: number
           }[]
         }
         const lbData: IntermediateLeaderboardData = {
@@ -488,6 +511,7 @@ export class SessionObserverSseService implements SessionObserverService {
             delta: l.delta ?? (l.previousScore !== undefined ? Math.max(0, l.score - l.previousScore) : 0),
             previousScore: l.previousScore !== undefined ? l.previousScore : (l.score - (l.delta ?? 0)),
             rankDelta: l.rankDelta ?? 0,
+            streak: l.streak ?? 0,
           })),
         }
         this._leaderboard.set(lbData)
@@ -616,5 +640,6 @@ export class SessionObserverSseService implements SessionObserverService {
     this._question.set({ type: 'WaitingQuestion' })
     this._reveal.set(undefined)
     this._leaderboard.set(undefined)
+    this._slideProgress.set(undefined)
   }
 }

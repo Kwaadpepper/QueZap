@@ -83,6 +83,7 @@ describe('SessionCreate', () => {
     expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance 1', {
       progressionMode: 'MANUAL',
       explanationDurationSeconds: 15,
+      audioPreset: 'TV_QUIZ',
     })
     expect(navigateSpy).toHaveBeenCalledWith(['/admin/sessions', 'sess-42', 'present'])
   })
@@ -126,6 +127,7 @@ describe('SessionCreate', () => {
     expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance Auto', {
       progressionMode: 'AUTOMATIC',
       explanationDurationSeconds: 20,
+      audioPreset: 'TV_QUIZ',
     })
   })
 
@@ -147,5 +149,51 @@ describe('SessionCreate', () => {
     component.quezapsLoaded.set(true)
     fixture.detectChanges()
     expect(fixture.nativeElement.querySelector('a[href="/admin/quezaps/create"]')).toBeTruthy()
+  })
+
+  it('should embed AudioStudioPanel, validate YouTube lobby URL with badge, and forward audio options', async () => {
+    const el = fixture.nativeElement as HTMLElement
+    expect(el.querySelector('quizz-audio-studio-panel')).toBeTruthy()
+    expect(el.textContent).toContain('Ambiance & Studio Audio')
+
+    component.updateAudioPreset('TENSION')
+    component.updateLobbyYoutubeUrl('https://youtu.be/dQw4w9WgXcQ')
+    fixture.detectChanges()
+
+    const badge = el.querySelector('[data-testid="lobby-youtube-valid-badge"]')
+    expect(badge?.textContent).toContain('dQw4w9WgXcQ')
+    expect(el.querySelector('[data-testid="lobby-youtube-error"]')).toBeNull()
+
+    mockSessionService.createSession.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: { id: 'sess-yt', code: 'QZ7777' } }),
+    )
+    jest.spyOn(router, 'navigate').mockResolvedValue(true)
+
+    component.model.set({ name: 'Séance Audio', quezapId: 'quiz-1' })
+    fixture.detectChanges()
+
+    await component.onSave(false)
+
+    expect(mockSessionService.createSession).toHaveBeenCalledWith('quiz-1', 'Séance Audio', {
+      progressionMode: 'MANUAL',
+      explanationDurationSeconds: 15,
+      audioPreset: 'TENSION',
+      lobbyYoutubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
+    })
+  })
+
+  it('should reject invalid YouTube lobby URL and block submission', async () => {
+    const el = fixture.nativeElement as HTMLElement
+    component.model.set({ name: 'Séance Invalide', quezapId: 'quiz-1' })
+    component.updateLobbyYoutubeUrl('https://evil.example.com/watch?v=dQw4w9WgXcQ')
+    fixture.detectChanges()
+
+    expect(component.isLobbyYoutubeUrlInvalid()).toBe(true)
+    expect(el.querySelector('[data-testid="lobby-youtube-error"]')).toBeTruthy()
+    expect(el.querySelector('[data-testid="lobby-youtube-valid-badge"]')).toBeNull()
+
+    const saved = await component.onSave(false)
+    expect(saved).toBe(false)
+    expect(mockSessionService.createSession).not.toHaveBeenCalled()
   })
 })

@@ -12,18 +12,20 @@ describe('BrandLogo', () => {
     fixture = TestBed.createComponent(BrandLogo)
   })
 
-  it('should render horizontal lockup with wordmark by default', async () => {
+  it('should render horizontal lockup with botanical mark and QUEZAP wordmark by default', async () => {
     await fixture.whenStable()
 
-    expect(fixture.nativeElement.querySelector('svg')).not.toBeNull()
-    expect(fixture.nativeElement.textContent?.trim()).toBe('QueZap')
+    const svgs = fixture.nativeElement.querySelectorAll('svg')
+    expect(svgs.length).toBe(2)
+    expect(fixture.nativeElement.textContent?.trim()).toBe('QUEZAP')
   })
 
   it('should hide wordmark when variant is "mark"', async () => {
     fixture.componentRef.setInput('variant', 'mark')
     await fixture.whenStable()
 
-    expect(fixture.nativeElement.querySelector('svg')).not.toBeNull()
+    const svgs = fixture.nativeElement.querySelectorAll('svg')
+    expect(svgs.length).toBe(1)
     expect(fixture.nativeElement.textContent?.trim()).toBe('')
   })
 
@@ -33,16 +35,17 @@ describe('BrandLogo', () => {
 
     const wrapper: HTMLSpanElement | null = fixture.nativeElement.querySelector('span')
     expect(wrapper?.className).toContain('flex-col')
-    expect(fixture.nativeElement.textContent?.trim()).toBe('QueZap')
+    expect(fixture.nativeElement.querySelectorAll('svg').length).toBe(2)
+    expect(fixture.nativeElement.textContent?.trim()).toBe('QUEZAP')
   })
 
-  it('should apply inverted colors for dark projector headers', async () => {
+  it('should brighten golden-amber wordmark gradient when inverted for dark projector headers', async () => {
     fixture.componentRef.setInput('inverted', true)
     await fixture.whenStable()
 
     const html: string = fixture.nativeElement.innerHTML
-    expect(html).toContain('text-white')
-    expect(html).toContain('text-indigo-300')
+    expect(html).toContain('#FDE68A')
+    expect(html).toContain('drop-shadow-sm')
   })
 
   it('should generate unique gradient IDs across instances', async () => {

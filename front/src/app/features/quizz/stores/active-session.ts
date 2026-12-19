@@ -31,10 +31,27 @@ import {
   SESSION_OBSERVER_SERVICE, sessionEnded, sessionKicked, sessionPauseStatus, sessionStarted,
   sessionSwitchedQuestion,
   sessionWaitingStart,
+  SlideProgress,
   WaitingQuestion,
 } from '../services'
 
 import { ActiveSessionPersistence } from './../services/active-session-persistence/active-session-persistence'
+
+export interface PlayerAheadInfo {
+  readonly name: string
+  readonly rank: number
+  readonly pointsGap: number
+}
+
+export interface PlayerProgressStats {
+  readonly rank: number
+  readonly totalPlayers: number
+  readonly score: number
+  readonly delta: number
+  readonly previousScore: number
+  readonly streak: number
+  readonly playerAhead: PlayerAheadInfo | null
+}
 
 interface ActiveSessionState {
   _session: Session | undefined
@@ -49,6 +66,7 @@ interface ActiveSessionState {
   _participants: Participant[]
   lastReveal: QuestionRevealData | undefined
   lastLeaderboard: IntermediateLeaderboardData | undefined
+  slideProgress: SlideProgress | undefined
   isSessionPaused: boolean
   pauseShowJoinCode: boolean
   mySubmittedChoice: { answerIndex: number, label: string, questionId?: string } | undefined
@@ -64,6 +82,7 @@ const initialState: ActiveSessionState = {
   _participants: [],
   lastReveal: undefined,
   lastLeaderboard: undefined,
+  slideProgress: undefined,
   isSessionPaused: false,
   pauseShowJoinCode: false,
   mySubmittedChoice: undefined,
@@ -83,12 +102,54 @@ export const ActiveSessionStore = signalStore(
         || (q !== undefined && q.type !== 'WaitingQuestion' && q.type !== 'NoMoreQuestions')
     }),
     myRanking: computed(() => {
-      const myName = sessionPersistence.getParticipantName()
+      const myName = store._nickname?.()?.value()?.trim() || sessionPersistence.getParticipantName()?.trim()
       const lb = store.lastLeaderboard()
       if (!myName || !lb) return undefined
       return lb.leaderboard.find(
-        e => e.participantName.trim().toLowerCase() === myName.trim().toLowerCase(),
+        e => e.participantName.trim().toLowerCase() === myName.toLowerCase(),
       )
+    }),
+    myProgressStats: computed<PlayerProgressStats | undefined>(() => {
+      const myName = store._nickname?.()?.value()?.trim() || sessionPersistence.getParticipantName()?.trim()
+      const lb = store.lastLeaderboard()
+      if (!myName || !lb || lb.leaderboard.length === 0) {
+        return undefined
+      }
+
+      const normalizedName = myName.toLowerCase()
+      const sorted = [...lb.leaderboard].sort((a, b) => a.rank - b.rank)
+      const myIndex = sorted.findIndex(
+        entry => entry.participantName.trim().toLowerCase() === normalizedName,
+      )
+      if (myIndex === -1) {
+        return undefined
+      }
+
+      const me = sorted[myIndex]
+      const score = me.score ?? 0
+      const delta = me.delta ?? Math.max(0, score - (me.previousScore ?? score))
+      const previousScore = me.previousScore ?? Math.max(0, score - delta)
+      const streak = me.streak ?? 0
+
+      let playerAhead: PlayerAheadInfo | null = null
+      if (me.rank > 1 && myIndex > 0) {
+        const ahead = sorted[myIndex - 1]
+        playerAhead = {
+          name: ahead.participantName,
+          rank: ahead.rank,
+          pointsGap: Math.max(0, (ahead.score ?? 0) - score),
+        }
+      }
+
+      return {
+        rank: me.rank,
+        totalPlayers: sorted.length,
+        score,
+        delta,
+        previousScore,
+        streak,
+        playerAhead,
+      }
     }),
     currentBackgroundPicture: computed(() => {
       const q = store.question()
@@ -180,6 +241,7 @@ export const ActiveSessionStore = signalStore(
                   question: undefined,
                   lastReveal: undefined,
                   lastLeaderboard: undefined,
+                  slideProgress: undefined,
                   mySubmittedChoice: undefined,
                   isSessionPaused: false,
                   pauseShowJoinCode: false,
@@ -435,6 +497,12 @@ export const ActiveSessionStore = signalStore(
         effect(() => {
           const lastLeaderboard = sessionObserver.leaderboard()
           patchState(store, { lastLeaderboard })
+        })
+
+        // * React to slide progress updates
+        effect(() => {
+          const slideProgress = sessionObserver.slideProgress()
+          patchState(store, { slideProgress })
         })
 
         // * Listen to session status updates

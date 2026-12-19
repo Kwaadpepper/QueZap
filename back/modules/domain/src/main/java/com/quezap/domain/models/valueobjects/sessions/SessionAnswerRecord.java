@@ -13,4 +13,27 @@ public record SessionAnswerRecord(
     @Nullable String textAnswer,
     int pointsAwarded,
     boolean isCorrect,
-    Instant answeredAt) {}
+    Instant answeredAt,
+    @Nullable Integer responseTimeMs) {
+
+  public SessionAnswerRecord(
+      UUID id,
+      String participantName,
+      int slideIndex,
+      int answerIndex,
+      @Nullable String textAnswer,
+      int pointsAwarded,
+      boolean isCorrect,
+      Instant answeredAt) {
+    this(
+        id,
+        participantName,
+        slideIndex,
+        answerIndex,
+        textAnswer,
+        pointsAwarded,
+        isCorrect,
+        answeredAt,
+        null);
+  }
+}

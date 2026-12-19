@@ -313,6 +313,9 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
       if (q.getPictureFilename() != null && !q.getPictureFilename().isBlank()) {
         urls.add(q.getPictureFilename().trim());
       }
+      if (q.getSecondaryPictureFilename() != null && !q.getSecondaryPictureFilename().isBlank()) {
+        urls.add(q.getSecondaryPictureFilename().trim());
+      }
       if (q.getBackgroundPictureFilename() != null && !q.getBackgroundPictureFilename().isBlank()) {
         urls.add(q.getBackgroundPictureFilename().trim());
       }
@@ -360,6 +363,7 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
       return false;
     }
     return questionJpaRepository.existsByPictureFilenameIn(pictureCandidates)
+        || questionJpaRepository.existsBySecondaryPictureFilenameIn(pictureCandidates)
         || questionJpaRepository.existsByBackgroundPictureFilenameIn(pictureCandidates)
         || questionJpaRepository.existsAnswerByPictureFilenameIn(pictureCandidates)
         || quezapJpaRepository.existsByBackgroundPictureFilenameIn(pictureCandidates);
@@ -425,6 +429,7 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
               authorId,
               now,
               now);
+      newQuestion.setSecondaryPictureFilename(inlineQuestion.secondaryPictureFilename());
       newQuestion.setBackgroundPictureFilename(inlineQuestion.backgroundPictureFilename());
 
       var ansOrder = 1;
@@ -473,6 +478,7 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
       existing.setType(inlineQuestion.type());
     }
     existing.setPictureFilename(inlineQuestion.pictureFilename());
+    existing.setSecondaryPictureFilename(inlineQuestion.secondaryPictureFilename());
     existing.setBackgroundPictureFilename(inlineQuestion.backgroundPictureFilename());
     if (inlineQuestion.themeId() != null || inlineQuestion.themeName() != null) {
       existing.setTheme(
@@ -532,6 +538,7 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
             authorId,
             now,
             now);
+    clonedQuestion.setSecondaryPictureFilename(source.getSecondaryPictureFilename());
     clonedQuestion.setBackgroundPictureFilename(source.getBackgroundPictureFilename());
     final var sortedAnswers =
         source.getAnswers().stream()
@@ -592,6 +599,9 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
       if (q.getPictureFilename() != null && !q.getPictureFilename().isBlank()) {
         urls.add(q.getPictureFilename().trim());
       }
+      if (q.getSecondaryPictureFilename() != null && !q.getSecondaryPictureFilename().isBlank()) {
+        urls.add(q.getSecondaryPictureFilename().trim());
+      }
       if (q.getBackgroundPictureFilename() != null && !q.getBackgroundPictureFilename().isBlank()) {
         urls.add(q.getBackgroundPictureFilename().trim());
       }
@@ -633,6 +643,7 @@ public class QuezapDataJpaAdapter implements QuezapDataPort {
               q.getType(),
               q.getLabel(),
               q.getPictureFilename(),
+              q.getSecondaryPictureFilename(),
               q.getBackgroundPictureFilename(),
               theme,
               answers);

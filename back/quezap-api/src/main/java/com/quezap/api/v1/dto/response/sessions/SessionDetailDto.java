@@ -25,4 +25,7 @@ public record SessionDetailDto(
     boolean isPaused,
     boolean pauseShowJoinCode,
     int explanationDurationSeconds,
-    boolean mobileCorrectionEnabled) {}
+    boolean mobileCorrectionEnabled,
+    @Nullable String audioPreset,
+    @Nullable String lobbyYoutubeUrl,
+    @Nullable String lobbyYoutubeVideoId) {}

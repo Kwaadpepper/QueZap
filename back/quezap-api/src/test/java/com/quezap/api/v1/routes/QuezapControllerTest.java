@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -1217,5 +1218,95 @@ class QuezapControllerTest {
 
     verify(pictureManager, never()).removeByObjectKey(sharedBgKey);
     verify(pictureManager).removeByObjectKey(exclusiveBgKey);
+  }
+
+  @Test
+  void shouldPersistClaimAndReferenceCountSecondaryQuestionPictureAcrossAllFiveColumns() {
+    final var stagedPictureManager = mock(StagedPictureManager.class);
+    final var pictureManager = mock(QuestionPictureManager.class);
+    when(stagedPictureManager.resolveValidPublicPictureUrl(any()))
+        .thenAnswer(inv -> StagedPictureManager.validateAndNormalizePublicUrl(inv.getArgument(0)));
+    when(stagedPictureManager.toPublicUrl(any()))
+        .thenAnswer(inv -> StagedPictureManager.normalizePublicUrl(inv.getArgument(0)));
+    when(stagedPictureManager.toObjectKey(any()))
+        .thenAnswer(inv -> StagedPictureManager.extractObjectKey(inv.getArgument(0)));
+
+    final var controller = buildController(stagedPictureManager, pictureManager);
+    final var primaryKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var primaryUrl = "/quezap-public-images/" + primaryKey;
+    final var secondaryKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var secondaryUrl = "/quezap-public-images/" + secondaryKey;
+
+    final var capturedQuezap = new AtomicReference<QuezapJpaEntity>();
+    when(quezapJpaRepository.save(any(QuezapJpaEntity.class)))
+        .thenAnswer(
+            inv -> {
+              final QuezapJpaEntity entity = inv.getArgument(0);
+              capturedQuezap.set(entity);
+              return entity;
+            });
+    when(questionJpaRepository.save(any(QuestionJpaEntity.class)))
+        .thenAnswer(inv -> inv.getArgument(0));
+
+    final var inlineQuestion =
+        new InlineQuestionRequest(
+            null,
+            "Compare two pictures",
+            "QUIZZ",
+            primaryUrl,
+            secondaryUrl,
+            null,
+            null,
+            "Science",
+            List.of(
+                new InlineAnswerRequest(null, "Same", true, null, 1),
+                new InlineAnswerRequest(null, "Different", false, null, 2)));
+    final var slide = new QuezapSlideRequest(null, 30, 30, 1000, inlineQuestion);
+
+    controller.create(new CreateQuezapRequest("Two Images Quiz", "Desc", true, List.of(slide)));
+
+    final var persisted = capturedQuezap.get();
+    assertThat(persisted).isNotNull();
+    final var savedQuestion = persisted.getQuestions().iterator().next().getQuestion();
+    assertThat(savedQuestion.getPictureFilename()).isEqualTo(primaryUrl);
+    assertThat(savedQuestion.getSecondaryPictureFilename()).isEqualTo(secondaryUrl);
+
+    @SuppressWarnings("unchecked")
+    final ArgumentCaptor<Collection<String>> claimedCaptor =
+        ArgumentCaptor.forClass(Collection.class);
+    verify(stagedPictureManager)
+        .claimPictures(claimedCaptor.capture(), org.mockito.ArgumentMatchers.eq(authorId));
+    assertThat(claimedCaptor.getValue()).containsExactlyInAnyOrder(primaryUrl, secondaryUrl);
+
+    when(quezapJpaRepository.findById(persisted.getId())).thenReturn(Optional.of(persisted));
+    final var detail = controller.getById(persisted.getId());
+    assertThat(detail.slides().get(0).question().pictureUrl()).isEqualTo(primaryUrl);
+    assertThat(detail.slides().get(0).question().secondaryPictureUrl()).isEqualTo(secondaryUrl);
+
+    // Delete: primaryKey is still referenced as another question's secondary_picture_filename,
+    // while secondaryKey is unreferenced across all 5 columns -> delete only secondaryKey
+    // post-commit
+    when(questionJpaRepository.existsByPictureFilenameIn(anyCollection())).thenReturn(false);
+    when(questionJpaRepository.existsBySecondaryPictureFilenameIn(anyCollection()))
+        .thenAnswer(
+            inv -> {
+              final Collection<String> candidates = inv.getArgument(0);
+              return candidates.contains(primaryKey);
+            });
+    when(questionJpaRepository.existsByBackgroundPictureFilenameIn(anyCollection()))
+        .thenReturn(false);
+    when(questionJpaRepository.existsAnswerByPictureFilenameIn(anyCollection())).thenReturn(false);
+    when(quezapJpaRepository.existsByBackgroundPictureFilenameIn(anyCollection()))
+        .thenReturn(false);
+
+    TransactionSynchronizationManager.initSynchronization();
+    controller.delete(persisted.getId());
+
+    verify(pictureManager, never()).removeByObjectKey(any());
+    TransactionSynchronizationManager.getSynchronizations()
+        .forEach(TransactionSynchronization::afterCommit);
+
+    verify(pictureManager, never()).removeByObjectKey(primaryKey);
+    verify(pictureManager).removeByObjectKey(secondaryKey);
   }
 }

@@ -142,6 +142,7 @@ public class QuezapApplicationService {
               q.type(),
               q.label(),
               toPublicUrl(q.pictureFilename()),
+              toPublicUrl(q.secondaryPictureFilename()),
               toPublicUrl(q.backgroundPictureFilename()),
               q.theme(),
               mappedAnswers);
@@ -295,6 +296,10 @@ public class QuezapApplicationService {
       if (resolvedQuestionPic != null) {
         collectedInlinePictureUrls.add(resolvedQuestionPic);
       }
+      final var resolvedSecondaryPic = resolveValidPictureUrl(q.secondaryPictureFilename());
+      if (resolvedSecondaryPic != null) {
+        collectedInlinePictureUrls.add(resolvedSecondaryPic);
+      }
       final var resolvedQuestionBg = resolveValidPictureUrl(q.backgroundPictureFilename());
       if (resolvedQuestionBg != null) {
         collectedInlinePictureUrls.add(resolvedQuestionBg);
@@ -317,6 +322,7 @@ public class QuezapApplicationService {
               q.label(),
               q.type(),
               resolvedQuestionPic,
+              resolvedSecondaryPic,
               resolvedQuestionBg,
               q.themeId(),
               q.themeName(),
@@ -425,6 +431,9 @@ public class QuezapApplicationService {
       final var q = slide.question();
       if (q.pictureFilename() != null && !q.pictureFilename().isBlank()) {
         urls.add(q.pictureFilename().trim());
+      }
+      if (q.secondaryPictureFilename() != null && !q.secondaryPictureFilename().isBlank()) {
+        urls.add(q.secondaryPictureFilename().trim());
       }
       if (q.backgroundPictureFilename() != null && !q.backgroundPictureFilename().isBlank()) {
         urls.add(q.backgroundPictureFilename().trim());

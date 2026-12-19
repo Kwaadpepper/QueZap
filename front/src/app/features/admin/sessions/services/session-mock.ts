@@ -16,7 +16,7 @@ import { ServiceError } from '@quezap/core/errors'
 import { PageOf, Pagination, ServiceOutput, toPageBasedPagination } from '@quezap/core/types'
 import { Session } from '@quezap/domain/models'
 
-import { CreateSessionOptions, SessionService } from './session'
+import { CreateSessionOptions, ReportGradeScale, SessionService } from './session'
 import { MOCK_SESSIONS } from './session.mock'
 
 @Injectable()
@@ -150,7 +150,7 @@ export class SessionMockService implements SessionService {
     })
   }
 
-  exportCsv(_id: string): ServiceOutput<Blob> {
+  exportCsv(_id: string, _scale?: ReportGradeScale): ServiceOutput<Blob> {
     return of({
       kind: 'success' as const,
       result: new Blob(['rank,participantName,totalScore\n'], { type: 'text/csv;charset=utf-8;' }),

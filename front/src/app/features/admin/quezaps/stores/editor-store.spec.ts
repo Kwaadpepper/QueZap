@@ -274,4 +274,31 @@ describe('QuezapEditorStore', () => {
     expect(added.answers.length).toBeGreaterThan(0)
     expect(added.answers.every(a => a.points === 1000)).toBe(true)
   })
+
+  it('should swap question pictures and promote secondaryPicture when removing slot 1', () => {
+    const img1 = '/quezap-public-images/pictures/questions/a.webp' as PictureUrl
+    const img2 = '/quezap-public-images/pictures/questions/b.webp' as PictureUrl
+
+    store.updateQuestionAtIdx(0, {
+      ...store.questions()[0],
+      picture: img1,
+      secondaryPicture: img2,
+    })
+
+    store.swapQuestionPictures(0)
+    expect(store.questions()[0].picture).toBe(img2)
+    expect(store.questions()[0].secondaryPicture).toBe(img1)
+
+    store.removeQuestionPicture(0, 1)
+    expect(store.questions()[0].picture).toBe(img1)
+    expect(store.questions()[0].secondaryPicture).toBeUndefined()
+
+    store.updateQuestionAtIdx(0, {
+      ...store.questions()[0],
+      secondaryPicture: img2,
+    })
+    store.removeQuestionPicture(0, 2)
+    expect(store.questions()[0].picture).toBe(img1)
+    expect(store.questions()[0].secondaryPicture).toBeUndefined()
+  })
 })

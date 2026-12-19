@@ -42,6 +42,9 @@ public class QuestionJpaEntity {
   @Column(name = "picture_filename", length = 255)
   private @Nullable String pictureFilename;
 
+  @Column(name = "secondary_picture_filename", length = 255)
+  private @Nullable String secondaryPictureFilename;
+
   @Column(name = "background_picture_filename", length = 255)
   private @Nullable String backgroundPictureFilename;
 
@@ -131,6 +134,14 @@ public class QuestionJpaEntity {
 
   public void setPictureFilename(@Nullable String pictureFilename) {
     this.pictureFilename = pictureFilename;
+  }
+
+  public @Nullable String getSecondaryPictureFilename() {
+    return secondaryPictureFilename;
+  }
+
+  public void setSecondaryPictureFilename(@Nullable String secondaryPictureFilename) {
+    this.secondaryPictureFilename = secondaryPictureFilename;
   }
 
   public @Nullable String getBackgroundPictureFilename() {

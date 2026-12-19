@@ -98,6 +98,12 @@ public class SessionJpaEntity {
   @Column(name = "mobile_correction_enabled", nullable = false)
   private Boolean mobileCorrectionEnabled = false;
 
+  @Column(name = "lobby_youtube_url", length = 512)
+  private @Nullable String lobbyYoutubeUrl;
+
+  @Column(name = "audio_preset", nullable = false, length = 32)
+  private String audioPreset = "TV_QUIZ";
+
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
@@ -295,6 +301,22 @@ public class SessionJpaEntity {
 
   public void setMobileCorrectionEnabled(Boolean mobileCorrectionEnabled) {
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
+  }
+
+  public @Nullable String getLobbyYoutubeUrl() {
+    return lobbyYoutubeUrl;
+  }
+
+  public void setLobbyYoutubeUrl(@Nullable String lobbyYoutubeUrl) {
+    this.lobbyYoutubeUrl = lobbyYoutubeUrl;
+  }
+
+  public String getAudioPreset() {
+    return audioPreset;
+  }
+
+  public void setAudioPreset(String audioPreset) {
+    this.audioPreset = audioPreset;
   }
 
   public Instant getCreatedAt() {

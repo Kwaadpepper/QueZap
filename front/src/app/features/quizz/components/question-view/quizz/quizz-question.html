@@ -41,33 +41,27 @@
 
   <!-- CONTENT FRAME -->
   <div class="relative flex min-h-0 w-full flex-1 flex-col justify-end gap-2 overflow-hidden sm:gap-4">
-    <!-- QUESTION IMAGE (fills remaining space with container-type: size -> 0 overflow) -->
-    @let pictureUrl = picture();
-    @if (pictureUrl !== undefined) {
+    <!-- QUESTION MEDIA (1 or 2 images with container-type: size -> 0 overflow) -->
+    @if (hasMedia()) {
       <div class="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1 sm:px-4">
-        <div
+        <quizz-question-media-gallery
           class="flex h-full min-h-0 w-full items-center justify-center"
-          style="container-type: size;"
-        >
-          <quizz-picture
-            class="flex h-full w-full items-center justify-center"
-            aria-labelledby="question-image-desc"
-            [fitContainer]="true"
-            [pictureUrl]="pictureUrl"
-          />
-          <span id="question-image-desc" class="sr-only">
-            Image de la question
-          </span>
-        </div>
+          aria-labelledby="question-image-desc"
+          [primaryUrl]="picture()"
+          [secondaryUrl]="secondaryPicture()"
+        />
+        <span id="question-image-desc" class="sr-only">
+          Image de la question
+        </span>
       </div>
     }
 
     <!-- ANSWERS (2x2 grid on mobile for 3-4+ choices, touch targets >= 44px via min-h-14) -->
     <fieldset
       class="m-0 grid w-full items-stretch gap-2 border-0 p-0 transition-opacity duration-300 sm:gap-4"
-      [class.flex-1]="pictureUrl === undefined"
-      [class.content-center]="pictureUrl === undefined"
-      [class.shrink-0]="pictureUrl !== undefined"
+      [class.flex-1]="!hasMedia()"
+      [class.content-center]="!hasMedia()"
+      [class.shrink-0]="hasMedia()"
       [class.grid-cols-2]="answers().length >= 3"
       [class.grid-cols-1]="answers().length < 3"
       [class.sm:grid-cols-2]="answers().length < 3"

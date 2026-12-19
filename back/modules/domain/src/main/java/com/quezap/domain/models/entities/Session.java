@@ -18,6 +18,7 @@ import com.quezap.domain.events.sessions.SessionEnded;
 import com.quezap.domain.events.sessions.SessionPaused;
 import com.quezap.domain.events.sessions.SessionResumed;
 import com.quezap.domain.events.sessions.SessionStarted;
+import com.quezap.domain.models.valueobjects.AudioPreset;
 import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.SessionName;
 import com.quezap.domain.models.valueobjects.SessionNumber;
@@ -35,6 +36,7 @@ import com.quezap.domain.models.valueobjects.sessions.SessionLeaderboardEntry;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideSpec;
 import com.quezap.domain.services.TextNormalizer;
+import com.quezap.domain.services.YoutubeUrlValidator;
 import com.quezap.lib.ddd.AggregateRoot;
 import com.quezap.lib.ddd.exceptions.IllegalDomainStateException;
 import com.quezap.lib.ddd.valueobjects.TimelinePoint;
@@ -63,6 +65,8 @@ public class Session extends AggregateRoot<SessionId> {
   private boolean pauseShowJoinCode;
   private int explanationDurationSeconds;
   private boolean mobileCorrectionEnabled;
+  private AudioPreset audioPreset;
+  private @Nullable String lobbyYoutubeUrl;
   private @Nullable TimelinePoint startedAt;
   private @Nullable TimelinePoint currentSlideStartedAt;
   private @Nullable TimelinePoint pausedAt;
@@ -143,6 +147,8 @@ public class Session extends AggregateRoot<SessionId> {
     this.pauseShowJoinCode = false;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
+    this.audioPreset = AudioPreset.TV_QUIZ;
+    this.lobbyYoutubeUrl = null;
     this.startedAt = null;
     this.currentSlideStartedAt = null;
     this.pausedAt = null;
@@ -185,6 +191,8 @@ public class Session extends AggregateRoot<SessionId> {
     this.pauseShowJoinCode = false;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
+    this.audioPreset = AudioPreset.TV_QUIZ;
+    this.lobbyYoutubeUrl = null;
     this.startedAt = startedAt;
     this.currentSlideStartedAt = null;
     this.pausedAt = null;
@@ -210,6 +218,8 @@ public class Session extends AggregateRoot<SessionId> {
       boolean pauseShowJoinCode,
       int explanationDurationSeconds,
       boolean mobileCorrectionEnabled,
+      AudioPreset audioPreset,
+      @Nullable String lobbyYoutubeUrl,
       @Nullable TimelinePoint startedAt,
       @Nullable TimelinePoint currentSlideStartedAt,
       @Nullable TimelinePoint pausedAt,
@@ -235,6 +245,8 @@ public class Session extends AggregateRoot<SessionId> {
     this.pauseShowJoinCode = isPaused && pauseShowJoinCode;
     this.explanationDurationSeconds = explanationDurationSeconds;
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
+    this.audioPreset = audioPreset;
+    this.lobbyYoutubeUrl = lobbyYoutubeUrl;
     this.startedAt = startedAt;
     this.currentSlideStartedAt = currentSlideStartedAt;
     this.pausedAt = pausedAt;
@@ -334,6 +346,35 @@ public class Session extends AggregateRoot<SessionId> {
       List<SessionSlideSpec> slideSpecs,
       @Nullable String progressionModeRaw,
       @Nullable Integer explanationDurationSeconds) {
+    return createLive(
+        id,
+        rawName,
+        number,
+        author,
+        quezapId,
+        quezapTitle,
+        createdAt,
+        slideSpecs,
+        progressionModeRaw,
+        explanationDurationSeconds,
+        null,
+        null);
+  }
+
+  @SuppressWarnings("java:S107")
+  public static Session createLive(
+      SessionId id,
+      String rawName,
+      SessionNumber number,
+      UserId author,
+      UUID quezapId,
+      @Nullable String quezapTitle,
+      TimelinePoint createdAt,
+      List<SessionSlideSpec> slideSpecs,
+      @Nullable String progressionModeRaw,
+      @Nullable Integer explanationDurationSeconds,
+      @Nullable String audioPresetRaw,
+      @Nullable String lobbyYoutubeUrlRaw) {
     if (rawName.isBlank() || rawName.length() > 100) {
       throw SessionDomainException.badRequest("Session name must be between 1 and 100 characters");
     }
@@ -343,6 +384,14 @@ public class Session extends AggregateRoot<SessionId> {
     final var effectiveMode = parseProgressionMode(progressionModeRaw);
     final var effectiveExplanationDuration =
         validateExplanationDuration(explanationDurationSeconds);
+    final var effectiveAudioPreset = AudioPreset.parse(audioPresetRaw);
+    final @Nullable String normalizedLobbyYoutubeUrl;
+    try {
+      normalizedLobbyYoutubeUrl = YoutubeUrlValidator.validateAndNormalize(lobbyYoutubeUrlRaw);
+    } catch (IllegalArgumentException e) {
+      throw SessionDomainException.badRequest(
+          e.getMessage() != null ? e.getMessage() : "Invalid YouTube URL");
+    }
     return new Session(
         id,
         rawName.trim(),
@@ -356,6 +405,8 @@ public class Session extends AggregateRoot<SessionId> {
         false,
         effectiveExplanationDuration,
         false,
+        effectiveAudioPreset,
+        normalizedLobbyYoutubeUrl,
         null,
         null,
         null,
@@ -458,6 +509,57 @@ public class Session extends AggregateRoot<SessionId> {
       List<SessionSlideSpec> slideSpecs,
       List<SessionParticipant> sessionParticipants,
       List<SessionAnswerRecord> sessionAnswers) {
+    return hydrateLive(
+        id,
+        rawName,
+        number,
+        currentSlideIndex,
+        author,
+        quezapId,
+        quezapTitle,
+        progressionMode,
+        isPaused,
+        pauseShowJoinCode,
+        explanationDurationSeconds,
+        mobileCorrectionEnabled,
+        AudioPreset.TV_QUIZ,
+        null,
+        startedAt,
+        currentSlideStartedAt,
+        pausedAt,
+        endedAt,
+        lastRevealedSlideIndex,
+        createdAt,
+        slideSpecs,
+        sessionParticipants,
+        sessionAnswers);
+  }
+
+  @SuppressWarnings("java:S107")
+  public static Session hydrateLive(
+      SessionId id,
+      String rawName,
+      SessionNumber number,
+      int currentSlideIndex,
+      UserId author,
+      @Nullable UUID quezapId,
+      @Nullable String quezapTitle,
+      ProgressionMode progressionMode,
+      boolean isPaused,
+      boolean pauseShowJoinCode,
+      int explanationDurationSeconds,
+      boolean mobileCorrectionEnabled,
+      AudioPreset audioPreset,
+      @Nullable String lobbyYoutubeUrl,
+      @Nullable TimelinePoint startedAt,
+      @Nullable TimelinePoint currentSlideStartedAt,
+      @Nullable TimelinePoint pausedAt,
+      @Nullable TimelinePoint endedAt,
+      @Nullable Integer lastRevealedSlideIndex,
+      TimelinePoint createdAt,
+      List<SessionSlideSpec> slideSpecs,
+      List<SessionParticipant> sessionParticipants,
+      List<SessionAnswerRecord> sessionAnswers) {
     return new Session(
         id,
         rawName,
@@ -471,6 +573,8 @@ public class Session extends AggregateRoot<SessionId> {
         pauseShowJoinCode,
         explanationDurationSeconds,
         mobileCorrectionEnabled,
+        audioPreset,
+        lobbyYoutubeUrl,
         startedAt,
         currentSlideStartedAt,
         pausedAt,
@@ -625,6 +729,18 @@ public class Session extends AggregateRoot<SessionId> {
 
   public void setMobileCorrectionEnabled(boolean mobileCorrectionEnabled) {
     this.mobileCorrectionEnabled = mobileCorrectionEnabled;
+  }
+
+  public AudioPreset getAudioPreset() {
+    return audioPreset;
+  }
+
+  public @Nullable String getLobbyYoutubeUrl() {
+    return lobbyYoutubeUrl;
+  }
+
+  public @Nullable String getLobbyYoutubeVideoId() {
+    return YoutubeUrlValidator.tryExtractVideoId(lobbyYoutubeUrl);
   }
 
   public String getStatus() {
@@ -876,7 +992,7 @@ public class Session extends AggregateRoot<SessionId> {
 
     final var slideIdx = effectiveSlideIndex - 1;
     if (slideIdx < 0 || slideIdx >= slideSpecs.size()) {
-      return new SessionAnswerEvaluation(false, 0, 0L);
+      return new SessionAnswerEvaluation(false, 0, 0L, 0);
     }
 
     final var slide = slideSpecs.get(slideIdx);
@@ -917,7 +1033,13 @@ public class Session extends AggregateRoot<SessionId> {
 
     final var pointsAwarded =
         isCorrect ? calculateScore(slide.effectivePoints(), timerSeconds, elapsedMillis, true) : 0;
-    return new SessionAnswerEvaluation(isCorrect, pointsAwarded, elapsedMillis);
+    final var responseTimeMs = clampResponseTimeMs(elapsedMillis, timerSeconds);
+    return new SessionAnswerEvaluation(isCorrect, pointsAwarded, elapsedMillis, responseTimeMs);
+  }
+
+  public static int clampResponseTimeMs(long elapsedMillis, int timerSeconds) {
+    final var maxResponseTimeMs = Math.max(0L, (long) timerSeconds * 1000L);
+    return (int) Math.min(Math.max(0L, elapsedMillis), maxResponseTimeMs);
   }
 
   public List<SessionParticipant> getRankedActiveParticipants() {

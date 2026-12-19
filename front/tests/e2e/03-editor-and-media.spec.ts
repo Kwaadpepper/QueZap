@@ -103,18 +103,18 @@ test.describe('03 - QueZap Editor & S3 Media Upload', () => {
     await presenterPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
 
     // 9. Image renders on Host (QUESTION) and Mobile Student
-    const hostQuestionImg = presenterPage.locator('p-image img[alt="Illustration de la question"]')
+    const hostQuestionImg = presenterPage.locator('quizz-question-media-gallery img[alt="Image de la question"]')
     await expectImageRendered(hostQuestionImg)
     await saveAuditScreenshot(presenterPage, '03-host-question-with-image.png')
 
-    const studentImg = student.page.locator('quizz-picture img')
+    const studentImg = student.page.locator('quizz-question-media-gallery img')
     await expectImageRendered(studentImg)
 
     // Student votes, host reveals -> image also visible on REVEAL
     await student.page.locator('quizz-question-answer').first().click()
     await presenterPage.getByRole('button', { name: /Révéler les réponses/i }).click()
     await expect(presenterPage.locator('body')).toContainText(/Bonne réponse révélée/i)
-    await expectImageRendered(presenterPage.locator('p-image img[alt="Illustration de la question"]'))
+    await expectImageRendered(presenterPage.locator('quizz-question-media-gallery img[alt="Image de la question"]'))
     await saveAuditScreenshot(presenterPage, '03-host-reveal-with-image.png')
 
     // Expect no uncaught pageerrors; allow the expected 4xx resource console error from invalid picture upload

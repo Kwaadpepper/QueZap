@@ -12,6 +12,7 @@ public record SessionSlideSpec(
     @Nullable String type,
     @Nullable String label,
     @Nullable String pictureFilename,
+    @Nullable String secondaryPictureFilename,
     @Nullable String backgroundPictureFilename,
     @Nullable Integer timerSeconds,
     @Nullable Integer points,
@@ -30,7 +31,40 @@ public record SessionSlideSpec(
       @Nullable Integer timerSeconds,
       @Nullable Integer points,
       List<SessionSlideOption> options) {
-    this(slideOrder, questionId, type, label, pictureFilename, null, timerSeconds, points, options);
+    this(
+        slideOrder,
+        questionId,
+        type,
+        label,
+        pictureFilename,
+        null,
+        null,
+        timerSeconds,
+        points,
+        options);
+  }
+
+  public SessionSlideSpec(
+      int slideOrder,
+      UUID questionId,
+      @Nullable String type,
+      @Nullable String label,
+      @Nullable String pictureFilename,
+      @Nullable String backgroundPictureFilename,
+      @Nullable Integer timerSeconds,
+      @Nullable Integer points,
+      List<SessionSlideOption> options) {
+    this(
+        slideOrder,
+        questionId,
+        type,
+        label,
+        pictureFilename,
+        null,
+        backgroundPictureFilename,
+        timerSeconds,
+        points,
+        options);
   }
 
   public int effectiveTimerSeconds() {

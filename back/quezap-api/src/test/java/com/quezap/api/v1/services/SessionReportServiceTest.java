@@ -289,6 +289,74 @@ class SessionReportServiceTest {
 
     assertThat(report.questions()).hasSize(2);
     assertThat(report.questions().get(0).pictureUrl()).isEqualTo("/quezap-public-images/" + rawKey);
+    assertThat(report.questions().get(0).secondaryPictureUrl()).isNull();
     assertThat(report.questions().get(1).pictureUrl()).isNull();
+  }
+
+  @Test
+  void shouldExposeEnrichedReportMetricsAndSecondaryPictureOnDtos() {
+    final var t0 = Instant.parse("2026-12-19T10:00:00Z");
+    final var primaryKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var secondaryKey = "pictures/questions/" + UuidV7.randomUuid() + ".webp";
+    final var slide =
+        new SessionSlideSpec(
+            1,
+            UuidV7.randomUuid(),
+            "QUIZZ",
+            "Two-image comparison",
+            primaryKey,
+            secondaryKey,
+            null,
+            30,
+            1000,
+            List.of(
+                new SessionSlideOption(0, "Option A", null, true),
+                new SessionSlideOption(1, "Option B", null, false)));
+    final var session =
+        Session.hydrateLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Enriched Report DTO Test",
+            new SessionNumber(888123L),
+            1,
+            new UserId(UuidV7.randomUuid()),
+            null,
+            null,
+            ProgressionMode.MANUAL,
+            false,
+            15,
+            false,
+            TimelinePoint.at(t0),
+            TimelinePoint.at(t0),
+            null,
+            TimelinePoint.at(t0.plusSeconds(30)),
+            1,
+            TimelinePoint.at(t0),
+            List.of(slide),
+            List.of(
+                new SessionParticipant(
+                    UUID.randomUUID(), "Alice", 900, "t1", false, t0, 3000L, 1, 3000L),
+                new SessionParticipant(
+                    UUID.randomUUID(), "Bob", 0, "t2", false, t0, 5000L, 1, 5000L)),
+            List.of(
+                new SessionAnswerRecord(
+                    UUID.randomUUID(), "Alice", 1, 0, null, 900, true, t0.plusSeconds(3), 3000),
+                new SessionAnswerRecord(
+                    UUID.randomUUID(), "Bob", 1, 1, null, 0, false, t0.plusSeconds(5), 5000)));
+
+    final var report = sessionReportService.buildSessionReport(session);
+
+    assertThat(report.medianAccuracyRate()).isEqualTo(50.0);
+    assertThat(report.minAccuracyRate()).isEqualTo(0.0);
+    assertThat(report.maxAccuracyRate()).isEqualTo(100.0);
+    assertThat(report.averageResponseTimeMs()).isEqualTo(4000);
+    assertThat(report.participants().get(0).averageResponseTimeMs()).isEqualTo(3000);
+    assertThat(report.questions().get(0).secondaryPictureUrl())
+        .isEqualTo("/quezap-public-images/" + secondaryKey);
+    assertThat(report.questions().get(0).averageResponseTimeMs()).isEqualTo(4000);
+
+    final var csv10 = sessionReportService.exportCsv(session, 10);
+    assertThat(csv10.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(csv10.getBody()).contains("Note (/10),Temps moyen (s)");
+    assertThat(csv10.getBody()).contains("1,\"Alice\",900,1,1,100.0%,10.0,3.0");
   }
 }

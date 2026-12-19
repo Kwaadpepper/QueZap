@@ -123,7 +123,7 @@
             <span class="hidden 2xl:inline">Options</span>
           </button>
           @if (optionsOpen()) {
-            <div class="absolute right-0 top-full mt-2 z-50 flex flex-col items-stretch gap-2 p-3 rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl backdrop-blur-xl min-w-64">
+            <div class="absolute right-0 top-full mt-2 z-50 flex flex-col items-stretch gap-2 p-3 rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl backdrop-blur-xl w-[min(92vw,28rem)] max-h-[82dvh] overflow-y-auto">
               <!-- Mode Manuel / Automatique -->
               <button
                 type="button"
@@ -192,6 +192,15 @@
                 <span>Auto-révélation (0s)</span>
               </button>
 
+              <!-- Studio Audio -->
+              <div class="pt-1 border-t border-slate-800">
+                <quizz-audio-studio-panel
+                  [compact]="true"
+                  [selectedPreset]="sessionAudioPreset()"
+                  (presetChange)="onAudioPresetChange($event)"
+                />
+              </div>
+
               <!-- Raccourcis clavier -->
               <button
                 type="button"
@@ -207,6 +216,25 @@
           }
         </div>
       }
+
+      <!-- Bouton Mute rapide 1-clic -->
+      <button
+        type="button"
+        class="flex items-center justify-center gap-1.5 min-h-10 min-w-10 px-2.5 py-2 border rounded-2xl text-xs font-bold whitespace-nowrap transition shadow-md active:scale-95 cursor-pointer"
+        [attr.aria-label]="audioEngine.muted() ? 'Réactiver le son (M)' : 'Couper le son (M)'"
+        [attr.aria-pressed]="audioEngine.muted()"
+        [title]="audioEngine.muted() ? 'Réactiver le son (M)' : 'Couper le son (M)'"
+        [class.bg-rose-950/90]="audioEngine.muted()"
+        [class.border-rose-500/60]="audioEngine.muted()"
+        [class.text-rose-300]="audioEngine.muted()"
+        [class.bg-slate-800/90]="!audioEngine.muted()"
+        [class.hover:bg-slate-700]="!audioEngine.muted()"
+        [class.border-slate-700]="!audioEngine.muted()"
+        [class.text-slate-200]="!audioEngine.muted()"
+        (click)="toggleAudioMute()">
+        <i class="pi" aria-hidden="true" [class.pi-volume-off]="audioEngine.muted()" [class.pi-volume-up]="!audioEngine.muted()"></i>
+        <span class="hidden xl:inline">{{ audioEngine.muted() ? 'Muet' : 'Son' }}</span>
+      </button>
 
       <button
         type="button"
@@ -272,6 +300,10 @@
               <kbd class="kbd-hint inline-flex">C</kbd>
               <kbd class="kbd-hint inline-flex">L</kbd>
             </span>
+          </li>
+          <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
+            <span class="text-slate-200 font-semibold">Couper / Réactiver le son</span>
+            <kbd class="kbd-hint inline-flex shrink-0">M</kbd>
           </li>
           <li class="flex items-center justify-between gap-4 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/60">
             <span class="text-slate-200 font-semibold">Plein écran / Quitter le plein écran</span>
@@ -562,13 +594,18 @@
       }
 
       <!-- Action Bar on Lobby Bottom (full width) -->
-      <div class="w-full shrink-0 py-2.5 px-6 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-between z-30 shadow-2xl rounded-2xl">
+      <div class="w-full shrink-0 py-2.5 px-6 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 z-30 shadow-2xl rounded-2xl">
         <div class="flex items-center gap-3">
           <i class="pi pi-users text-xl text-emerald-400" aria-hidden="true"></i>
           <span class="text-lg font-bold text-white">
             <strong class="text-xl font-black text-emerald-400">{{ participants().length }}</strong> {{ participants().length > 1 ? 'joueurs' : 'joueur' }} dans le salon
           </span>
         </div>
+
+        @if (lobbyYoutubeVideoId(); as ytVideoId) {
+          <quizz-lobby-youtube-player [videoId]="ytVideoId" />
+        }
+
         @if (participants().length >= 1) {
           <button
             type="button"
@@ -599,7 +636,7 @@
 
   <!-- QUESTION RUNNER SCREEN -->
   @if (stage() === 'QUESTION') {
-    <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative z-20 overflow-hidden">
+    <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative overflow-hidden">
       <!-- Top indicators & compact question header -->
       <div class="flex items-center justify-between gap-4 shrink-0 px-2 mb-1">
         <div class="px-4 py-1.5 bg-indigo-950/70 border border-indigo-500/50 rounded-2xl shrink-0">
@@ -636,25 +673,12 @@
             </h2>
           </div>
         }
-        @if (currentQuestion().pictureUrl) {
-          <div class="flex-1 min-h-0 w-full flex items-center justify-center" style="container-type: size;">
-            <p-image
-              alt="Illustration de la question"
-              styleClass="inline-flex items-center justify-center"
-              [src]="currentQuestion().pictureUrl!"
-              [preview]="true"
-              [pt]="{
-                image: {
-                  class: 'max-h-[38dvh] max-w-full object-contain',
-                  style: 'max-height: min(38dvh, 100cqh); max-width: min(100%, 100cqw); height: auto; width: auto; border-radius: 1.25rem; border: 3px solid rgba(99, 102, 241, 0.5); box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
-                },
-                previewMask: {
-                  style: 'border-radius: 1.25rem;',
-                },
-                original: {
-                  style: 'object-fit: contain; max-width: 92vw; max-height: 88vh; border-radius: 1.25rem;',
-                },
-              }"
+        @if (hasQuestionMedia()) {
+          <div class="flex-1 min-h-0 max-h-[38dvh] w-full flex items-center justify-center px-2">
+            <quizz-question-media-gallery
+              class="flex h-full min-h-0 w-full items-center justify-center"
+              [primaryUrl]="currentQuestion().pictureUrl"
+              [secondaryUrl]="currentQuestion().secondaryPictureUrl"
             />
           </div>
         }
@@ -741,7 +765,7 @@
 
   <!-- REVEAL & STATS SCREEN -->
   @if (stage() === 'REVEAL') {
-    <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative z-20 overflow-hidden">
+    <main class="flex-1 min-h-0 flex flex-col justify-between py-2 max-w-7xl mx-auto w-full relative overflow-hidden">
       <div class="text-center shrink-0 mb-1">
         <span class="sr-only">Bonne réponse révélée</span>
         <h2 class="text-2xl md:text-4xl font-black text-white leading-tight line-clamp-2 [text-wrap:balance] px-4">{{ currentQuestion().title }}</h2>
@@ -749,25 +773,12 @@
 
       <!-- Scène centrale Reveal -->
       <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 overflow-y-auto overflow-x-hidden my-auto w-full relative p-1">
-        @if (currentQuestion().pictureUrl) {
-          <div class="w-full flex items-center justify-center shrink-0">
-            <p-image
-              alt="Illustration de la question"
-              styleClass="inline-flex items-center justify-center"
-              [src]="currentQuestion().pictureUrl!"
-              [preview]="true"
-              [pt]="{
-                image: {
-                  class: 'max-h-[28dvh] max-w-full object-contain',
-                  style: 'height: auto; width: auto; border-radius: 1rem; border: 2px solid rgba(99, 102, 241, 0.5); box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.5); cursor: zoom-in;',
-                },
-                previewMask: {
-                  style: 'border-radius: 1rem;',
-                },
-                original: {
-                  style: 'object-fit: contain; max-width: 92vw; max-height: 88vh; border-radius: 1.25rem;',
-                },
-              }"
+        @if (hasQuestionMedia()) {
+          <div class="h-[26dvh] w-full flex items-center justify-center shrink-0 px-2">
+            <quizz-question-media-gallery
+              class="flex h-full min-h-0 w-full items-center justify-center"
+              [primaryUrl]="currentQuestion().pictureUrl"
+              [secondaryUrl]="currentQuestion().secondaryPictureUrl"
             />
           </div>
         }

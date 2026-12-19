@@ -71,6 +71,7 @@ export class QuestionEditor implements OnInit {
   })
 
   protected readonly isUploading = signal(false)
+  protected readonly isUploadingSecondary = signal(false)
   protected readonly isUploadingBackground = signal(false)
   protected readonly themes = signal<Theme[]>([])
   protected readonly mobileSettingsOpen = signal(false)
@@ -149,11 +150,63 @@ export class QuestionEditor implements OnInit {
   }
 
   protected removePicture() {
-    const q = this.question()
-    this.editorStore.updateQuestionAtIdx(this.editorStore.selectionQuestionIdx(), {
-      ...q,
-      picture: undefined,
+    this.editorStore.removeQuestionPicture(this.editorStore.selectionQuestionIdx(), 1)
+  }
+
+  protected onSecondaryUpload(event: FileSelectEvent) {
+    const file = event.files[0]
+    const currentQuestion = this.question()
+    if (!file || (currentQuestion.picture && currentQuestion.secondaryPicture)) {
+      return
+    }
+
+    this.isUploadingSecondary.set(true)
+    this.pictureUploadService.upload(file, 'QUESTION').pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (output) => {
+        this.isUploadingSecondary.set(false)
+        if (isSuccess(output)) {
+          const q = this.question()
+          const targetIdx = this.editorStore.selectionQuestionIdx()
+          if (!q.picture) {
+            this.editorStore.updateQuestionAtIdx(targetIdx, {
+              ...q,
+              picture: output.result.pictureUrl,
+            })
+          }
+          else {
+            this.editorStore.updateQuestionAtIdx(targetIdx, {
+              ...q,
+              secondaryPicture: output.result.pictureUrl,
+            })
+          }
+        }
+        else {
+          this.messageService?.add({
+            severity: 'error',
+            summary: 'Erreur d’upload',
+            detail: output.error.message || 'Impossible de téléverser la seconde image',
+          })
+        }
+      },
+      error: () => {
+        this.isUploadingSecondary.set(false)
+        this.messageService?.add({
+          severity: 'error',
+          summary: 'Erreur d’upload',
+          detail: 'Une erreur inattendue est survenue lors du téléversement',
+        })
+      },
     })
+  }
+
+  protected removeSecondaryPicture() {
+    this.editorStore.removeQuestionPicture(this.editorStore.selectionQuestionIdx(), 2)
+  }
+
+  protected swapPictures() {
+    this.editorStore.swapQuestionPictures(this.editorStore.selectionQuestionIdx())
   }
 
   protected onBackgroundUpload(event: FileSelectEvent) {

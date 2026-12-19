@@ -1139,6 +1139,87 @@ class SessionControllerTest {
                     .isEqualTo(HttpStatus.FORBIDDEN));
   }
 
+  @Test
+  void shouldExposeAudioPresetAndLobbyYoutubeVideoIdOnlyToHostAndValidateReportExportScale() {
+    authenticateAs(authorId);
+    final var quezapId = UuidV7.randomUuid();
+    sessionStore.registerQuezap(
+        new SessionQuezapSnapshot(
+            quezapId,
+            "Audio Quiz",
+            authorId,
+            true,
+            List.of(
+                new SessionSlideSpec(
+                    1,
+                    UuidV7.randomUuid(),
+                    "QUIZZ",
+                    "Q1",
+                    null,
+                    20,
+                    1000,
+                    List.of(
+                        new SessionSlideOption(0, "Yes", null, true),
+                        new SessionSlideOption(1, "No", null, false))))));
+
+    // Invalid YouTube URL -> 400
+    assertThatThrownBy(
+            () ->
+                sessionController.create(
+                    new CreateSessionRequest(
+                        "Invalid YouTube",
+                        quezapId,
+                        "MANUAL",
+                        15,
+                        "TENSION",
+                        "https://vimeo.com/123456")))
+        .isInstanceOf(ResponseStatusException.class)
+        .satisfies(
+            ex ->
+                assertThat(((ResponseStatusException) ex).getStatusCode())
+                    .isEqualTo(HttpStatus.BAD_REQUEST));
+
+    final var created =
+        sessionController.create(
+            new CreateSessionRequest(
+                "Host Audio Session",
+                quezapId,
+                "MANUAL",
+                15,
+                "TENSION",
+                "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"));
+
+    final var hostView = sessionController.getById(created.id());
+    assertThat(hostView.audioPreset()).isEqualTo("TENSION");
+    assertThat(hostView.lobbyYoutubeVideoId()).isEqualTo("dQw4w9WgXcQ");
+
+    final var joinRes = sessionController.join(new JoinSessionRequest(created.code(), "Student1"));
+    SecurityContextHolder.clearContext();
+
+    final var publicView = sessionController.getByCode(created.code());
+    assertThat(publicView.audioPreset()).isNull();
+    assertThat(publicView.lobbyYoutubeVideoId()).isNull();
+
+    final var participantView =
+        sessionController.getById(created.id(), joinRes.participationToken());
+    assertThat(participantView.audioPreset()).isNull();
+    assertThat(participantView.lobbyYoutubeVideoId()).isNull();
+
+    // Host report export with scale=100 and invalid scale -> 400
+    authenticateAs(authorId);
+    final var csv100 = sessionController.exportReportCsv(created.id(), 100);
+    assertThat(csv100.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(csv100.getBody()).startsWith("\uFEFFRang,Pseudo");
+    assertThat(csv100.getBody()).contains("Note (/100),Temps moyen (s)");
+
+    assertThatThrownBy(() -> sessionController.exportReportCsv(created.id(), 50))
+        .isInstanceOf(ResponseStatusException.class)
+        .satisfies(
+            ex ->
+                assertThat(((ResponseStatusException) ex).getStatusCode())
+                    .isEqualTo(HttpStatus.BAD_REQUEST));
+  }
+
   private static final class DirectUsecaseExecutor implements UsecaseExecutor {
     @Override
     public <I extends UsecaseInput, O extends UsecaseOutput> O execute(

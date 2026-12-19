@@ -131,7 +131,9 @@ public class SessionController {
                 request.name(),
                 request.quezapId(),
                 request.progressionMode(),
-                request.explanationDurationSeconds()));
+                request.explanationDurationSeconds(),
+                request.audioPreset(),
+                request.lobbyYoutubeUrl()));
     return new SessionCreatedDto(out.id(), out.number(), out.code());
   }
 
@@ -144,9 +146,17 @@ public class SessionController {
       @PathVariable UUID id,
       @RequestHeader(value = "X-Participant-Token", required = false)
           @Nullable String headerToken) {
-    assertHostOrParticipant(id, headerToken);
+    final var authenticatedUserId = resolveAuthenticatedUserIdOrNull();
+    commandGateway.translateDomainError(
+        () -> {
+          sessionQueryService.assertHostOrParticipant(id, authenticatedUserId, headerToken);
+          return Boolean.TRUE;
+        });
     final var view = commandGateway.translateDomainError(() -> sessionQueryService.getById(id));
-    return SessionDtoMapper.toDetailDto(view);
+    final var isHost = authenticatedUserId != null && authenticatedUserId.equals(view.authorId());
+    return isHost
+        ? SessionDtoMapper.toDetailDto(view)
+        : SessionDtoMapper.toParticipantDetailDto(view);
   }
 
   public SessionDetailDto getByCode(@PathVariable String code) {
@@ -252,11 +262,26 @@ public class SessionController {
         out.progressionMode(), out.explanationDurationSeconds(), out.mobileCorrectionEnabled());
   }
 
-  @GetMapping(value = "{id}/export/csv", produces = "text/csv")
   public ResponseEntity<String> exportCsv(@PathVariable UUID id) {
+    return exportCsv(id, 20);
+  }
+
+  @GetMapping(value = "{id}/export/csv", produces = "text/csv")
+  public ResponseEntity<String> exportCsv(
+      @PathVariable UUID id,
+      @RequestParam(name = "scale", required = false, defaultValue = "20") int scale) {
     final var requesterId = requireAuthenticatedUserId();
     return commandGateway.translateDomainError(
-        () -> sessionReportService.exportCsv(id, requesterId));
+        () -> sessionReportService.exportCsv(id, requesterId, scale));
+  }
+
+  @GetMapping(value = "{id}/report/export", produces = "text/csv")
+  public ResponseEntity<String> exportReportCsv(
+      @PathVariable UUID id,
+      @RequestParam(name = "scale", required = false, defaultValue = "20") int scale) {
+    final var requesterId = requireAuthenticatedUserId();
+    return commandGateway.translateDomainError(
+        () -> sessionReportService.exportCsv(id, requesterId, scale));
   }
 
   public static String escapeCsvCell(@Nullable String value) {

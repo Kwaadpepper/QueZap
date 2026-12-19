@@ -62,7 +62,9 @@ public final class CreateSessionHandler implements CreateSessionUsecase {
             TimelinePoint.at(Instant.now()),
             quezap.slides(),
             input.progressionMode(),
-            input.explanationDurationSeconds());
+            input.explanationDurationSeconds(),
+            input.audioPreset(),
+            input.lobbyYoutubeUrl());
 
     sessionStore.saveSession(session);
     return new Output(sessionId, sessionNumber, String.valueOf(sessionNumber));

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.quezap.domain.models.entities.Session;
+import com.quezap.domain.models.valueobjects.AudioPreset;
 import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.SessionNumber;
 import com.quezap.domain.models.valueobjects.identifiers.SessionId;
@@ -308,5 +309,95 @@ class SessionDomainTest {
     assertThat(session.isPaused()).isFalse();
     assertThat(session.isPauseShowJoinCode()).isFalse();
     assertThat(session.getPausedAt()).isNull();
+  }
+
+  @Test
+  void shouldClampResponseTimeMsToSlideTimerRange() {
+    final var t0 = Instant.parse("2026-12-19T10:00:00Z");
+    final var session =
+        Session.createLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Response Time Clamp",
+            new SessionNumber(777111L),
+            new UserId(UuidV7.randomUuid()),
+            UuidV7.randomUuid(),
+            "Quiz",
+            TimelinePoint.at(t0),
+            List.of(sampleQuizzSlide(1, 20, 1000)));
+    session.start(TimelinePoint.at(t0));
+
+    // Normal answer at 4.5s
+    final var normalEval = session.evaluateAnswer(1, 0, null, t0.plusMillis(4500));
+    assertThat(normalEval.responseTimeMs()).isEqualTo(4500);
+
+    // Grace-window answer at 21.5s on a 20s timer -> clamped to 20000ms
+    final var graceEval = session.evaluateAnswer(1, 0, null, t0.plusMillis(21_500));
+    assertThat(graceEval.responseTimeMs()).isEqualTo(20_000);
+
+    // Negative clock skew -> clamped to 0ms
+    final var skewEval = session.evaluateAnswer(1, 0, null, t0.minusMillis(500));
+    assertThat(skewEval.responseTimeMs()).isZero();
+  }
+
+  @Test
+  void shouldValidateAudioPresetAndNormalizeLobbyYoutubeUrl() {
+    final var t0 = Instant.parse("2026-12-19T10:00:00Z");
+    final var session =
+        Session.createLive(
+            new SessionId(UuidV7.randomUuid()),
+            "Audio & Lobby",
+            new SessionNumber(777222L),
+            new UserId(UuidV7.randomUuid()),
+            UuidV7.randomUuid(),
+            "Quiz",
+            TimelinePoint.at(t0),
+            List.of(sampleQuizzSlide(1, 20, 1000)),
+            "MANUAL",
+            15,
+            "arcade",
+            "https://youtu.be/dQw4w9WgXcQ?si=test");
+
+    assertThat(session.getAudioPreset()).isEqualTo(AudioPreset.ARCADE);
+    assertThat(session.getLobbyYoutubeUrl())
+        .isEqualTo("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    assertThat(session.getLobbyYoutubeVideoId()).isEqualTo("dQw4w9WgXcQ");
+
+    assertThatThrownBy(
+            () ->
+                Session.createLive(
+                    new SessionId(UuidV7.randomUuid()),
+                    "Bad Audio",
+                    new SessionNumber(777223L),
+                    new UserId(UuidV7.randomUuid()),
+                    UuidV7.randomUuid(),
+                    "Quiz",
+                    TimelinePoint.at(t0),
+                    List.of(sampleQuizzSlide(1, 20, 1000)),
+                    "MANUAL",
+                    15,
+                    "ROCK_CONCERT",
+                    null))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST);
+
+    assertThatThrownBy(
+            () ->
+                Session.createLive(
+                    new SessionId(UuidV7.randomUuid()),
+                    "Bad YouTube",
+                    new SessionNumber(777224L),
+                    new UserId(UuidV7.randomUuid()),
+                    UuidV7.randomUuid(),
+                    "Quiz",
+                    TimelinePoint.at(t0),
+                    List.of(sampleQuizzSlide(1, 20, 1000)),
+                    "MANUAL",
+                    15,
+                    "TV_QUIZ",
+                    "https://evil.com/watch?v=dQw4w9WgXcQ"))
+        .isInstanceOf(SessionDomainException.class)
+        .extracting("category")
+        .isEqualTo(SessionDomainException.ErrorCategory.BAD_REQUEST);
   }
 }

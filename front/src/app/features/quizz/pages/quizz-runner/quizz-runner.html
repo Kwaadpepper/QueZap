@@ -84,14 +84,29 @@
     </div>
 
     <div class="flex min-w-11 items-center justify-end justify-self-end gap-2">
+      @if (slideProgress(); as progress) {
+        <span
+          class="inline-flex items-center rounded-full border border-indigo-400/40 bg-slate-900/85 px-2.5 py-1 font-mono text-xs font-black whitespace-nowrap text-indigo-200 shadow-md backdrop-blur-md"
+          [attr.aria-label]="'Question ' + progress.current + ' sur ' + progress.total"
+        >
+          Q {{ progress.current }}/{{ progress.total }}
+        </span>
+      }
       <quizz-exit-button />
     </div>
   </header>
 
   @if (!isSessionPaused() && reveal !== undefined) {
-    <!-- REVEAL SCREEN: Calm, focused on board, no intermediate scores/ranks to avoid distraction/exclusion -->
-    <main class="relative z-10 flex w-full flex-1 flex-col items-center justify-center p-4 py-6">
+    <!-- REVEAL / LEADERBOARD SCREEN -->
+    <main class="relative flex w-full flex-1 flex-col items-center justify-center p-4 py-6">
       <div class="w-full max-w-md mx-auto flex flex-col gap-4 text-white animate-fade-in">
+        @if (showScoreTransitionCard()) {
+          <quizz-score-transition-card
+            [stats]="myProgressStats()"
+            [slideProgress]="slideProgress()"
+          />
+        }
+
         <!-- Call to look at the board -->
         <div class="rounded-3xl p-5 text-center bg-indigo-950/85 border-2 border-indigo-500/70 shadow-2xl text-indigo-100 backdrop-blur-md">
           <div class="mb-2 flex justify-center">
@@ -193,7 +208,7 @@
     </main>
   } @else if (!isSessionPaused()) {
     <!-- VOTING VIEW (locked 100dvh 0-scroll; timer lives in header) -->
-    <main class="relative z-10 flex w-full flex-1 min-h-0 flex-col items-center justify-center overflow-hidden">
+    <main class="relative flex w-full flex-1 min-h-0 flex-col items-center justify-center overflow-hidden">
       @let questionToShow = question();
       @if (questionToShow === undefined) {
         <div class="flex flex-col items-center justify-center gap-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 shadow-2xl backdrop-blur-md max-w-md mx-4 text-center">

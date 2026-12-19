@@ -2,10 +2,13 @@ package com.quezap.application.usecases.sessions;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -25,6 +28,8 @@ import org.jspecify.annotations.Nullable;
 public class SessionReportApplicationService {
 
   public static final String UTF8_BOM = "\uFEFF";
+  public static final int DEFAULT_GRADE_SCALE = 20;
+  public static final Set<Integer> SUPPORTED_GRADE_SCALES = Set.of(10, 20, 100);
 
   public record CsvExportData(String filename, String content) {}
 
@@ -38,7 +43,8 @@ public class SessionReportApplicationService {
       int correctCount,
       int totalQuestions,
       double accuracyRate,
-      @Nullable String avatarId) {
+      @Nullable String avatarId,
+      @Nullable Integer averageResponseTimeMs) {
     public ParticipantReportView(
         int rank,
         String participantName,
@@ -46,7 +52,34 @@ public class SessionReportApplicationService {
         int correctCount,
         int totalQuestions,
         double accuracyRate) {
-      this(rank, participantName, totalScore, correctCount, totalQuestions, accuracyRate, null);
+      this(
+          rank,
+          participantName,
+          totalScore,
+          correctCount,
+          totalQuestions,
+          accuracyRate,
+          null,
+          null);
+    }
+
+    public ParticipantReportView(
+        int rank,
+        String participantName,
+        int totalScore,
+        int correctCount,
+        int totalQuestions,
+        double accuracyRate,
+        @Nullable String avatarId) {
+      this(
+          rank,
+          participantName,
+          totalScore,
+          correctCount,
+          totalQuestions,
+          accuracyRate,
+          avatarId,
+          null);
     }
   }
 
@@ -58,10 +91,34 @@ public class SessionReportApplicationService {
       String questionLabel,
       String questionType,
       @Nullable String pictureUrl,
+      @Nullable String secondaryPictureUrl,
       int totalAnswers,
       int correctAnswers,
       double successRate,
-      List<AnswerStatView> answers) {}
+      @Nullable Integer averageResponseTimeMs,
+      List<AnswerStatView> answers) {
+    public QuestionReportView(
+        int slideIndex,
+        String questionLabel,
+        String questionType,
+        @Nullable String pictureUrl,
+        int totalAnswers,
+        int correctAnswers,
+        double successRate,
+        List<AnswerStatView> answers) {
+      this(
+          slideIndex,
+          questionLabel,
+          questionType,
+          pictureUrl,
+          null,
+          totalAnswers,
+          correctAnswers,
+          successRate,
+          null,
+          answers);
+    }
+  }
 
   public record SessionReportView(
       UUID sessionId,
@@ -74,6 +131,10 @@ public class SessionReportApplicationService {
       int totalQuestions,
       double averageScore,
       double averageAccuracyRate,
+      double medianAccuracyRate,
+      double minAccuracyRate,
+      double maxAccuracyRate,
+      @Nullable Integer averageResponseTimeMs,
       List<ParticipantReportView> participants,
       List<QuestionReportView> questions) {}
 
@@ -143,22 +204,36 @@ public class SessionReportApplicationService {
 
   @Transactional(readOnly = true)
   public CsvExportData buildCsvExport(UUID sessionId, UUID requesterId) {
+    return buildCsvExport(sessionId, requesterId, DEFAULT_GRADE_SCALE);
+  }
+
+  @Transactional(readOnly = true)
+  public CsvExportData buildCsvExport(UUID sessionId, UUID requesterId, int scale) {
+    validateGradeScale(scale);
     final var session =
         sessionStore
             .findSessionById(sessionId)
             .orElseThrow(() -> SessionDomainException.notFound("Session not found"));
     session.assertHost(requesterId);
-    return generateCsvFromSession(session);
+    return generateCsvFromSession(session, scale);
   }
 
   public CsvExportData generateCsvFromSession(Session session) {
+    return generateCsvFromSession(session, DEFAULT_GRADE_SCALE);
+  }
+
+  public CsvExportData generateCsvFromSession(Session session, int scale) {
+    validateGradeScale(scale);
     final var participants = session.getRankedActiveParticipants();
     final var totalQuestions = session.getTotalSlides();
     final var answersByParticipant =
         Session.indexAnswersByParticipantAndSlide(session.getSessionAnswers());
 
     final var sb = new StringBuilder(UTF8_BOM);
-    sb.append("Rang,Pseudo,Score Total,Bonnes Réponses,Total Questions,Taux de Réussite (%)\n");
+    sb.append("Rang,Pseudo,Score Total,Bonnes Réponses,Total Questions,")
+        .append("Taux de Réussite (%),Note (/")
+        .append(scale)
+        .append("),Temps moyen (s)\n");
 
     var rank = 1;
     for (final var p : participants) {
@@ -171,20 +246,35 @@ public class SessionReportApplicationService {
       }
       final var accuracy =
           totalQuestions > 0 ? (double) correctCount / totalQuestions * 100.0 : 0.0;
+      final var grade =
+          totalQuestions > 0 ? round1((double) correctCount / totalQuestions * scale) : 0.0;
+      final var avgResponseTimeMs = computeAverageResponseTimeMs(slideAnswers.values());
+      final var avgResponseSeconds =
+          avgResponseTimeMs != null
+              ? String.format(Locale.US, "%.1f", avgResponseTimeMs / 1000.0)
+              : "";
       sb.append(
           String.format(
               Locale.US,
-              "%d,%s,%d,%d,%d,%.1f%%\n",
+              "%d,%s,%d,%d,%d,%.1f%%,%.1f,%s\n",
               rank++,
               escapeCsvCell(p.name()),
               p.score(),
               correctCount,
               totalQuestions,
-              accuracy));
+              accuracy,
+              grade,
+              avgResponseSeconds));
     }
 
     final var filename = "session-" + session.getNumber().value() + "-resultats.csv";
     return new CsvExportData(filename, sb.toString());
+  }
+
+  public static void validateGradeScale(int scale) {
+    if (!SUPPORTED_GRADE_SCALES.contains(scale)) {
+      throw SessionDomainException.badRequest("Le barème de notation doit être 10, 20 ou 100");
+    }
   }
 
   @Transactional(readOnly = true)
@@ -230,6 +320,7 @@ public class SessionReportApplicationService {
 
     var rank = 1;
     final var participantReports = new ArrayList<ParticipantReportView>(totalParticipants);
+    final var accuracyRates = new ArrayList<Double>(totalParticipants);
     var totalScoreSum = 0L;
     var totalAccuracySum = 0.0;
 
@@ -245,6 +336,8 @@ public class SessionReportApplicationService {
           totalQuestions > 0 ? (double) correctCount / totalQuestions * 100.0 : 0.0;
       totalScoreSum += p.score();
       totalAccuracySum += accuracyRate;
+      accuracyRates.add(accuracyRate);
+      final var participantAvgResponseTimeMs = computeAverageResponseTimeMs(slideMap.values());
 
       participantReports.add(
           new ParticipantReportView(
@@ -253,14 +346,36 @@ public class SessionReportApplicationService {
               p.score(),
               correctCount,
               totalQuestions,
-              Math.round(accuracyRate * 10.0) / 10.0,
-              p.avatarId()));
+              round1(accuracyRate),
+              p.avatarId(),
+              participantAvgResponseTimeMs));
     }
 
     final var averageScore =
         totalParticipants > 0 ? (double) totalScoreSum / totalParticipants : 0.0;
     final var averageAccuracyRate =
         totalParticipants > 0 ? totalAccuracySum / totalParticipants : 0.0;
+    final double medianAccuracyRate;
+    final double minAccuracyRate;
+    final double maxAccuracyRate;
+    if (accuracyRates.isEmpty()) {
+      medianAccuracyRate = 0.0;
+      minAccuracyRate = 0.0;
+      maxAccuracyRate = 0.0;
+    } else {
+      Collections.sort(accuracyRates);
+      minAccuracyRate = round1(accuracyRates.get(0));
+      maxAccuracyRate = round1(accuracyRates.get(accuracyRates.size() - 1));
+      final var mid = accuracyRates.size() / 2;
+      medianAccuracyRate =
+          accuracyRates.size() % 2 == 1
+              ? round1(accuracyRates.get(mid))
+              : round1((accuracyRates.get(mid - 1) + accuracyRates.get(mid)) / 2.0);
+    }
+
+    final var activeAnswers =
+        allAnswers.stream().filter(a -> !kickedNames.contains(a.participantName())).toList();
+    final var sessionAverageResponseTimeMs = computeAverageResponseTimeMs(activeAnswers);
 
     final var questionReports = new ArrayList<QuestionReportView>(slides.size());
     for (var idx = 0; idx < slides.size(); idx++) {
@@ -273,6 +388,7 @@ public class SessionReportApplicationService {
           (int) slideAnswers.stream().filter(SessionAnswerRecord::isCorrect).count();
       final var successRate =
           slideTotalAnswers > 0 ? (double) slideCorrectAnswers / slideTotalAnswers * 100.0 : 0.0;
+      final var questionAvgResponseTimeMs = computeAverageResponseTimeMs(slideAnswers);
 
       final var answerStats = buildAnswerStats(slide, slideAnswers, slideTotalAnswers);
       questionReports.add(
@@ -281,9 +397,11 @@ public class SessionReportApplicationService {
               slide.label() != null ? slide.label() : "",
               slide.normalizedType(),
               StagedPictureManager.normalizePublicUrl(slide.pictureFilename()),
+              StagedPictureManager.normalizePublicUrl(slide.secondaryPictureFilename()),
               slideTotalAnswers,
               slideCorrectAnswers,
-              Math.round(successRate * 10.0) / 10.0,
+              round1(successRate),
+              questionAvgResponseTimeMs,
               answerStats));
     }
 
@@ -296,10 +414,32 @@ public class SessionReportApplicationService {
         session.getEndedAt() != null ? session.getEndedAt().position() : null,
         totalParticipants,
         totalQuestions,
-        Math.round(averageScore * 10.0) / 10.0,
-        Math.round(averageAccuracyRate * 10.0) / 10.0,
+        round1(averageScore),
+        round1(averageAccuracyRate),
+        medianAccuracyRate,
+        minAccuracyRate,
+        maxAccuracyRate,
+        sessionAverageResponseTimeMs,
         participantReports,
         questionReports);
+  }
+
+  private static double round1(double value) {
+    return Math.round(value * 10.0) / 10.0;
+  }
+
+  private static @Nullable Integer computeAverageResponseTimeMs(
+      Collection<SessionAnswerRecord> answers) {
+    var sum = 0L;
+    var count = 0;
+    for (final var answer : answers) {
+      final var rt = answer.responseTimeMs();
+      if (rt != null) {
+        sum += rt;
+        count++;
+      }
+    }
+    return count > 0 ? (int) Math.round((double) sum / count) : null;
   }
 
   private static List<AnswerStatView> buildAnswerStats(

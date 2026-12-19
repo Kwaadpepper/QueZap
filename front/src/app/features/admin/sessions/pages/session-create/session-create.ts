@@ -13,17 +13,29 @@ import { firstValueFrom } from 'rxjs'
 import * as zod from 'zod/v4'
 
 import { Pagination } from '@quezap/core/types'
+import { extractYoutubeVideoId } from '@quezap/core/utils/youtube-url'
 import { QuezapWithTheme } from '@quezap/domain/models'
 import { FieldError } from '@quezap/shared/directives/field-error'
 
 import { QUEZAP_SERVICE } from '../../../quezaps/services/quezap'
+import { AudioStudioPanel } from '../../components/audio-studio-panel/audio-studio-panel'
+import { AudioPreset } from '../../services/quiz-audio-engine/quiz-audio-engine'
 import { SESSION_SERVICE, SessionProgressionMode } from '../../services/session'
 import { SessionPageStore } from '../../stores'
 
 @Component({
   selector: 'quizz-session-create',
   standalone: true,
-  imports: [Button, InputText, Select, FormsModule, FormField, FieldError, RouterLink],
+  imports: [
+    Button,
+    InputText,
+    Select,
+    FormsModule,
+    FormField,
+    FieldError,
+    RouterLink,
+    AudioStudioPanel,
+  ],
   templateUrl: './session-create.html',
 })
 export class SessionCreate {
@@ -48,6 +60,16 @@ export class SessionCreate {
   readonly model = signal({ name: '', quezapId: '' })
   readonly progressionMode = signal<SessionProgressionMode>('MANUAL')
   readonly explanationDurationSeconds = signal<number>(15)
+  readonly audioPreset = signal<AudioPreset>('TV_QUIZ')
+  readonly lobbyYoutubeUrl = signal<string>('')
+
+  readonly lobbyYoutubeVideoId = computed(() =>
+    extractYoutubeVideoId(this.lobbyYoutubeUrl()),
+  )
+
+  readonly isLobbyYoutubeUrlInvalid = computed(() =>
+    this.lobbyYoutubeUrl().trim().length > 0 && this.lobbyYoutubeVideoId() === null,
+  )
 
   readonly progressionModeOptions: { label: string, value: SessionProgressionMode }[] = [
     { label: 'Manuel', value: 'MANUAL' },
@@ -116,13 +138,23 @@ export class SessionCreate {
     this.explanationDurationSeconds.set(seconds)
   }
 
+  updateAudioPreset(preset: AudioPreset) {
+    this.audioPreset.set(preset)
+  }
+
+  updateLobbyYoutubeUrl(url: string) {
+    this.lobbyYoutubeUrl.set(url)
+  }
+
   onSave(presentAfterCreate = false): Promise<boolean> {
-    if (!this.sessionForm().valid()) {
+    if (!this.sessionForm().valid() || this.isLobbyYoutubeUrlInvalid()) {
       this.sessionForm().markAsTouched()
       this.sessionForm.name().markAsDirty()
       this.sessionForm.quezapId().markAsDirty()
       return Promise.resolve(false)
     }
+
+    const trimmedLobbyYoutubeUrl = this.lobbyYoutubeUrl().trim()
 
     return submit(this.sessionForm, async (f) => {
       try {
@@ -131,6 +163,8 @@ export class SessionCreate {
             .createSession(f.quezapId().value(), f.name().value(), {
               progressionMode: this.progressionMode(),
               explanationDurationSeconds: this.explanationDurationSeconds(),
+              audioPreset: this.audioPreset(),
+              ...(trimmedLobbyYoutubeUrl ? { lobbyYoutubeUrl: trimmedLobbyYoutubeUrl } : {}),
             })
             .pipe(takeUntilDestroyed(this.destroyRef)),
           { defaultValue: undefined },

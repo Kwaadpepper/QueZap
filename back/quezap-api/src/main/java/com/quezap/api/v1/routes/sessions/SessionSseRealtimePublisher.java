@@ -184,7 +184,13 @@ public class SessionSseRealtimePublisher implements SessionRealtimePublisher {
             .toList();
     final var safeQuestion =
         new SafeQuestionDto(
-            q.id(), q.type(), q.label(), q.pictureUrl(), q.backgroundPictureUrl(), safeAnswers);
+            q.id(),
+            q.type(),
+            q.label(),
+            q.pictureUrl(),
+            q.secondaryPictureUrl(),
+            q.backgroundPictureUrl(),
+            safeAnswers);
     return new QuestionStartPayload(
         event.slideIndex(),
         event.totalSlides(),

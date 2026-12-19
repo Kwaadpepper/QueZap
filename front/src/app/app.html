@@ -70,11 +70,6 @@
   <quizz-debugbar />
   <router-outlet />
 
-  <p-toast
-    position="bottom-left"
-    [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
-  />
-
   <quizz-scroll-top [showButton]="showScrollTopButton()" (clicked)="onScrollTopClick()" />
 </main>
 
@@ -84,3 +79,8 @@
     <quizz-footer />
   </footer>
 }
+
+<p-toast
+  position="bottom-left"
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+/>

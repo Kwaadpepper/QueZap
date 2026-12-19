@@ -32,7 +32,7 @@ import { ForbidenError, NotFoundError, ServiceError, UnauthorizedError } from '@
 import { PageOf, Pagination, ServiceOutput, toPageBasedPagination } from '@quezap/core/types'
 import { Session, SessionCode, SessionId } from '@quezap/domain/models'
 
-import { CreateSessionOptions, SessionService } from './session'
+import { CreateSessionOptions, ReportGradeScale, SessionService } from './session'
 
 @Injectable({ providedIn: 'root' })
 export class SessionHttpService implements SessionService {
@@ -126,6 +126,8 @@ export class SessionHttpService implements SessionService {
     name: string,
     options?: CreateSessionOptions,
   ): ServiceOutput<SessionCreatedDto> {
+    const trimmedLobbyYoutubeUrl = options?.lobbyYoutubeUrl?.trim()
+
     return from(
       create1({
         body: {
@@ -135,6 +137,8 @@ export class SessionHttpService implements SessionService {
           ...(options?.explanationDurationSeconds !== undefined
             ? { explanationDurationSeconds: options.explanationDurationSeconds }
             : {}),
+          ...(options?.audioPreset ? { audioPreset: options.audioPreset } : {}),
+          ...(trimmedLobbyYoutubeUrl ? { lobbyYoutubeUrl: trimmedLobbyYoutubeUrl } : {}),
         },
       }),
     ).pipe(
@@ -319,10 +323,11 @@ export class SessionHttpService implements SessionService {
     )
   }
 
-  exportCsv(id: string): ServiceOutput<Blob> {
+  exportCsv(id: string, scale?: ReportGradeScale): ServiceOutput<Blob> {
     return from(
       sdkExportCsv({
         path: { id },
+        ...(scale !== undefined ? { query: { scale } } : {}),
         responseType: 'blob',
       } as Options<ExportCsvData, false> & { responseType: 'blob' }),
     ).pipe(

@@ -33,6 +33,7 @@ import {
   QuestionTimer, QuizzQuestionView,
 } from '../../components/question-view'
 import { QuestionIcon, QuestionIconType } from '../../components/question-view/parts/question-icon/question-icon'
+import { ScoreTransitionCard } from '../../components/score-transition-card/score-transition-card'
 import { isNoMoreQuestions, isWaitingQuestion, NoMoreQuestions } from '../../services'
 import { ActiveSessionPersistence } from '../../services/active-session-persistence/active-session-persistence'
 import { ActiveSessionStore, TimerStore } from '../../stores'
@@ -57,6 +58,7 @@ import { ActiveSessionStore, TimerStore } from '../../stores'
     QRCodeComponent,
     UiIcon,
     PodiumBadge,
+    ScoreTransitionCard,
   ],
 })
 export class QuizzRunner {
@@ -87,6 +89,12 @@ export class QuizzRunner {
 
   protected readonly question = signal<QuestionWithAnswers | undefined>(undefined)
   protected readonly lastReveal = computed(() => this.sessionStore.lastReveal())
+  protected readonly slideProgress = computed(() => this.sessionStore.slideProgress())
+  protected readonly myProgressStats = computed(() => this.sessionStore.myProgressStats())
+  protected readonly showScoreTransitionCard = computed(
+    () => this.myProgressStats() !== undefined || this.slideProgress() !== undefined,
+  )
+
   protected readonly isSessionPaused = computed(() => this.sessionStore.isSessionPaused())
   protected readonly pauseShowJoinCode = computed(() => this.sessionStore.pauseShowJoinCode())
   protected readonly sessionCode = computed(() => this.sessionStore.session()?.code ?? '')

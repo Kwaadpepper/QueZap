@@ -27,22 +27,115 @@
           <i class="pi pi-spin pi-spinner text-3xl text-indigo-500"></i>
           <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Téléversement de l'image en cours...</span>
         </div>
-      } @else if (question().picture) {
-        <div class="relative inline-block max-w-full">
-          <img
-            alt="Image de la question"
-            class="max-h-[30dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-64"
-            [src]="question().picture"
-          />
+      } @else if (question().picture && question().secondaryPicture) {
+        <div
+          class="flex w-full flex-col items-center justify-center gap-3 sm:flex-row"
+          data-testid="dual-question-images"
+        >
+          <div class="relative flex min-w-0 flex-1 justify-center">
+            <div class="relative inline-block max-w-full">
+              <span
+                class="pointer-events-none absolute top-2 left-2 z-10 flex size-6 items-center justify-center rounded-full bg-slate-900/75 text-xs font-bold text-white shadow-sm backdrop-blur-xs"
+                data-testid="picture-badge-1"
+                aria-hidden="true"
+              >
+                1
+              </span>
+              <img
+                alt="Image de la question"
+                class="max-h-[26dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-56"
+                [src]="question().picture"
+              />
+              <button
+                type="button"
+                class="absolute top-2 right-2 flex size-9 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+                title="Supprimer l'image 1"
+                aria-label="Supprimer l'image de la question"
+                (click)="removePicture()"
+              >
+                <i class="pi pi-times text-sm"></i>
+              </button>
+            </div>
+          </div>
+
           <button
             type="button"
-            class="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
-            title="Supprimer l'image"
-            aria-label="Supprimer l'image de la question"
-            (click)="removePicture()"
+            class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white/90 text-base font-bold text-slate-700 shadow-md transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 focus:ring-2 focus:ring-indigo-400 focus:outline-hidden dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:bg-indigo-950/80 dark:hover:text-indigo-300"
+            title="Inverser l'ordre des 2 images"
+            aria-label="Inverser l'ordre des 2 images"
+            data-testid="swap-pictures-btn"
+            (click)="swapPictures()"
           >
-            <i class="pi pi-times"></i>
+            <span aria-hidden="true">⇄</span>
           </button>
+
+          <div class="relative flex min-w-0 flex-1 justify-center">
+            <div class="relative inline-block max-w-full">
+              <span
+                class="pointer-events-none absolute top-2 left-2 z-10 flex size-6 items-center justify-center rounded-full bg-slate-900/75 text-xs font-bold text-white shadow-sm backdrop-blur-xs"
+                data-testid="picture-badge-2"
+                aria-hidden="true"
+              >
+                2
+              </span>
+              <img
+                alt="Seconde image de la question"
+                class="max-h-[26dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-56"
+                [src]="question().secondaryPicture"
+              />
+              <button
+                type="button"
+                class="absolute top-2 right-2 flex size-9 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+                title="Supprimer l'image 2"
+                aria-label="Supprimer la seconde image de la question"
+                (click)="removeSecondaryPicture()"
+              >
+                <i class="pi pi-times text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else if (question().picture) {
+        <div class="flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
+          <div class="relative inline-block max-w-full">
+            <img
+              alt="Image de la question"
+              class="max-h-[30dvh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-300 sm:max-h-64"
+              [src]="question().picture"
+            />
+            <button
+              type="button"
+              class="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 focus:ring-2 focus:ring-red-400 focus:outline-hidden"
+              title="Supprimer l'image"
+              aria-label="Supprimer l'image de la question"
+              (click)="removePicture()"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+
+          <div
+            class="flex min-h-24 w-full max-w-44 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 p-3 text-center backdrop-blur-xs dark:border-slate-600 dark:bg-slate-800/70"
+            data-testid="secondary-picture-upload-slot"
+          >
+            @if (isUploadingSecondary()) {
+              <i class="pi pi-spin pi-spinner text-xl text-indigo-500"></i>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Téléversement…</span>
+            } @else {
+              <p-fileupload
+                mode="basic"
+                chooseLabel="+ 2e image"
+                chooseIcon="pi pi-images"
+                chooseStyleClass="p-button-outlined p-button-secondary p-button-sm min-h-10"
+                accept="image/jpeg,image/png,image/webp"
+                [maxFileSize]="5242880"
+                [auto]="true"
+                [customUpload]="true"
+                (onSelect)="onSecondaryUpload($event)"
+              />
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Max 2 images</span>
+            }
+          </div>
         </div>
       } @else {
         <p-fileupload

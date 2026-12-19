@@ -79,9 +79,21 @@ public interface QuezapDataPort {
       String type,
       String label,
       @Nullable String pictureFilename,
+      @Nullable String secondaryPictureFilename,
       @Nullable String backgroundPictureFilename,
       ThemeSummary theme,
-      List<AnswerDetails> answers) {}
+      List<AnswerDetails> answers) {
+    public QuestionDetails(
+        UUID id,
+        String type,
+        String label,
+        @Nullable String pictureFilename,
+        @Nullable String backgroundPictureFilename,
+        ThemeSummary theme,
+        List<AnswerDetails> answers) {
+      this(id, type, label, pictureFilename, null, backgroundPictureFilename, theme, answers);
+    }
+  }
 
   record QuezapSlideDetails(
       int questionOrder, int timerSeconds, int points, QuestionDetails question) {}
@@ -120,6 +132,7 @@ public interface QuezapDataPort {
       String label,
       @Nullable String type,
       @Nullable String pictureFilename,
+      @Nullable String secondaryPictureFilename,
       @Nullable String backgroundPictureFilename,
       @Nullable UUID themeId,
       @Nullable String themeName,
@@ -132,7 +145,28 @@ public interface QuezapDataPort {
         @Nullable UUID themeId,
         @Nullable String themeName,
         @Nullable List<AnswerInput> answers) {
-      this(id, label, type, pictureFilename, null, themeId, themeName, answers);
+      this(id, label, type, pictureFilename, null, null, themeId, themeName, answers);
+    }
+
+    public InlineQuestionInput(
+        @Nullable UUID id,
+        String label,
+        @Nullable String type,
+        @Nullable String pictureFilename,
+        @Nullable String backgroundPictureFilename,
+        @Nullable UUID themeId,
+        @Nullable String themeName,
+        @Nullable List<AnswerInput> answers) {
+      this(
+          id,
+          label,
+          type,
+          pictureFilename,
+          null,
+          backgroundPictureFilename,
+          themeId,
+          themeName,
+          answers);
     }
   }
 

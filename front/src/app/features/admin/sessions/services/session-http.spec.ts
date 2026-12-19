@@ -94,6 +94,34 @@ describe('SessionHttpService', () => {
     expect(isSuccess(result)).toBe(true)
   })
 
+  it('should forward audioPreset and trimmed lobbyYoutubeUrl when creating session', async () => {
+    const spy = jest.spyOn(sdk, 'create1').mockResolvedValueOnce({
+      data: { id: 'sess-audio', number: 44, code: 'QZ0044' },
+      error: undefined,
+    } as never)
+
+    const result = await firstValueFrom(
+      service.createSession('quiz-1', 'Session Audio', {
+        progressionMode: 'MANUAL',
+        explanationDurationSeconds: 15,
+        audioPreset: 'ARCADE',
+        lobbyYoutubeUrl: '  https://youtu.be/dQw4w9WgXcQ  ',
+      }),
+    )
+
+    expect(spy).toHaveBeenCalledWith({
+      body: {
+        quezapId: 'quiz-1',
+        name: 'Session Audio',
+        progressionMode: 'MANUAL',
+        explanationDurationSeconds: 15,
+        audioPreset: 'ARCADE',
+        lobbyYoutubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
+      },
+    })
+    expect(isSuccess(result)).toBe(true)
+  })
+
   it('should export CSV as Blob via sdk exportCsv', async () => {
     const csvBlob = new Blob(['rank,name,score\n1,Alice,1000\n'], { type: 'text/csv' })
     const spy = jest.spyOn(sdk, 'exportCsv').mockResolvedValueOnce({
@@ -111,6 +139,23 @@ describe('SessionHttpService', () => {
     if (isSuccess(result)) {
       expect(result.result).toBe(csvBlob)
     }
+  })
+
+  it('should forward scale query parameter to sdk exportCsv when provided', async () => {
+    const csvBlob = new Blob(['rank,name,note\n1,Alice,10.0\n'], { type: 'text/csv' })
+    const spy = jest.spyOn(sdk, 'exportCsv').mockResolvedValueOnce({
+      data: csvBlob,
+      error: undefined,
+    } as never)
+
+    const result = await firstValueFrom(service.exportCsv('sess-1', 10))
+
+    expect(spy).toHaveBeenCalledWith({
+      path: { id: 'sess-1' },
+      query: { scale: 10 },
+      responseType: 'blob',
+    })
+    expect(isSuccess(result)).toBe(true)
   })
 
   it('should return failure when exportCsv rejects', async () => {

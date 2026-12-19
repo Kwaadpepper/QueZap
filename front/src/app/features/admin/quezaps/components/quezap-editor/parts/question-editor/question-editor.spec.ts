@@ -185,4 +185,122 @@ describe('QuestionEditor', () => {
     expect(main.classList.contains('quezap-theme-background')).toBe(true)
     expect(fixture.nativeElement.querySelector('[data-testid="canvas-background-veil"]')).toBeNull()
   })
+
+  it('should render "+ 2e image" dashed slot with 1 image, and hide upload slot with 2 images (strict max 2)', () => {
+    const img1 = '/quezap-public-images/pictures/questions/first.webp' as PictureUrl
+    const img2 = '/quezap-public-images/pictures/questions/second.webp' as PictureUrl
+    const el = fixture.nativeElement as HTMLElement
+
+    // 0 images: single upload button, no secondary slot, no dual layout
+    expect(el.querySelector('[data-testid="secondary-picture-upload-slot"]')).toBeNull()
+    expect(el.querySelector('[data-testid="dual-question-images"]')).toBeNull()
+
+    // 1 image: shows compact "+ 2e image" dashed slot beside image 1
+    store.updateQuestionAtIdx(0, { ...store.selectedQuestion(), picture: img1 })
+    fixture.detectChanges()
+    expect(el.querySelector('[data-testid="secondary-picture-upload-slot"]')).toBeTruthy()
+    expect(el.querySelector('[data-testid="dual-question-images"]')).toBeNull()
+
+    // Upload 2nd image via PictureUploadService
+    const uploadService = TestBed.inject(PictureUploadService)
+    const mockFile = new File(['img2'], 'second.png', { type: 'image/png' })
+    const uploadSpy = jest.spyOn(uploadService, 'upload').mockReturnValue(
+      of({
+        kind: 'success' as const,
+        result: {
+          pictureUrl: img2,
+          objectKey: 'pictures/questions/second.webp',
+          expiresAt: '2026-11-02T12:00:00Z',
+        },
+      }),
+    )
+
+    component['onSecondaryUpload']({ files: [mockFile], originalEvent: new Event('change') })
+    fixture.detectChanges()
+
+    expect(uploadSpy).toHaveBeenCalledWith(mockFile, 'QUESTION')
+    expect(store.selectedQuestion().secondaryPicture).toBe(img2)
+    expect(el.querySelector('[data-testid="dual-question-images"]')).toBeTruthy()
+    expect(el.querySelector('[data-testid="secondary-picture-upload-slot"]')).toBeNull()
+    expect(el.querySelector('[data-testid="picture-badge-1"]')?.textContent?.trim()).toBe('1')
+    expect(el.querySelector('[data-testid="picture-badge-2"]')?.textContent?.trim()).toBe('2')
+
+    // Strict max 2: attempting a third upload is ignored
+    uploadSpy.mockClear()
+    component['onSecondaryUpload']({ files: [mockFile], originalEvent: new Event('change') })
+    expect(uploadSpy).not.toHaveBeenCalled()
+  })
+
+  it('should swap images with ⇄ button and promote image 2 to image 1 when image 1 is deleted', () => {
+    const img1 = '/quezap-public-images/pictures/questions/one.webp' as PictureUrl
+    const img2 = '/quezap-public-images/pictures/questions/two.webp' as PictureUrl
+    store.updateQuestionAtIdx(0, {
+      ...store.selectedQuestion(),
+      picture: img1,
+      secondaryPicture: img2,
+    })
+    fixture.detectChanges()
+
+    const swapBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector('[data-testid="swap-pictures-btn"]')
+    expect(swapBtn).toBeTruthy()
+    expect(swapBtn?.getAttribute('aria-label')).toBe('Inverser l\'ordre des 2 images')
+    swapBtn?.click()
+    fixture.detectChanges()
+
+    expect(store.selectedQuestion().picture).toBe(img2)
+    expect(store.selectedQuestion().secondaryPicture).toBe(img1)
+
+    // Deleting image 1 promotes image 2 (img1) to image 1
+    const removeFirstBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      'button[aria-label="Supprimer l\'image de la question"]',
+    )
+    removeFirstBtn?.click()
+    fixture.detectChanges()
+
+    expect(store.selectedQuestion().picture).toBe(img1)
+    expect(store.selectedQuestion().secondaryPicture).toBeUndefined()
+    expect(fixture.nativeElement.querySelector('[data-testid="secondary-picture-upload-slot"]')).toBeTruthy()
+  })
+
+  it('should delete secondary image without affecting image 1 and toast on secondary upload failure', () => {
+    const img1 = '/quezap-public-images/pictures/questions/one.webp' as PictureUrl
+    const img2 = '/quezap-public-images/pictures/questions/two.webp' as PictureUrl
+    store.updateQuestionAtIdx(0, {
+      ...store.selectedQuestion(),
+      picture: img1,
+      secondaryPicture: img2,
+    })
+    fixture.detectChanges()
+
+    const removeSecondBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      'button[aria-label="Supprimer la seconde image de la question"]',
+    )
+    removeSecondBtn?.click()
+    fixture.detectChanges()
+
+    expect(store.selectedQuestion().picture).toBe(img1)
+    expect(store.selectedQuestion().secondaryPicture).toBeUndefined()
+
+    const uploadService = TestBed.inject(PictureUploadService)
+    const messageService = TestBed.inject(MessageService)
+    const toastSpy = jest.spyOn(messageService, 'add')
+    const mockFile = new File(['bad'], 'bad.png', { type: 'image/png' })
+    jest.spyOn(uploadService, 'upload').mockReturnValue(
+      of({
+        kind: 'failure' as const,
+        error: new ValidationError({}, 'Fichier trop lourd'),
+      }),
+    )
+
+    component['onSecondaryUpload']({ files: [mockFile], originalEvent: new Event('change') })
+    fixture.detectChanges()
+
+    expect(component['isUploadingSecondary']()).toBe(false)
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'error',
+        detail: 'Fichier trop lourd',
+      }),
+    )
+  })
 })

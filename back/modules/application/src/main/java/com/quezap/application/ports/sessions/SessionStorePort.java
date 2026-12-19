@@ -31,7 +31,10 @@ public interface SessionStorePort {
       boolean isPaused,
       boolean pauseShowJoinCode,
       int explanationDurationSeconds,
-      boolean mobileCorrectionEnabled) {
+      boolean mobileCorrectionEnabled,
+      String audioPreset,
+      @Nullable String lobbyYoutubeUrl,
+      @Nullable String lobbyYoutubeVideoId) {
     public SessionSummary(
         UUID id,
         long number,
@@ -62,7 +65,47 @@ public interface SessionStorePort {
           isPaused,
           false,
           explanationDurationSeconds,
-          mobileCorrectionEnabled);
+          mobileCorrectionEnabled,
+          "TV_QUIZ",
+          null,
+          null);
+    }
+
+    public SessionSummary(
+        UUID id,
+        long number,
+        String name,
+        String status,
+        int currentSlideIndex,
+        int totalSlides,
+        int activeParticipantCount,
+        UUID authorId,
+        @Nullable Instant startedAt,
+        @Nullable Instant endedAt,
+        String progressionMode,
+        boolean isPaused,
+        boolean pauseShowJoinCode,
+        int explanationDurationSeconds,
+        boolean mobileCorrectionEnabled) {
+      this(
+          id,
+          number,
+          name,
+          status,
+          currentSlideIndex,
+          totalSlides,
+          activeParticipantCount,
+          authorId,
+          startedAt,
+          endedAt,
+          progressionMode,
+          isPaused,
+          pauseShowJoinCode,
+          explanationDurationSeconds,
+          mobileCorrectionEnabled,
+          "TV_QUIZ",
+          null,
+          null);
     }
   }
 

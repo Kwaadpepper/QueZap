@@ -150,6 +150,7 @@ public final class SessionEventAssembler {
             slide.normalizedType(),
             slide.label() != null ? slide.label() : "",
             toPublicPictureUrl(slide.pictureFilename()),
+            toPublicPictureUrl(slide.secondaryPictureFilename()),
             toPublicPictureUrl(slide.backgroundPictureFilename()),
             safeAnswers);
 

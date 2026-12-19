@@ -11,15 +11,15 @@ import {
 import { CashQuestion, PictureUrl, QuestionId, QuestionWithAnswers } from '@quezap/domain/models'
 import { ActiveSessionStore, TimerStore } from '@quezap/features/quizz/stores'
 
-import { Picture } from '../parts/picture/picture'
 import { QuestionAlert } from '../parts/question-alert/question-alert'
+import { QuestionMediaGallery } from '../parts/question-media-gallery/question-media-gallery'
 import { createAnswerSubmissionState } from '../parts/question-submission'
 import { SubmissionFeedback } from '../parts/submission-feedback/submission-feedback'
 
 @Component({
   selector: 'quizz-question-cash',
   imports: [
-    Picture,
+    QuestionMediaGallery,
     QuestionAlert,
     SubmissionFeedback,
   ],
@@ -46,6 +46,8 @@ export class CashQuestionView {
   protected readonly questionId = computed<QuestionId>(() => this.question().id)
   protected readonly phrase = computed<string>(() => this.question().value)
   protected readonly picture = computed<PictureUrl | undefined>(() => this.question().picture)
+  protected readonly secondaryPicture = computed<PictureUrl | undefined>(() => this.question().secondaryPicture)
+  protected readonly hasMedia = computed<boolean>(() => Boolean(this.picture() || this.secondaryPicture()))
 
   protected readonly isRevealing = computed<boolean>(() => this.sessionStore.lastReveal() !== undefined)
   protected readonly isSessionPaused = computed<boolean>(() => this.sessionStore.isSessionPaused())

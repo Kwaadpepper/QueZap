@@ -34,6 +34,7 @@ export type InlineQuestionRequest = {
     label: string;
     type?: string;
     pictureFilename?: string;
+    secondaryPictureFilename?: string;
     backgroundPictureFilename?: string;
     themeId?: string;
     themeName?: string;
@@ -90,6 +91,8 @@ export type CreateSessionRequest = {
     quezapId?: string;
     progressionMode?: string;
     explanationDurationSeconds?: number;
+    audioPreset?: string;
+    lobbyYoutubeUrl?: string;
 };
 
 export type SessionCreatedDto = {
@@ -361,6 +364,9 @@ export type SessionDetailDto = {
     pauseShowJoinCode?: boolean;
     explanationDurationSeconds?: number;
     mobileCorrectionEnabled?: boolean;
+    audioPreset?: string;
+    lobbyYoutubeUrl?: string;
+    lobbyYoutubeVideoId?: string;
 };
 
 export type LeaderboardEntryDto = {
@@ -391,9 +397,11 @@ export type QuestionReportDto = {
     questionLabel?: string;
     questionType?: string;
     pictureUrl?: string;
+    secondaryPictureUrl?: string;
     totalAnswers?: number;
     correctAnswers?: number;
     successRate?: number;
+    averageResponseTimeMs?: number;
     answers?: Array<QuestionAnswerStatDto>;
 };
 
@@ -405,6 +413,7 @@ export type SessionParticipantReportDto = {
     totalQuestions?: number;
     accuracyRate?: number;
     avatarId?: string;
+    averageResponseTimeMs?: number;
 };
 
 export type SessionReportDto = {
@@ -418,6 +427,10 @@ export type SessionReportDto = {
     totalQuestions?: number;
     averageScore?: number;
     averageAccuracyRate?: number;
+    medianAccuracyRate?: number;
+    minAccuracyRate?: number;
+    maxAccuracyRate?: number;
+    averageResponseTimeMs?: number;
     participants?: Array<SessionParticipantReportDto>;
     questions?: Array<QuestionReportDto>;
 };
@@ -458,6 +471,7 @@ export type QuestionDetailDto = {
     type?: string;
     label?: string;
     pictureUrl?: string;
+    secondaryPictureUrl?: string;
     backgroundPictureUrl?: string;
     theme?: ThemeDetailDto;
     answers?: Array<AnswerDetailDto>;
@@ -1382,12 +1396,34 @@ export type GetReportResponses = {
 
 export type GetReportResponse = GetReportResponses[keyof GetReportResponses];
 
+export type ExportReportCsvData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        scale?: number;
+    };
+    url: '/apiv1/sessions/{id}/report/export';
+};
+
+export type ExportReportCsvResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type ExportReportCsvResponse = ExportReportCsvResponses[keyof ExportReportCsvResponses];
+
 export type ExportCsvData = {
     body?: never;
     path: {
         id: string;
     };
-    query?: never;
+    query?: {
+        scale?: number;
+    };
     url: '/apiv1/sessions/{id}/export/csv';
 };
 

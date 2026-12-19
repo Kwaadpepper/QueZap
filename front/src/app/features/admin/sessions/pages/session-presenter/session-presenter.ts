@@ -7,7 +7,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 
 import { MessageService } from '@openng/optimus-ui/api'
-import { Image } from '@openng/optimus-ui/image'
 
 import { QRCodeComponent } from 'angularx-qrcode'
 
@@ -15,6 +14,7 @@ import { ForbidenError, ServiceError, UnauthorizedError } from '@quezap/core/err
 import { Config } from '@quezap/core/services/config/config'
 import { LayoutSettings } from '@quezap/core/services/layout/layout-settings'
 import { isFailure, isSuccess } from '@quezap/core/types'
+import { extractYoutubeVideoId } from '@quezap/core/utils/youtube-url'
 import { formatSessionCode } from '@quezap/domain/models'
 import { BrandLogo } from '@quezap/shared/components/brand-logo/brand-logo'
 import { ParticipantIcon } from '@quezap/shared/components/participant-icon/participant-icon'
@@ -24,7 +24,15 @@ import { UiIcon } from '@quezap/shared/components/ui-icon/ui-icon'
 import {
   QuestionIcon,
   QuestionIconType,
-} from '../../../../quizz/components/question-view/parts/question-icon/question-icon'
+  QuestionMediaGallery,
+} from '../../../../quizz/components/question-view/parts'
+import { AudioStudioPanel } from '../../components/audio-studio-panel/audio-studio-panel'
+import { LobbyYoutubePlayer } from '../../components/lobby-youtube-player/lobby-youtube-player'
+import {
+  AUDIO_PRESETS,
+  AudioPreset,
+  QuizAudioEngine,
+} from '../../services/quiz-audio-engine/quiz-audio-engine'
 import { SESSION_SERVICE } from '../../services/session'
 
 export type PresenterStage = 'LOBBY' | 'SYNCING' | 'QUESTION' | 'REVEAL' | 'LEADERBOARD' | 'PODIUM'
@@ -43,6 +51,7 @@ interface QuestionPresenterModel {
   title: string
   type?: string
   pictureUrl?: string
+  secondaryPictureUrl?: string
   backgroundPictureUrl?: string
   explanation?: string
   acceptedAnswers?: string[]
@@ -83,6 +92,7 @@ interface SseQuestion {
   label?: string
   pictureUrl?: string
   pictureFilename?: string
+  secondaryPictureUrl?: string
   backgroundPictureUrl?: string
   answers?: SseAnswer[]
 }
@@ -91,6 +101,7 @@ interface SsePayload {
   id?: string
   pictureUrl?: string
   pictureFilename?: string
+  secondaryPictureUrl?: string
   backgroundPictureUrl?: string
   participants?: SseParticipant[]
   timerSeconds?: number
@@ -126,7 +137,9 @@ interface SseEnvelope {
     RouterLink,
     QRCodeComponent,
     QuestionIcon,
-    Image,
+    QuestionMediaGallery,
+    AudioStudioPanel,
+    LobbyYoutubePlayer,
     ParticipantIcon,
     BrandLogo,
     UiIcon,
@@ -146,7 +159,10 @@ export class SessionPresenter implements OnInit, OnDestroy {
   private readonly config = inject(Config)
   private readonly messageService = inject(MessageService, { optional: true })
   private readonly layout = inject(LayoutSettings)
+  protected readonly audioEngine = inject(QuizAudioEngine)
 
+  protected readonly sessionAudioPreset = signal<AudioPreset>('TV_QUIZ')
+  protected readonly lobbyYoutubeVideoId = signal<string | null>(null)
   protected readonly autoReveal = signal<boolean>(true)
   protected readonly intermediateLeaderboard = signal<IntermediateLeaderboardEntry[]>([])
 
@@ -172,9 +188,14 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   protected readonly top5Entries = computed(() => this.leaderboard().slice(0, 5))
 
+  protected readonly hasQuestionMedia = computed<boolean>(() => {
+    const q = this.currentQuestion()
+    return Boolean(q.pictureUrl || q.secondaryPictureUrl)
+  })
+
   protected readonly isCenteredTextQuestion = computed<boolean>(() => {
     const q = this.currentQuestion()
-    return !q.pictureUrl && q.type !== 'CASH'
+    return !q.pictureUrl && !q.secondaryPictureUrl && q.type !== 'CASH'
   })
 
   protected readonly shouldHighlightReveal = computed<boolean>(() => {
@@ -391,7 +412,30 @@ export class SessionPresenter implements OnInit, OnDestroy {
   }
 
   protected showIntermediateLeaderboard(): void {
+    this.audioEngine.stopQuestionMusic()
+    this.audioEngine.playLeaderboard()
     this.stage.set('LEADERBOARD')
+  }
+
+  protected toggleAudioMute(): void {
+    void this.audioEngine.unlock()
+    this.audioEngine.toggleMuted()
+  }
+
+  protected onAudioPresetChange(preset: AudioPreset): void {
+    this.sessionAudioPreset.set(preset)
+    if (preset === 'NONE') {
+      this.audioEngine.stopQuestionMusic()
+      return
+    }
+    if (
+      this.stage() === 'QUESTION'
+      && !this.isPaused()
+      && this.questionDeadlineMs !== null
+      && this.questionDeadlineMs > Date.now()
+    ) {
+      this.audioEngine.startQuestionMusic(this.questionDeadlineMs, this.initialQuestionDuration() || 30)
+    }
   }
 
   protected readonly sessionId = signal<string>('')
@@ -643,6 +687,12 @@ export class SessionPresenter implements OnInit, OnDestroy {
     if (keyLower === 'f') {
       event.preventDefault()
       this.toggleFullscreen()
+      return
+    }
+
+    if (keyLower === 'm') {
+      event.preventDefault()
+      this.toggleAudioMute()
     }
   }
 
@@ -671,6 +721,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
   private syncPauseTiming(paused: boolean): void {
     if (paused) {
       this.clearEarlyRevealTimeout()
+      this.audioEngine.stopQuestionMusic()
       if (this.pausedAtMs === null) {
         this.pausedAtMs = Date.now()
       }
@@ -682,6 +733,13 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.pausedAtMs = null
       const total = this.lastKnownActiveTotal || this.participants().length
       this.maybeScheduleEarlyReveal(this.answersReceived(), total)
+      if (
+        this.stage() === 'QUESTION'
+        && this.questionDeadlineMs !== null
+        && this.questionDeadlineMs > Date.now()
+      ) {
+        this.audioEngine.startQuestionMusic(this.questionDeadlineMs, this.initialQuestionDuration() || 30)
+      }
     }
   }
 
@@ -705,10 +763,19 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.sessionCode.set(session.code || '')
       this.sessionName.set(session.name || '')
       if (session.participants && session.participants.length > 0) {
-        this.participants.set(
-          session.participants.map(p => ({ name: p.name || '', avatarId: p.avatarId ?? null })),
+        const mapped = session.participants.map(p => ({ name: p.name || '', avatarId: p.avatarId ?? null }))
+        this.knownParticipantKeys = new Set(
+          mapped.map(p => p.name.trim().toLowerCase()).filter(key => key.length > 0),
         )
+        this.participants.set(mapped)
       }
+      if (session.audioPreset && AUDIO_PRESETS.includes(session.audioPreset as AudioPreset)) {
+        const preset = session.audioPreset as AudioPreset
+        this.sessionAudioPreset.set(preset)
+        this.audioEngine.setPreset(preset)
+      }
+      const ytId = session.lobbyYoutubeVideoId || extractYoutubeVideoId(session.lobbyYoutubeUrl)
+      this.lobbyYoutubeVideoId.set(ytId ?? null)
       if (!isUuid && session.id) {
         if (this.eventSource) {
           this.eventSource.close()
@@ -750,6 +817,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
 
   protected launchPodiumAnimation(): void {
     this.clearPodiumTimeouts()
+    this.audioEngine.stopQuestionMusic()
+    this.audioEngine.playPodiumFanfare()
     const count = this.leaderboard().length
     if (count === 0) {
       this.podiumStep.set(3)
@@ -903,10 +972,14 @@ export class SessionPresenter implements OnInit, OnDestroy {
   private revealInFlight = false
   private nextStepInFlight = false
   private lastKnownActiveTotal = 0
+  private knownParticipantKeys = new Set<string>()
+  private revealSoundPlayedForSlide: number | null = null
+  private timeUpPlayedForSlide: number | null = null
 
   ngOnDestroy(): void {
     this.layout.asWebsite.set(true)
     this.layout.inContainer.set(true)
+    this.audioEngine.stopQuestionMusic()
     this.stopCountdown()
     this.clearEarlyRevealTimeout()
     this.stopExplanationCountdown()
@@ -997,6 +1070,12 @@ export class SessionPresenter implements OnInit, OnDestroy {
       this.timer.set(remaining)
       if (remaining <= 0) {
         this.stopCountdown()
+        this.audioEngine.stopQuestionMusic()
+        const slideIdx = this.currentQuestionIndex()
+        if (this.stage() === 'QUESTION' && this.timeUpPlayedForSlide !== slideIdx) {
+          this.timeUpPlayedForSlide = slideIdx
+          this.audioEngine.playTimeUp()
+        }
         if (this.isAutoRevealEffective() && this.stage() === 'QUESTION') {
           this.revealAnswers()
         }
@@ -1221,12 +1300,21 @@ export class SessionPresenter implements OnInit, OnDestroy {
     switch (envelope.type) {
       case 'LOBBY_STATE':
         if (envelope.payload?.participants) {
-          this.participants.set(
-            envelope.payload.participants.map((p: SseParticipant) => ({
-              name: p.name,
-              avatarId: p.avatarId ?? null,
-            })),
+          const incoming = envelope.payload.participants.map((p: SseParticipant) => ({
+            name: p.name,
+            avatarId: p.avatarId ?? null,
+          }))
+          const hasNewParticipant = incoming.some((p) => {
+            const key = p.name.trim().toLowerCase()
+            return key.length > 0 && !this.knownParticipantKeys.has(key)
+          })
+          this.knownParticipantKeys = new Set(
+            incoming.map(p => p.name.trim().toLowerCase()).filter(key => key.length > 0),
           )
+          this.participants.set(incoming)
+          if (hasNewParticipant && this.stage() === 'LOBBY') {
+            this.audioEngine.playPlayerJoined()
+          }
         }
         break
       case 'SESSION_STARTED':
@@ -1240,6 +1328,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
           this.stopExplanationCountdown()
           this.stopNextTransition()
           this.revealedSlideIndex = null
+          this.revealSoundPlayedForSlide = null
+          this.timeUpPlayedForSlide = null
           this.revealInFlight = false
           this.nextStepInFlight = false
           this.lastKnownActiveTotal = this.participants().length
@@ -1268,6 +1358,10 @@ export class SessionPresenter implements OnInit, OnDestroy {
               || payload.pictureUrl
               || payload.pictureFilename
               || (q as { picture?: string }).picture
+          const secondaryPictureUrl
+            = q.secondaryPictureUrl
+              || payload.secondaryPictureUrl
+              || undefined
           const backgroundPictureUrl = q.backgroundPictureUrl || payload.backgroundPictureUrl || undefined
           let mappedAnswers = rawAnswers.map((a: SseAnswer, idx: number) => ({
             id: a.id || String(a.index ?? idx),
@@ -1286,6 +1380,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
             title: q.label || payload.title || payload.label || '',
             type: qType,
             pictureUrl: picture,
+            secondaryPictureUrl,
             backgroundPictureUrl,
             answers: mappedAnswers,
           })
@@ -1293,6 +1388,13 @@ export class SessionPresenter implements OnInit, OnDestroy {
           const totalDuration = payload.timerSeconds ?? seconds
           this.startCountdown(seconds, payload.deadline)
           this.initialQuestionDuration.set(totalDuration)
+          this.audioEngine.playQuestionStart()
+          if (!this.isPaused() && this.questionDeadlineMs !== null && this.questionDeadlineMs > Date.now()) {
+            this.audioEngine.startQuestionMusic(this.questionDeadlineMs, totalDuration)
+          }
+          else {
+            this.audioEngine.stopQuestionMusic()
+          }
         }
         break
       }
@@ -1300,7 +1402,9 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.hasReceivedInitialQuestionEvent = true
         this.stopCountdown()
         this.clearEarlyRevealTimeout()
+        this.audioEngine.stopQuestionMusic()
         this.revealedSlideIndex = this.currentQuestionIndex()
+        this.playRevealSoundOnce(this.currentQuestionIndex())
         this.stage.set('REVEAL')
         if (this.progressionMode() === 'AUTOMATIC' && !this.explanationTimerInterval && !this.isTransitioningNext()) {
           this.startExplanationCountdown()
@@ -1378,6 +1482,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
         const payload = envelope.payload as { participantName?: string } | undefined
         if (payload?.participantName) {
           const kickedName = payload.participantName.trim().toLowerCase()
+          this.knownParticipantKeys.delete(kickedName)
           this.participants.update(list => list.filter(p => p.name.trim().toLowerCase() !== kickedName))
         }
         break
@@ -1491,6 +1596,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
   }
 
   protected startQuiz(): void {
+    void this.audioEngine.unlock()
     const previousStage = this.stage()
     this.stage.set('QUESTION')
     this.sessionService.startSession(this.sessionId())
@@ -1503,17 +1609,28 @@ export class SessionPresenter implements OnInit, OnDestroy {
       })
   }
 
+  private playRevealSoundOnce(slideIndex: number): void {
+    if (this.revealSoundPlayedForSlide === slideIndex) {
+      return
+    }
+    this.revealSoundPlayedForSlide = slideIndex
+    this.audioEngine.playReveal()
+  }
+
   protected revealAnswers(): void {
     const slideIdx = this.currentQuestionIndex()
     if (this.revealInFlight || this.revealedSlideIndex === slideIdx) {
       return
     }
+    void this.audioEngine.unlock()
     this.clearEarlyRevealTimeout()
     this.stopCountdown()
+    this.audioEngine.stopQuestionMusic()
     const previousStage = this.stage()
     const previousRevealedSlideIndex = this.revealedSlideIndex
     this.revealInFlight = true
     this.revealedSlideIndex = slideIdx
+    this.playRevealSoundOnce(slideIdx)
     this.stage.set('REVEAL')
     this.sessionService.revealAnswers(this.sessionId())
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -1521,6 +1638,7 @@ export class SessionPresenter implements OnInit, OnDestroy {
         this.revealInFlight = false
         if (isFailure(output)) {
           this.revealedSlideIndex = previousRevealedSlideIndex
+          this.revealSoundPlayedForSlide = null
           this.stage.set(previousStage)
           this.handleCommandFailure(output.error, 'Impossible de révéler les réponses')
           return
@@ -1557,6 +1675,8 @@ export class SessionPresenter implements OnInit, OnDestroy {
     if (this.nextStepInFlight) {
       return
     }
+    void this.audioEngine.unlock()
+    this.audioEngine.stopQuestionMusic()
     this.nextStepInFlight = true
     this.stopExplanationCountdown()
     this.stopNextTransition()

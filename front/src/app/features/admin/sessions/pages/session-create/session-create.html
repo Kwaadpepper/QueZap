@@ -4,7 +4,7 @@
 
 <div class="flex justify-center">
   <form
-    class="flex flex-col gap-6 w-full max-w-lg bg-surface-0 dark:bg-surface-900 p-6 sm:p-8 rounded-2xl border border-surface-200 dark:border-surface-800 shadow-lg"
+    class="flex flex-col gap-6 w-full max-w-2xl bg-surface-0 dark:bg-surface-900 p-6 sm:p-8 rounded-2xl border border-surface-200 dark:border-surface-800 shadow-lg"
     (submit)="onSave(false); $event.preventDefault()"
   >
     <div class="flex flex-col gap-2">
@@ -80,6 +80,60 @@
       </div>
     }
 
+    <!-- Ambiance & Studio Audio -->
+    <div class="flex flex-col gap-4 pt-4 border-t border-surface-100 dark:border-surface-800">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-headphones text-indigo-600 dark:text-indigo-400" aria-hidden="true"></i>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Ambiance &amp; Studio Audio</h2>
+      </div>
+
+      <quizz-audio-studio-panel
+        [selectedPreset]="audioPreset()"
+        (presetChange)="updateAudioPreset($event)"
+      />
+
+      <div class="flex flex-col gap-2">
+        <label for="lobbyYoutubeUrl" class="font-semibold text-slate-900 dark:text-white">
+          Musique d'attente YouTube (Lobby)
+          <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(optionnel)</span>
+        </label>
+        <input
+          pInputText
+          id="lobbyYoutubeUrl"
+          name="lobbyYoutubeUrl"
+          type="url"
+          placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..."
+          [ngModel]="lobbyYoutubeUrl()"
+          [attr.aria-invalid]="isLobbyYoutubeUrlInvalid()"
+          [attr.aria-describedby]="isLobbyYoutubeUrlInvalid() ? 'lobby-youtube-error' : 'lobby-youtube-hint'"
+          (ngModelChange)="updateLobbyYoutubeUrl($event)"
+        />
+        @if (lobbyYoutubeVideoId(); as videoId) {
+          <div
+            class="inline-flex w-fit items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+            data-testid="lobby-youtube-valid-badge"
+            role="status"
+          >
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <span>Vidéo YouTube détectée ({{ videoId }})</span>
+          </div>
+        } @else if (isLobbyYoutubeUrlInvalid()) {
+          <p
+            id="lobby-youtube-error"
+            class="text-xs font-medium text-rose-700 dark:text-rose-400"
+            data-testid="lobby-youtube-error"
+            role="alert"
+          >
+            Lien YouTube invalide. Utilisez un lien youtube.com/watch?v=, youtu.be/, youtube.com/shorts/ ou youtube-nocookie.com/embed/.
+          </p>
+        } @else {
+          <p id="lobby-youtube-hint" class="text-xs text-slate-500 dark:text-slate-400">
+            Diffusée uniquement sur l'écran enseignant en salle d'attente (YouTube sans cookies).
+          </p>
+        }
+      </div>
+    </div>
+
     <div class="flex flex-wrap items-center justify-end gap-3 mt-2 pt-4 border-t border-surface-100 dark:border-surface-800">
       <p-button
         label="Annuler"
@@ -93,14 +147,14 @@
         type="submit"
         severity="secondary"
         outlined
-        [disabled]="sessionForm().invalid() || sessionForm().submitting()"
+        [disabled]="sessionForm().invalid() || sessionForm().submitting() || isLobbyYoutubeUrlInvalid()"
       ></p-button>
       <p-button
         label="Créer et projeter"
         icon="pi pi-external-link"
         type="button"
         severity="primary"
-        [disabled]="sessionForm().invalid() || sessionForm().submitting()"
+        [disabled]="sessionForm().invalid() || sessionForm().submitting() || isLobbyYoutubeUrlInvalid()"
         [loading]="sessionForm().submitting()"
         (onClick)="onSave(true)"
       ></p-button>

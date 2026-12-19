@@ -170,6 +170,9 @@ export class QuezapHttpService implements QuezapService {
                 value: s.question?.label ?? '',
                 type,
                 ...(s.question?.pictureUrl ? { picture: s.question.pictureUrl as PictureUrl } : {}),
+                ...(s.question?.secondaryPictureUrl
+                  ? { secondaryPicture: s.question.secondaryPictureUrl as PictureUrl }
+                  : {}),
                 ...(s.question?.backgroundPictureUrl
                   ? { backgroundPicture: s.question.backgroundPictureUrl as PictureUrl }
                   : {}),
@@ -297,6 +300,7 @@ export class QuezapHttpService implements QuezapService {
         label: q.value,
         type: q.type || 'QUIZZ',
         ...(q.picture ? { pictureFilename: q.picture } : {}),
+        ...(q.secondaryPicture ? { secondaryPictureFilename: q.secondaryPicture } : {}),
         ...(q.backgroundPicture ? { backgroundPictureFilename: q.backgroundPicture } : {}),
         ...(q.themeId ? { themeId: q.themeId } : {}),
         answers,

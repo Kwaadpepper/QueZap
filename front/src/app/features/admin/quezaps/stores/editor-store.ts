@@ -182,6 +182,55 @@ export const QuezapEditorStore = signalStore(
       })
     },
 
+    removeQuestionPicture(idx: number, slot: 1 | 2) {
+      patchState(store, (state) => {
+        const current = state.quezap.questionWithAnswersAndResponses[idx]
+        if (!current) {
+          return state
+        }
+
+        const updatedQuestion: QuestionWithAnswers = slot === 1
+          ? {
+              ...current,
+              picture: current.secondaryPicture,
+              secondaryPicture: undefined,
+            }
+          : {
+              ...current,
+              secondaryPicture: undefined,
+            }
+
+        const updatedQuestions = [...state.quezap.questionWithAnswersAndResponses]
+        updatedQuestions[idx] = updatedQuestion
+
+        return {
+          quezap: { ...state.quezap, questionWithAnswersAndResponses: updatedQuestions },
+          isDirty: true,
+        }
+      })
+    },
+
+    swapQuestionPictures(idx: number) {
+      patchState(store, (state) => {
+        const current = state.quezap.questionWithAnswersAndResponses[idx]
+        if (!current?.picture || !current.secondaryPicture) {
+          return state
+        }
+
+        const updatedQuestions = [...state.quezap.questionWithAnswersAndResponses]
+        updatedQuestions[idx] = {
+          ...current,
+          picture: current.secondaryPicture,
+          secondaryPicture: current.picture,
+        }
+
+        return {
+          quezap: { ...state.quezap, questionWithAnswersAndResponses: updatedQuestions },
+          isDirty: true,
+        }
+      })
+    },
+
     duplicateQuestionAtIdx(idx: number) {
       patchState(store, (state) => {
         const currentQuestions = state.quezap.questionWithAnswersAndResponses

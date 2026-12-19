@@ -14,10 +14,21 @@ public interface CreateSession {
       String name,
       @Nullable UUID quezapId,
       @Nullable String progressionMode,
-      @Nullable Integer explanationDurationSeconds)
+      @Nullable Integer explanationDurationSeconds,
+      @Nullable String audioPreset,
+      @Nullable String lobbyYoutubeUrl)
       implements UsecaseInput {
     public Input(UUID authorId, String name, @Nullable UUID quezapId) {
-      this(authorId, name, quezapId, null, null);
+      this(authorId, name, quezapId, null, null, null, null);
+    }
+
+    public Input(
+        UUID authorId,
+        String name,
+        @Nullable UUID quezapId,
+        @Nullable String progressionMode,
+        @Nullable Integer explanationDurationSeconds) {
+      this(authorId, name, quezapId, progressionMode, explanationDurationSeconds, null, null);
     }
   }
 

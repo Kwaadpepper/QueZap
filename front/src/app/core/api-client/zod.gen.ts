@@ -32,6 +32,7 @@ export const zInlineQuestionRequest = z.object({
     label: z.string().min(1),
     type: z.string().optional(),
     pictureFilename: z.string().optional(),
+    secondaryPictureFilename: z.string().optional(),
     backgroundPictureFilename: z.string().optional(),
     themeId: z.uuid().optional(),
     themeName: z.string().optional(),
@@ -87,7 +88,9 @@ export const zCreateSessionRequest = z.object({
     name: z.string().min(0).max(100),
     quezapId: z.uuid().optional(),
     progressionMode: z.string().optional(),
-    explanationDurationSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+    explanationDurationSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    audioPreset: z.string().optional(),
+    lobbyYoutubeUrl: z.string().min(0).max(512).optional()
 });
 
 export const zSessionCreatedDto = z.object({
@@ -348,7 +351,10 @@ export const zSessionDetailDto = z.object({
     isPaused: z.boolean().optional(),
     pauseShowJoinCode: z.boolean().optional(),
     explanationDurationSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    mobileCorrectionEnabled: z.boolean().optional()
+    mobileCorrectionEnabled: z.boolean().optional(),
+    audioPreset: z.string().optional(),
+    lobbyYoutubeUrl: z.string().optional(),
+    lobbyYoutubeVideoId: z.string().optional()
 });
 
 export const zPageOfDtoSessionDetailDto = z.object({
@@ -389,9 +395,11 @@ export const zQuestionReportDto = z.object({
     questionLabel: z.string().optional(),
     questionType: z.string().optional(),
     pictureUrl: z.string().optional(),
+    secondaryPictureUrl: z.string().optional(),
     totalAnswers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     correctAnswers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     successRate: z.number().optional(),
+    averageResponseTimeMs: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     answers: z.array(zQuestionAnswerStatDto).optional()
 });
 
@@ -402,7 +410,8 @@ export const zSessionParticipantReportDto = z.object({
     correctCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     totalQuestions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     accuracyRate: z.number().optional(),
-    avatarId: z.string().optional()
+    avatarId: z.string().optional(),
+    averageResponseTimeMs: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
 export const zSessionReportDto = z.object({
@@ -416,6 +425,10 @@ export const zSessionReportDto = z.object({
     totalQuestions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     averageScore: z.number().optional(),
     averageAccuracyRate: z.number().optional(),
+    medianAccuracyRate: z.number().optional(),
+    minAccuracyRate: z.number().optional(),
+    maxAccuracyRate: z.number().optional(),
+    averageResponseTimeMs: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     participants: z.array(zSessionParticipantReportDto).optional(),
     questions: z.array(zQuestionReportDto).optional()
 });
@@ -461,6 +474,7 @@ export const zQuestionDetailDto = z.object({
     type: z.string().optional(),
     label: z.string().optional(),
     pictureUrl: z.string().optional(),
+    secondaryPictureUrl: z.string().optional(),
     backgroundPictureUrl: z.string().optional(),
     theme: zThemeDetailDto.optional(),
     answers: z.array(zAnswerDetailDto).optional()
@@ -917,8 +931,25 @@ export const zGetReportPath = z.object({
  */
 export const zGetReportResponse = zSessionReportDto;
 
+export const zExportReportCsvPath = z.object({
+    id: z.uuid()
+});
+
+export const zExportReportCsvQuery = z.object({
+    scale: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
+});
+
+/**
+ * OK
+ */
+export const zExportReportCsvResponse = z.string();
+
 export const zExportCsvPath = z.object({
     id: z.uuid()
+});
+
+export const zExportCsvQuery = z.object({
+    scale: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
 });
 
 /**

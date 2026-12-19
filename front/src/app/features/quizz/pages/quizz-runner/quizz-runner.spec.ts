@@ -222,6 +222,10 @@ describe('QuizzRunner', () => {
     const header = fixture.nativeElement.querySelector('header') as HTMLElement
     expect(header.querySelector('quizz-timer')).toBeTruthy()
     expect(fixture.nativeElement.querySelector('footer')).toBeNull()
+
+    // <main> must not trap fixed z-50 lightbox overlays in a z-10 stacking context below <header z-20>
+    const main = fixture.nativeElement.querySelector('main') as HTMLElement
+    expect(main.classList.contains('z-10')).toBe(false)
   })
 
   it('should display the board-focused Reveal subtitle and apply custom question background with contrast veil', () => {
@@ -287,5 +291,42 @@ describe('QuizzRunner', () => {
     fixture.detectChanges()
 
     expect(navSpy).toHaveBeenCalledWith(['/quizz/ended'])
+  })
+
+  it('should render compact Q X/Y header badge and ScoreTransitionCard on reveal when stats are available', () => {
+    patchState(sessionStore, {
+      _nickname: signalState({ value: 'Alice', remembered: false }),
+      slideProgress: { current: 2, total: 8 },
+      lastLeaderboard: {
+        slideIndex: 2,
+        leaderboard: [
+          {
+            rank: 1, participantName: 'Bob', score: 1800, previousScore: 1000, delta: 800, rankDelta: 0, streak: 2,
+          },
+          {
+            rank: 2, participantName: 'Alice', score: 1650, previousScore: 900, delta: 750, rankDelta: 0, streak: 2,
+          },
+        ],
+      },
+    })
+    fixture.detectChanges()
+
+    const header = fixture.nativeElement.querySelector('header') as HTMLElement
+    expect(header.textContent).toContain('Q 2/8')
+
+    patchState(sessionStore, {
+      lastReveal: {
+        slideIndex: 2,
+        correctIndices: [0],
+        stats: [],
+      },
+    })
+    fixture.detectChanges()
+
+    const card = fixture.nativeElement.querySelector('quizz-score-transition-card') as HTMLElement | null
+    expect(card).toBeTruthy()
+    expect(card?.textContent).toContain('Question 2 / 8')
+    expect(card?.textContent).toContain('#2 / 2')
+    expect(card?.textContent).toContain('À 150 pts de la 1ʳᵉ place')
   })
 })

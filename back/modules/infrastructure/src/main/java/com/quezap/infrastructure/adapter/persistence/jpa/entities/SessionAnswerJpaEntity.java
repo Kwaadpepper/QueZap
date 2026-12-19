@@ -58,6 +58,9 @@ public class SessionAnswerJpaEntity {
   @Column(name = "answered_at", nullable = false)
   private Instant answeredAt;
 
+  @Column(name = "response_time_ms")
+  private @Nullable Integer responseTimeMs;
+
   @SuppressWarnings("NullAway.Init")
   protected SessionAnswerJpaEntity() {
     // For JPA
@@ -94,6 +97,30 @@ public class SessionAnswerJpaEntity {
       Integer pointsAwarded,
       Boolean isCorrect,
       Instant answeredAt) {
+    this(
+        id,
+        session,
+        participantName,
+        slideIndex,
+        answerIndex,
+        textAnswer,
+        pointsAwarded,
+        isCorrect,
+        answeredAt,
+        null);
+  }
+
+  public SessionAnswerJpaEntity(
+      UUID id,
+      SessionJpaEntity session,
+      String participantName,
+      Integer slideIndex,
+      @Nullable Integer answerIndex,
+      @Nullable String textAnswer,
+      Integer pointsAwarded,
+      Boolean isCorrect,
+      Instant answeredAt,
+      @Nullable Integer responseTimeMs) {
     this.id = id;
     this.session = session;
     this.participantName = participantName;
@@ -103,6 +130,7 @@ public class SessionAnswerJpaEntity {
     this.pointsAwarded = pointsAwarded;
     this.isCorrect = isCorrect;
     this.answeredAt = answeredAt;
+    this.responseTimeMs = responseTimeMs;
   }
 
   public @Nullable String getTextAnswer() {
@@ -175,6 +203,14 @@ public class SessionAnswerJpaEntity {
 
   public void setAnsweredAt(Instant answeredAt) {
     this.answeredAt = answeredAt;
+  }
+
+  public @Nullable Integer getResponseTimeMs() {
+    return responseTimeMs;
+  }
+
+  public void setResponseTimeMs(@Nullable Integer responseTimeMs) {
+    this.responseTimeMs = responseTimeMs;
   }
 
   @Override

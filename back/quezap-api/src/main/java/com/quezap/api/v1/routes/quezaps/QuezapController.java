@@ -209,6 +209,7 @@ public class QuezapController {
             inlineReq.label(),
             inlineReq.type(),
             inlineReq.pictureFilename(),
+            inlineReq.secondaryPictureFilename(),
             inlineReq.backgroundPictureFilename(),
             inlineReq.themeId(),
             inlineReq.themeName(),
@@ -237,6 +238,7 @@ public class QuezapController {
                           q.type(),
                           q.label(),
                           q.pictureFilename(),
+                          q.secondaryPictureFilename(),
                           q.backgroundPictureFilename(),
                           themeDto,
                           answerDtos);

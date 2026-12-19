@@ -90,7 +90,8 @@ public final class SubmitSessionAnswerHandler implements SubmitSessionAnswerUsec
               input.textAnswer(),
               evaluation.pointsAwarded(),
               evaluation.isCorrect(),
-              now);
+              now,
+              evaluation.responseTimeMs());
       isNewAnswer = false;
     } else {
       previousPoints = 0;
@@ -103,7 +104,8 @@ public final class SubmitSessionAnswerHandler implements SubmitSessionAnswerUsec
               input.textAnswer(),
               evaluation.pointsAwarded(),
               evaluation.isCorrect(),
-              now);
+              now,
+              evaluation.responseTimeMs());
       isNewAnswer = true;
     }
 

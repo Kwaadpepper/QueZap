@@ -128,7 +128,7 @@ describe('SessionReport', () => {
 
     component['downloadCsv']()
 
-    expect(mockSessionService.exportCsv).toHaveBeenCalledWith(sessionId)
+    expect(mockSessionService.exportCsv).toHaveBeenCalledWith(sessionId, 20)
     expect(createObjectURL).toHaveBeenCalled()
     expect(clickSpy).toHaveBeenCalled()
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url')
@@ -196,7 +196,7 @@ describe('SessionReport', () => {
     const el = fixture.nativeElement as HTMLElement
     expect(el.querySelector('[role="region"][aria-labelledby="leaderboard-heading"]')).toBeTruthy()
     expect(el.querySelector('caption.sr-only')?.textContent).toContain('Classement des élèves')
-    expect(el.querySelectorAll('th[scope="col"]').length).toBe(5)
+    expect(el.querySelectorAll('th[scope="col"]').length).toBe(6)
 
     const emptyReport: SessionReportDto = { ...mockReport, participants: [], totalParticipants: 0 }
     mockSessionService.getSessionReport.mockReturnValueOnce(
@@ -238,5 +238,152 @@ describe('SessionReport', () => {
     expect(pImage).toBeTruthy()
     const img: HTMLImageElement | null = pImage?.querySelector('img') ?? null
     expect(img?.getAttribute('src')).toBe('/quezap-public-images/pictures/questions/light.webp')
+  })
+
+  it('should switch scale (/20, /10, /100), forward scale to CSV, and compute accuracy-based grades', () => {
+    const reportGraded: SessionReportDto = {
+      ...mockReport,
+      totalParticipants: 4,
+      totalQuestions: 4,
+      averageScore: 2200,
+      averageAccuracyRate: 62.5,
+      medianAccuracyRate: 62.5,
+      minAccuracyRate: 25,
+      maxAccuracyRate: 100,
+      participants: [
+        // Slow correct answers (low speed bonus score, 4/4 -> 20/20)
+        {
+          rank: 1,
+          participantName: 'Alice',
+          totalScore: 4000,
+          correctCount: 4,
+          totalQuestions: 4,
+          accuracyRate: 100,
+        },
+        {
+          rank: 2,
+          participantName: 'Bob',
+          totalScore: 2800,
+          correctCount: 3,
+          totalQuestions: 4,
+          accuracyRate: 75,
+        },
+        {
+          rank: 3,
+          participantName: 'Chloé',
+          totalScore: 1500,
+          correctCount: 2,
+          totalQuestions: 4,
+          accuracyRate: 50,
+        },
+        {
+          rank: 4,
+          participantName: 'Dan',
+          totalScore: 500,
+          correctCount: 1,
+          totalQuestions: 4,
+          accuracyRate: 25,
+        },
+      ],
+    }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: reportGraded }),
+    )
+    component['fetchReport'](sessionId)
+    fixture.detectChanges()
+
+    const el = fixture.nativeElement as HTMLElement
+    // Default scale /20
+    expect(component['selectedScale']()).toBe(20)
+    expect(component['meanGrade']()).toBe(12.5)
+    expect(component['medianGrade']()).toBe(12.5)
+    expect(component['minGrade']()).toBe(5)
+    expect(component['maxGrade']()).toBe(20)
+    expect(el.querySelector('[data-testid="kpi-mean-grade"]')?.textContent).toContain('12,5')
+    expect(el.querySelector('[data-testid="kpi-grade-stats-subtitle"]')?.textContent).toContain('Médiane : 12,5')
+    expect(el.querySelector('[data-testid="kpi-grade-stats-subtitle"]')?.textContent).toContain('Min 5 – Max 20')
+
+    // 4-bracket distribution chart (1 participant in each bracket)
+    expect(el.querySelector('[data-testid="grade-bracket-low"]')?.textContent).toContain('< 10 / 20')
+    expect(el.querySelector('[data-testid="grade-bracket-mid"]')?.textContent).toContain('10 – 13,9 / 20')
+    expect(el.querySelector('[data-testid="grade-bracket-good"]')?.textContent).toContain('14 – 16,9 / 20')
+    expect(el.querySelector('[data-testid="grade-bracket-excellent"]')?.textContent).toContain('≥ 17 / 20')
+    expect(component['gradeDistribution']().map(b => b.count)).toEqual([1, 1, 1, 1])
+
+    // Switch to /10
+    const scale10Btn: HTMLButtonElement | null = el.querySelector('[data-testid="scale-btn-10"]')
+    scale10Btn?.click()
+    fixture.detectChanges()
+
+    expect(component['selectedScale']()).toBe(10)
+    expect(component['meanGrade']()).toBe(6.3)
+    expect(el.querySelector('[data-testid="grade-bracket-low"]')?.textContent).toContain('< 5 / 10')
+    expect(el.querySelector('[data-testid="grade-bracket-excellent"]')?.textContent).toContain('≥ 8,5 / 10')
+
+    const createObjectURL = jest.fn().mockReturnValue('blob:scale10')
+    const revokeObjectURL = jest.fn()
+    Object.defineProperty(window.URL, 'createObjectURL', { value: createObjectURL, writable: true })
+    Object.defineProperty(window.URL, 'revokeObjectURL', { value: revokeObjectURL, writable: true })
+    const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => void 0)
+
+    component['downloadCsv']()
+    expect(mockSessionService.exportCsv).toHaveBeenCalledWith(sessionId, 10)
+    clickSpy.mockRestore()
+
+    // Switch to /100
+    const scale100Btn: HTMLButtonElement | null = el.querySelector('[data-testid="scale-btn-100"]')
+    scale100Btn?.click()
+    fixture.detectChanges()
+    expect(component['selectedScale']()).toBe(100)
+    expect(el.querySelector('[data-testid="grade-bracket-good"]')?.textContent).toContain('70 – 84 / 100')
+  })
+
+  it('should render response time KPI, table column, question badge, and side-by-side dual question images', () => {
+    const reportRich: SessionReportDto = {
+      ...mockReport,
+      averageResponseTimeMs: 3650,
+      participants: [
+        { ...mockReport.participants![0], averageResponseTimeMs: 2400 },
+        { ...mockReport.participants![1], averageResponseTimeMs: undefined },
+      ],
+      questions: [
+        {
+          ...mockReport.questions![0],
+          pictureUrl: '/quezap-public-images/pictures/questions/q1-a.webp',
+          secondaryPictureUrl: '/quezap-public-images/pictures/questions/q1-b.webp',
+          averageResponseTimeMs: 4100,
+        },
+      ],
+    }
+    mockSessionService.getSessionReport.mockReturnValueOnce(
+      of({ kind: 'success' as const, result: reportRich }),
+    )
+    component['fetchReport'](sessionId)
+    fixture.detectChanges()
+
+    const el = fixture.nativeElement as HTMLElement
+    const avgTimeCard = el.querySelector('[data-testid="kpi-avg-response-time"]')
+    const meanGradeCard = el.querySelector('[data-testid="kpi-mean-grade"]')
+    expect(avgTimeCard?.textContent).toContain('3,7 s')
+    expect(meanGradeCard?.classList.contains('max-md:col-span-2')).toBe(true)
+    expect(avgTimeCard?.classList.contains('col-span-2')).toBe(false)
+    expect(el.querySelectorAll('th[scope="col"]').length).toBe(7)
+    const timeCells = el.querySelectorAll('[data-testid="participant-response-time-cell"]')
+    expect(timeCells[0]?.textContent?.trim()).toBe('2,4 s')
+    expect(timeCells[1]?.textContent?.trim()).toBe('—')
+
+    expect(el.querySelector('[data-testid="question-avg-response-time"]')?.textContent).toContain('4,1 s')
+
+    const imagesContainer = el.querySelector('[data-testid="question-report-images"]')
+    expect(imagesContainer).toBeTruthy()
+    const imgs = imagesContainer?.querySelectorAll('p-image img')
+    expect(imgs?.length).toBe(2)
+    expect(imgs?.[0]?.getAttribute('src')).toBe('/quezap-public-images/pictures/questions/q1-a.webp')
+    expect(imgs?.[1]?.getAttribute('src')).toBe('/quezap-public-images/pictures/questions/q1-b.webp')
+  })
+
+  it('should avoid redundant outer mobile padding colliding with .main-in-container', () => {
+    const rootDiv = (fixture.nativeElement as HTMLElement).firstElementChild as HTMLElement
+    expect(rootDiv.className).not.toMatch(/\bp-4\b|\bpx-4\b|\bsm:p-6\b|\blg:p-8\b/)
   })
 })

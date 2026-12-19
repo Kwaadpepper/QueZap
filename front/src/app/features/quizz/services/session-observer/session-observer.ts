@@ -52,6 +52,12 @@ export interface LeaderboardEntry {
   readonly previousScore: number
   readonly rankDelta: number
   readonly delta?: number
+  readonly streak?: number
+}
+
+export interface SlideProgress {
+  readonly current: number
+  readonly total: number
 }
 
 export interface IntermediateLeaderboardData {
@@ -141,6 +147,8 @@ export interface SessionObserverService {
   reveal: ServiceState<QuestionRevealData | undefined>
 
   leaderboard: ServiceState<IntermediateLeaderboardData | undefined>
+
+  slideProgress: ServiceState<SlideProgress | undefined>
 
   connect?(sessionId?: string): void
 

@@ -247,4 +247,68 @@ describe('QuezapHttpService', () => {
       })
     })
   })
+
+  it('should map secondaryPictureUrl on load and secondaryPictureFilename on create/update', (done) => {
+    const pic1 = '/quezap-public-images/pictures/questions/pic1.webp' as PictureUrl
+    const pic2 = '/quezap-public-images/pictures/questions/pic2.webp' as PictureUrl
+
+    jest.spyOn(sdk, 'getById').mockReturnValue(
+      of({
+        data: {
+          id: 'q-dual',
+          title: 'Quiz 2 images',
+          description: '',
+          isPublic: true,
+          slides: [
+            {
+              order: 1,
+              timer: 30,
+              points: 1000,
+              question: {
+                id: 'qu-dual',
+                type: 'QUIZZ',
+                label: 'Comparer ces 2 images',
+                pictureUrl: pic1,
+                secondaryPictureUrl: pic2,
+                answers: [{ id: 'a1', label: 'A', isCorrect: true }],
+              },
+            },
+          ],
+        },
+        error: undefined,
+      }) as never,
+    )
+
+    const updateSpy = jest.spyOn(sdk, 'update').mockReturnValue(
+      of({ data: undefined, error: undefined }) as never,
+    )
+
+    service.find('q-dual' as QuezapId).subscribe((findOutput) => {
+      expect(isSuccess(findOutput)).toBe(true)
+      if (!isSuccess(findOutput)) return
+
+      const loadedQuestion = findOutput.result.questionWithAnswersAndResponses[0]
+      expect(loadedQuestion.picture).toBe(pic1)
+      expect(loadedQuestion.secondaryPicture).toBe(pic2)
+
+      service.persistQuezap(findOutput.result).subscribe((saveOutput) => {
+        expect(isSuccess(saveOutput)).toBe(true)
+        expect(updateSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: expect.objectContaining({
+              slides: [
+                expect.objectContaining({
+                  question: expect.objectContaining({
+                    pictureFilename: pic1,
+                    secondaryPictureFilename: pic2,
+                  }),
+                }),
+              ],
+            }),
+          }),
+        )
+        done()
+      })
+    })
+  })
 })

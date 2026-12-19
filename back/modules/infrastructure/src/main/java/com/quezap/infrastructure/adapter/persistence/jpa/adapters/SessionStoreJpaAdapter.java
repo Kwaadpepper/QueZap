@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.domain.models.entities.Session;
+import com.quezap.domain.models.valueobjects.AudioPreset;
 import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.SessionNumber;
 import com.quezap.domain.models.valueobjects.identifiers.SessionId;
@@ -25,6 +26,7 @@ import com.quezap.domain.models.valueobjects.sessions.SessionAnswerRecord;
 import com.quezap.domain.models.valueobjects.sessions.SessionParticipant;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideSpec;
+import com.quezap.domain.services.YoutubeUrlValidator;
 import com.quezap.infrastructure.adapter.persistence.jpa.entities.AnswerJpaEntity;
 import com.quezap.infrastructure.adapter.persistence.jpa.entities.QuezapJpaEntity;
 import com.quezap.infrastructure.adapter.persistence.jpa.entities.QuezapQuestionJpaEntity;
@@ -131,7 +133,10 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
                       Boolean.TRUE.equals(s.getIsPaused()),
                       Boolean.TRUE.equals(s.getPauseShowJoinCode()),
                       s.getExplanationDurationSeconds(),
-                      Boolean.TRUE.equals(s.getMobileCorrectionEnabled()));
+                      Boolean.TRUE.equals(s.getMobileCorrectionEnabled()),
+                      AudioPreset.parseOrDefault(s.getAudioPreset()).name(),
+                      s.getLobbyYoutubeUrl(),
+                      YoutubeUrlValidator.tryExtractVideoId(s.getLobbyYoutubeUrl()));
                 })
             .toList();
 
@@ -224,7 +229,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
               answerRecord.textAnswer(),
               answerRecord.pointsAwarded(),
               answerRecord.isCorrect(),
-              answerRecord.answeredAt());
+              answerRecord.answeredAt(),
+              answerRecord.responseTimeMs());
       entityManager.persist(answerEntity);
     } else {
       final var answerEntity =
@@ -236,6 +242,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
       answerEntity.setPointsAwarded(answerRecord.pointsAwarded());
       answerEntity.setIsCorrect(answerRecord.isCorrect());
       answerEntity.setAnsweredAt(answerRecord.answeredAt());
+      answerEntity.setResponseTimeMs(answerRecord.responseTimeMs());
     }
     entityManager.flush();
   }
@@ -311,6 +318,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
     entity.setPauseShowJoinCode(domain.isPauseShowJoinCode());
     entity.setExplanationDurationSeconds(domain.getExplanationDurationSeconds());
     entity.setMobileCorrectionEnabled(domain.isMobileCorrectionEnabled());
+    entity.setAudioPreset(domain.getAudioPreset().name());
+    entity.setLobbyYoutubeUrl(domain.getLobbyYoutubeUrl());
   }
 
   private static void syncParticipants(
@@ -377,6 +386,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
         existing.setPointsAwarded(a.pointsAwarded());
         existing.setIsCorrect(a.isCorrect());
         existing.setAnsweredAt(a.answeredAt());
+        existing.setResponseTimeMs(a.responseTimeMs());
       } else {
         entity.addAnswer(
             new SessionAnswerJpaEntity(
@@ -388,7 +398,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
                 a.textAnswer(),
                 a.pointsAwarded(),
                 a.isCorrect(),
-                a.answeredAt()));
+                a.answeredAt(),
+                a.responseTimeMs()));
       }
     }
   }
@@ -432,6 +443,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
             ? entity.getExplanationDurationSeconds()
             : Session.DEFAULT_EXPLANATION_DURATION_SECONDS,
         Boolean.TRUE.equals(entity.getMobileCorrectionEnabled()),
+        AudioPreset.parseOrDefault(entity.getAudioPreset()),
+        entity.getLobbyYoutubeUrl(),
         entity.getStartedAt() != null ? TimelinePoint.at(entity.getStartedAt()) : null,
         entity.getCurrentSlideStartedAt() != null
             ? TimelinePoint.at(entity.getCurrentSlideStartedAt())
@@ -475,6 +488,7 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
               q.getType(),
               q.getLabel(),
               q.getPictureFilename(),
+              q.getSecondaryPictureFilename(),
               effectiveBackground,
               qq.getTimerSeconds(),
               qq.getPoints(),
@@ -510,7 +524,8 @@ public class SessionStoreJpaAdapter implements SessionStorePort {
         a.getTextAnswer(),
         a.getPointsAwarded(),
         Boolean.TRUE.equals(a.getIsCorrect()),
-        a.getAnsweredAt());
+        a.getAnsweredAt(),
+        a.getResponseTimeMs());
   }
 
   private static String computeStatus(SessionJpaEntity s) {

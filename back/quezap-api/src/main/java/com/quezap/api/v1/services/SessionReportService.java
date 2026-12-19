@@ -39,12 +39,20 @@ public class SessionReportService {
   }
 
   public ResponseEntity<String> exportCsv(UUID sessionId, UUID requesterId) {
-    final var csvData = reportApplicationService.buildCsvExport(sessionId, requesterId);
+    return exportCsv(sessionId, requesterId, SessionReportApplicationService.DEFAULT_GRADE_SCALE);
+  }
+
+  public ResponseEntity<String> exportCsv(UUID sessionId, UUID requesterId, int scale) {
+    final var csvData = reportApplicationService.buildCsvExport(sessionId, requesterId, scale);
     return toCsvResponse(csvData);
   }
 
   public ResponseEntity<String> exportCsv(Session session) {
-    final var csvData = reportApplicationService.generateCsvFromSession(session);
+    return exportCsv(session, SessionReportApplicationService.DEFAULT_GRADE_SCALE);
+  }
+
+  public ResponseEntity<String> exportCsv(Session session, int scale) {
+    final var csvData = reportApplicationService.generateCsvFromSession(session, scale);
     return toCsvResponse(csvData);
   }
 
@@ -100,7 +108,8 @@ public class SessionReportService {
                         p.correctCount(),
                         p.totalQuestions(),
                         p.accuracyRate(),
-                        p.avatarId()))
+                        p.avatarId(),
+                        p.averageResponseTimeMs()))
             .toList();
 
     final var questions =
@@ -112,9 +121,11 @@ public class SessionReportService {
                         q.questionLabel(),
                         q.questionType(),
                         q.pictureUrl(),
+                        q.secondaryPictureUrl(),
                         q.totalAnswers(),
                         q.correctAnswers(),
                         q.successRate(),
+                        q.averageResponseTimeMs(),
                         q.answers().stream()
                             .map(
                                 a ->
@@ -138,6 +149,10 @@ public class SessionReportService {
         view.totalQuestions(),
         view.averageScore(),
         view.averageAccuracyRate(),
+        view.medianAccuracyRate(),
+        view.minAccuracyRate(),
+        view.maxAccuracyRate(),
+        view.averageResponseTimeMs(),
         participants,
         questions);
   }

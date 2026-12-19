@@ -10,6 +10,7 @@ import com.quezap.api.v1.services.ImageHeaderDimensionsReader;
 import com.quezap.api.v1.services.ImageOptimizationService;
 import com.quezap.api.v1.services.SessionSseService;
 import com.quezap.api.v1.services.TurnstileService;
+import com.quezap.domain.models.valueobjects.AudioPreset;
 import com.quezap.domain.models.valueobjects.pictures.PictureUsage;
 
 import org.jspecify.annotations.Nullable;
@@ -58,6 +59,7 @@ public class QuezapApiRuntimeHints implements RuntimeHintsRegistrar {
     registerReflection(hints, SessionSseService.StoredEvent.class);
     registerReflection(hints, TurnstileService.TurnstileVerifyResponse.class);
     registerReflection(hints, PictureUsage.class);
+    registerReflection(hints, AudioPreset.class);
     registerReflection(hints, ImageHeaderDimensionsReader.Dimensions.class);
     registerReflection(hints, ImageOptimizationService.OptimizedImage.class);
     registerMailHints(hints, classLoader);

@@ -37,6 +37,7 @@ describe('ActiveSessionStore', () => {
       question: signal<CurrentQuestion>({ type: 'WaitingQuestion' }),
       reveal: signal(undefined),
       leaderboard: signal(undefined),
+      slideProgress: signal(undefined),
       connect: jest.fn(),
       disconnect: jest.fn(),
     }
@@ -234,5 +235,75 @@ describe('ActiveSessionStore', () => {
 
     expect(store.nickname()?.value()).toBe('Salut')
     expect(store.participants().map(p => p.nickname)).toEqual(['Salut'])
+  })
+
+  it('should sync slideProgress and compute myProgressStats with playerAhead gap, tie, and leader states', () => {
+    const store = TestBed.inject(ActiveSessionStore)
+    store.joinSession('20082' as SessionCode).subscribe()
+    store.chooseNickname('Léa', false).subscribe()
+    TestBed.flushEffects()
+
+    ;(mockObserver.slideProgress as WritableSignal<{ current: number, total: number } | undefined>).set({
+      current: 4,
+      total: 12,
+    })
+    ;(mockObserver.leaderboard as WritableSignal<unknown>).set({
+      slideIndex: 4,
+      leaderboard: [
+        {
+          rank: 1, participantName: 'Alice', score: 3000, previousScore: 2100, delta: 900, rankDelta: 0, streak: 4,
+        },
+        {
+          rank: 2, participantName: 'Bob', score: 2500, previousScore: 1800, delta: 700, rankDelta: 1, streak: 2,
+        },
+        {
+          rank: 3, participantName: 'Léa', score: 2350, previousScore: 1550, delta: 800, rankDelta: 0, streak: 3,
+        },
+      ],
+    })
+    TestBed.flushEffects()
+
+    expect(store.slideProgress()).toEqual({ current: 4, total: 12 })
+    expect(store.myProgressStats()).toEqual({
+      rank: 3,
+      totalPlayers: 3,
+      score: 2350,
+      delta: 800,
+      previousScore: 1550,
+      streak: 3,
+      playerAhead: { name: 'Bob', rank: 2, pointsGap: 150 },
+    })
+
+    // Tie with player ahead
+    ;(mockObserver.leaderboard as WritableSignal<unknown>).set({
+      slideIndex: 4,
+      leaderboard: [
+        {
+          rank: 1, participantName: 'Alice', score: 2500, previousScore: 2000, delta: 500, rankDelta: 0, streak: 2,
+        },
+        {
+          rank: 2, participantName: 'Léa', score: 2500, previousScore: 1600, delta: 900, rankDelta: 1, streak: 4,
+        },
+      ],
+    })
+    TestBed.flushEffects()
+
+    expect(store.myProgressStats()?.playerAhead).toEqual({ name: 'Alice', rank: 1, pointsGap: 0 })
+
+    // Leader
+    ;(mockObserver.leaderboard as WritableSignal<unknown>).set({
+      slideIndex: 4,
+      leaderboard: [
+        {
+          rank: 1, participantName: 'Léa', score: 3400, previousScore: 2500, delta: 900, rankDelta: 1, streak: 5,
+        },
+        {
+          rank: 2, participantName: 'Alice', score: 2500, previousScore: 2500, delta: 0, rankDelta: -1, streak: 0,
+        },
+      ],
+    })
+    TestBed.flushEffects()
+
+    expect(store.myProgressStats()?.playerAhead).toBeNull()
   })
 })

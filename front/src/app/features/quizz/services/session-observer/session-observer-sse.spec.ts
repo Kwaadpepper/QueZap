@@ -228,4 +228,77 @@ describe('SessionObserverSseService', () => {
     expect(ticketSpy).not.toHaveBeenCalled()
     expect(MockEventSource.instances).toHaveLength(0)
   })
+
+  it('should map secondaryPictureUrl, slideProgress, and leaderboard streak from SSE events', async () => {
+    const sessionId = '018e3a2b-8888-7def-8123-000000000005'
+    persistence.saveParticipationData(sessionId, 'ptk_5', 'Léa')
+    jest.spyOn(sdk, 'createEventsTicket').mockResolvedValue({
+      data: { ticket: 'sset_5', expiresInSeconds: 60 },
+      error: undefined,
+      request: {} as never,
+      response: { status: 200 } as never,
+    })
+
+    service.connect(sessionId)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    const source = MockEventSource.instances[0]
+    source.emitNamedEvent('QUESTION_START', {
+      type: 'QUESTION_START',
+      sessionNumber: 125,
+      sessionId,
+      timestamp: new Date().toISOString(),
+      payload: {
+        slideIndex: 3,
+        totalSlides: 10,
+        timerSeconds: 25,
+        question: {
+          id: '018e3a2b-8888-7def-8123-000000000055',
+          type: 'QUIZZ',
+          label: 'Comparez ces deux schémas',
+          pictureUrl: '/quezap-public-images/schema-a.webp',
+          secondaryPictureUrl: '/quezap-public-images/schema-b.webp',
+          answers: [
+            { index: 0, label: 'A' },
+            { index: 1, label: 'B' },
+          ],
+        },
+      },
+    }, '10')
+
+    const q = service.question()
+    expect(q.type).toBe('QUIZZ')
+    if (q.type === 'QUIZZ') {
+      expect(q.picture).toBe('/quezap-public-images/schema-a.webp')
+      expect(q.secondaryPicture).toBe('/quezap-public-images/schema-b.webp')
+    }
+    expect(service.slideProgress()).toEqual({ current: 3, total: 10 })
+
+    source.emitNamedEvent('INTERMEDIATE_LEADERBOARD', {
+      type: 'INTERMEDIATE_LEADERBOARD',
+      sessionNumber: 125,
+      sessionId,
+      timestamp: new Date().toISOString(),
+      payload: {
+        slideIndex: 3,
+        leaderboard: [
+          { rank: 1, participantName: 'Alice', score: 2500, delta: 900, streak: 3 },
+          { rank: 2, participantName: 'Léa', score: 2100, delta: 700, streak: 2 },
+        ],
+      },
+    }, '11')
+
+    expect(service.leaderboard()?.leaderboard[1]).toMatchObject({
+      rank: 2,
+      participantName: 'Léa',
+      score: 2100,
+      delta: 700,
+      previousScore: 1400,
+      streak: 2,
+    })
+
+    service.disconnect()
+    expect(service.slideProgress()).toBeUndefined()
+  })
 })

@@ -41,7 +41,10 @@ public class SessionQueryService {
       boolean isPaused,
       boolean pauseShowJoinCode,
       int explanationDurationSeconds,
-      boolean mobileCorrectionEnabled) {}
+      boolean mobileCorrectionEnabled,
+      String audioPreset,
+      @Nullable String lobbyYoutubeUrl,
+      @Nullable String lobbyYoutubeVideoId) {}
 
   public record InitialStreamData(
       long sessionNumber,
@@ -201,6 +204,9 @@ public class SessionQueryService {
         session.isPaused(),
         session.isPauseShowJoinCode(),
         session.getExplanationDurationSeconds(),
-        session.isMobileCorrectionEnabled());
+        session.isMobileCorrectionEnabled(),
+        session.getAudioPreset().name(),
+        session.getLobbyYoutubeUrl(),
+        session.getLobbyYoutubeVideoId());
   }
 }

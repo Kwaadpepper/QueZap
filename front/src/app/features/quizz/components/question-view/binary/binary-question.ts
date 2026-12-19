@@ -10,10 +10,10 @@ import { ActiveSessionStore, TimerStore } from '@quezap/features/quizz/stores'
 
 import {
   createAnswerSubmissionState,
-  Picture,
   PrintableAnswer,
   QuestionAlert,
   QuestionAnswer,
+  QuestionMediaGallery,
   SubmissionFeedback,
 } from '../parts'
 
@@ -22,7 +22,7 @@ type Responses = Record<number, boolean>
 @Component({
   selector: 'quizz-question-binary',
   imports: [
-    Picture,
+    QuestionMediaGallery,
     QuestionAnswer,
     QuestionAlert,
     SubmissionFeedback,
@@ -58,6 +58,8 @@ export class BinaryQuestionView {
   protected readonly questionId = computed<QuestionId>(() => this.question().id)
   protected readonly phrase = computed<string>(() => this.question().value)
   protected readonly picture = computed<PictureUrl | undefined>(() => this.question().picture)
+  protected readonly secondaryPicture = computed<PictureUrl | undefined>(() => this.question().secondaryPicture)
+  protected readonly hasMedia = computed<boolean>(() => Boolean(this.picture() || this.secondaryPicture()))
 
   // Answers related signals
   protected readonly answers = computed<PrintableAnswer[]>(() => this.question().answers)

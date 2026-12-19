@@ -10,6 +10,7 @@ public record SafeQuestionDto(
     String type,
     String label,
     @Nullable String pictureUrl,
+    @Nullable String secondaryPictureUrl,
     @Nullable String backgroundPictureUrl,
     List<SafeAnswerDto> answers) {
   public SafeQuestionDto(
@@ -18,6 +19,16 @@ public record SafeQuestionDto(
       String label,
       @Nullable String pictureUrl,
       List<SafeAnswerDto> answers) {
-    this(id, type, label, pictureUrl, null, answers);
+    this(id, type, label, pictureUrl, null, null, answers);
+  }
+
+  public SafeQuestionDto(
+      UUID id,
+      String type,
+      String label,
+      @Nullable String pictureUrl,
+      @Nullable String backgroundPictureUrl,
+      List<SafeAnswerDto> answers) {
+    this(id, type, label, pictureUrl, null, backgroundPictureUrl, answers);
   }
 }

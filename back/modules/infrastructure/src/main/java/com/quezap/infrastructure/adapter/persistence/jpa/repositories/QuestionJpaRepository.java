@@ -21,6 +21,8 @@ public interface QuestionJpaRepository extends JpaRepository<QuestionJpaEntity, 
 
   boolean existsByPictureFilenameIn(Collection<String> pictureFilenames);
 
+  boolean existsBySecondaryPictureFilenameIn(Collection<String> secondaryPictureFilenames);
+
   boolean existsByBackgroundPictureFilenameIn(Collection<String> backgroundPictureFilenames);
 
   @Query(

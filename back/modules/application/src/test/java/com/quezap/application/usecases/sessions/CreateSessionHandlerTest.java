@@ -12,6 +12,7 @@ import com.quezap.application.ports.sessions.CreateSession.Input;
 import com.quezap.application.ports.sessions.SessionStorePort;
 import com.quezap.application.ports.sessions.SessionStorePort.SessionQuezapSnapshot;
 import com.quezap.domain.models.entities.Session;
+import com.quezap.domain.models.valueobjects.AudioPreset;
 import com.quezap.domain.models.valueobjects.ProgressionMode;
 import com.quezap.domain.models.valueobjects.sessions.SessionDomainException;
 import com.quezap.domain.models.valueobjects.sessions.SessionSlideOption;
@@ -96,6 +97,33 @@ class CreateSessionHandlerTest {
     Mockito.verify(sessionStore).saveSession(captor.capture());
     assertThat(captor.getValue().getProgressionMode()).isEqualTo(ProgressionMode.MANUAL);
     assertThat(captor.getValue().getExplanationDurationSeconds()).isEqualTo(15);
+    assertThat(captor.getValue().getAudioPreset()).isEqualTo(AudioPreset.TV_QUIZ);
+    assertThat(captor.getValue().getLobbyYoutubeUrl()).isNull();
+  }
+
+  @Test
+  void shouldPersistAudioPresetAndNormalizedLobbyYoutubeUrl() {
+    final var authorId = UuidV7.randomUuid();
+    final var quezapId = UuidV7.randomUuid();
+    when(sessionStore.findQuezapById(quezapId))
+        .thenReturn(Optional.of(sampleQuezap(authorId, quezapId)));
+    when(sessionStore.existsSessionByNumber(anyLong())).thenReturn(false);
+
+    handler.handle(
+        new Input(
+            authorId,
+            "YouTube Lobby Session",
+            quezapId,
+            "MANUAL",
+            15,
+            "CHILL",
+            "https://youtube.com/shorts/dQw4w9WgXcQ"),
+        noOpUow());
+
+    final var captor = ArgumentCaptor.forClass(Session.class);
+    Mockito.verify(sessionStore).saveSession(captor.capture());
+    assertThat(captor.getValue().getAudioPreset()).isEqualTo(AudioPreset.CHILL);
+    assertThat(captor.getValue().getLobbyYoutubeVideoId()).isEqualTo("dQw4w9WgXcQ");
   }
 
   @Test

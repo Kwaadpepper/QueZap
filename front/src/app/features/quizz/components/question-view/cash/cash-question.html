@@ -45,32 +45,26 @@
 
   <!-- CONTENT FRAME -->
   <div class="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col justify-end gap-2 overflow-hidden sm:gap-4">
-    <!-- QUESTION IMAGE -->
-    @let pictureUrl = picture();
-    @if (pictureUrl !== undefined) {
+    <!-- QUESTION MEDIA -->
+    @if (hasMedia()) {
       <div class="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1 sm:px-4">
-        <div
+        <quizz-question-media-gallery
           class="flex h-full min-h-0 w-full items-center justify-center"
-          style="container-type: size;"
-        >
-          <quizz-picture
-            class="flex h-full w-full items-center justify-center"
-            aria-labelledby="question-image-desc"
-            [fitContainer]="true"
-            [pictureUrl]="pictureUrl"
-          />
-          <span id="question-image-desc" class="sr-only">
-            Image de la question
-          </span>
-        </div>
+          aria-labelledby="question-image-desc"
+          [primaryUrl]="picture()"
+          [secondaryUrl]="secondaryPicture()"
+        />
+        <span id="question-image-desc" class="sr-only">
+          Image de la question
+        </span>
       </div>
     }
 
     <!-- CASH FREE-FORM INPUT FORM -->
     <form
       class="flex w-full flex-col gap-3 transition-opacity duration-300"
-      [class.my-auto]="pictureUrl === undefined"
-      [class.shrink-0]="pictureUrl !== undefined"
+      [class.my-auto]="!hasMedia()"
+      [class.shrink-0]="hasMedia()"
       [class.opacity-60]="cannotAnswerAnymore()"
       [inert]="cannotAnswerAnymore()"
       (submit)="submitAnswer(); $event.preventDefault()"

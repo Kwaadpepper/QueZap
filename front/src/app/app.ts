@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy, Component, computed,
   DestroyRef,
-  ElementRef,
   inject, signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -50,7 +49,7 @@ import { AuthenticatedUserStore } from './shared/stores/authenticated-user'
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(scroll)': 'onScroll($event)' },
+  host: { '(window:scroll)': 'onScroll()' },
 })
 export class App {
   private readonly router = inject(Router)
@@ -69,8 +68,6 @@ export class App {
 
   protected readonly onAdminPath = signal(false)
   protected readonly hideHeaderOnScroll = signal(false)
-
-  readonly hostElement: HTMLElement = inject(ElementRef).nativeElement
 
   private lastScrollTop = 0
   protected readonly showScrollTopButton = computed(() => {
@@ -105,13 +102,13 @@ export class App {
   }
 
   protected onScrollTopClick(): void {
-    this.hostElement.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  protected onScroll(event: Event) {
+  protected onScroll() {
     this.hideHeaderOnScroll.update(() => {
-      const scrollTop = (event.target as HTMLElement).scrollTop
-      const isScrollingDown = scrollTop > this.lastScrollTop
+      const scrollTop = window.scrollY
+      const isScrollingDown = scrollTop > this.lastScrollTop && scrollTop > 0
 
       this.lastScrollTop = Math.max(0, scrollTop)
 

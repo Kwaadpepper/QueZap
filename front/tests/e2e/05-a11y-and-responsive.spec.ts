@@ -84,8 +84,8 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     await hostPage.getByRole('button', { name: /Démarrer le quiz/i }).click()
 
     // Host (720p) and mobile both render the real uploaded picture
-    await expectImageRendered(hostPage.locator('p-image img[alt="Illustration de la question"]'))
-    await expectImageRendered(student.page.locator('quizz-picture img'))
+    await expectImageRendered(hostPage.locator('quizz-question-media-gallery img[alt="Image de la question"]'))
+    await expectImageRendered(student.page.locator('quizz-question-media-gallery img'))
 
     // Student sees question with image
     await student.page.waitForSelector('quizz-question-answer', { timeout: 15000 })
@@ -138,7 +138,7 @@ test.describe('05 - Accessibility, Keyboard Navigation & Responsive Viewports', 
     // Host reveals and goes to 720p podium
     await hostPage.getByRole('button', { name: /Révéler les réponses/i }).click()
     await expect(hostPage.locator('body')).toContainText(/Bonne réponse révélée/i)
-    await expectImageRendered(hostPage.locator('p-image img[alt="Illustration de la question"]'))
+    await expectImageRendered(hostPage.locator('quizz-question-media-gallery img[alt="Image de la question"]'))
     await hostPage.getByRole('button', { name: /Afficher le Podium Final/i }).click()
     await expect(hostPage.locator('body')).toContainText('PODIUM DE LA CLASSE')
 
